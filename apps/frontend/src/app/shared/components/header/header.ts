@@ -1,10 +1,11 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { SectionNavigationService } from '../../../core/services/section-navigation.service';
+import { SectionNavigationService } from '../../../core/services/navigation/section-navigation.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { Language } from '../language/language';
 import { ThemeMode } from '../theme-mode/theme-mode';
-import { SectionId } from '../../types/section.model';
+import { SectionId } from '../../../core/services/navigation/section.model';
 
 const LOGO_SRC = 'assets/images/butterfly-logo-light.jpeg';
 const LOGO_SRC_NEGATIVE = 'assets/images/butterfly-logo-dark.jpeg';
@@ -12,7 +13,7 @@ const LOGO_SRC_NEGATIVE = 'assets/images/butterfly-logo-dark.jpeg';
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [ThemeMode, Language, TranslatePipe],
+  imports: [ThemeMode, Language, TranslatePipe, NgOptimizedImage],
   templateUrl: './header.html',
   styleUrl: './header.sass'
 })
