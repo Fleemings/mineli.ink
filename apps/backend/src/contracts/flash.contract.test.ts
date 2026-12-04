@@ -1,0 +1,74 @@
+import { flashListSchema, flashRequestSchema, flashSchema } from './flash.contract';
+
+describe('flash.contract', () => {
+    it('validates the full static flash catalog', () => {
+        const apiShape = [
+            {
+                id: 'flash-1',
+                name: 'Borboleta',
+                description: 'Descrição',
+                imageUrl: 'https://pub-example.r2.dev/flashes/flash-1.jpg',
+                size: '6cm',
+                price: 250,
+                status: 'available',
+            },
+        ];
+        expect(() => flashListSchema.parse(apiShape)).not.toThrow();
+    });
+
+    it('rejects a flash with an invalid status', () => {
+        expect(() =>
+            flashSchema.parse({
+                id: 'flash-1',
+                name: 'Borboleta',
+                imageUrl: '/img.jpg',
+                size: '6cm',
+                price: 100,
+                status: 'pending',
+            }),
+        ).toThrow();
+    });
+
+    it('rejects a flash with a non-positive price', () => {
+        expect(() =>
+            flashSchema.parse({
+                id: 'flash-1',
+                name: 'Borboleta',
+                imageUrl: '/img.jpg',
+                size: '6cm',
+                price: 0,
+                status: 'available',
+            }),
+        ).toThrow();
+    });
+
+    it('accepts a valid flash request payload and defaults description to an empty string', () => {
+        const parsed = flashRequestSchema.parse({
+            name: 'Jane Doe',
+            email: 'JANE@EXAMPLE.COM',
+            phoneNumber: '+55 11 99999-0000',
+        });
+
+        expect(parsed.email).toBe('jane@example.com');
+        expect(parsed.description).toBe('');
+    });
+
+    it('rejects a flash request with an invalid phone number', () => {
+        expect(() =>
+            flashRequestSchema.parse({
+                name: 'Jane Doe',
+                email: 'jane@example.com',
+                phoneNumber: 'abc',
+            }),
+        ).toThrow();
+    });
+
+    it('rejects a flash request missing required fields', () => {
+        expect(() =>
+            flashRequestSchema.parse({
+                email: 'jane@example.com',
+                phoneNumber: '+5511999990000',
+            }),
+        ).toThrow();
+    });
+});

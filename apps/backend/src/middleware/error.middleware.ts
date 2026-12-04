@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
-import {ValidationFailedError} from "@shared";
-
+import { ValidationFailedError } from '../contracts';
 
 export function validate(schema: z.ZodType) {
     return (req: Request, _res: Response, next: NextFunction): void => {
@@ -13,9 +12,8 @@ export function validate(schema: z.ZodType) {
             }));
             throw new ValidationFailedError(errors);
         }
-        if(result.success){
-            req.body = result.data;
-            next();
-        }
+
+        req.body = result.data;
+        next();
     };
 }
