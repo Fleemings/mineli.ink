@@ -1,22 +1,25 @@
-# LOCAL-ONLY: Postgres for running the backend directly on the host (npm run dev)
+# LOCAL-ONLY: backend + SQLite (no Postgres service required).
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: mineli-backend-postgres-local
+  backend:
+    build:
+      context: ../..
+      dockerfile: apps/backend/Dockerfile
+    container_name: mineli-backend-local
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-mineli_ink}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    volumes:
-      - backend_postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-mineli_ink}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  backend_postgres_data:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: file:./dev.db
+      JWT_SECRET: ${JWT_SECRET:-change_this_secret}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-7d}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-placeholder-client-id}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-10}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
+      R2_BASE_URL: ${R2_BASE_URL:-}
+      PHOTO_GALLERY_API_KEY: ${PHOTO_GALLERY_API_KEY:-}
+      PHOTO_GALLERY_DATASET_ID: ${PHOTO_GALLERY_DATASET_ID:-gd_lk5ns7kz21pck8jpis}
+      PHOTO_GALLERY_INSTAGRAM_URL: ${PHOTO_GALLERY_INSTAGRAM_URL:-https://www.instagram.com/mineli.ink}

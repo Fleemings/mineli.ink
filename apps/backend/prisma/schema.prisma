@@ -3,14 +3,14 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
 // Registered customers/admins. Supports both local (email+password) and
 // Google OAuth sign-up/login — see AuthService for the exact flows.
 model User {
-  id          String   @id @default(cuid())
+  id          String   @id @default(uuid())
   name        String
   email       String   @unique
   // Nullable because accounts created via Google sign-in never set a password.
@@ -26,7 +26,7 @@ model User {
 // (e.g. approximate tattoo size choices). Not a record of actual
 // booking submissions — those are forwarded by email only, never persisted.
 model Booking {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid())
   type      String
   value     String
   isActive  Boolean  @default(true)
@@ -35,4 +35,53 @@ model Booking {
   updatedAt DateTime @updatedAt
 
   @@index([type, isActive, sortOrder])
+}
+
+enum ProductStatus {
+  available
+  reserved
+  sold
+}
+
+enum ProductCategory {
+  FLASH
+  PRINT
+  BANDEIRA
+  MADEIRA
+}
+
+model Product {
+  id          String          @id @default(uuid())
+  name        String
+  description String?
+  imagePath   String
+  size        String
+  price       Float
+  status      ProductStatus   @default(available)
+  category    ProductCategory @default(FLASH)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  productTags ProductTag[]
+}
+
+model Tag {
+  id         String       @id @default(uuid())
+  tagName    String       @map("tag_name")
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt @map("updated_at")
+  productTags ProductTag[]
+
+  @@unique([tagName])
+  @@map("tag")
+}
+
+model ProductTag {
+  productId String  @map("product_id")
+  tagId     String  @map("tag_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([productId, tagId])
+  @@index([tagId])
+  @@map("product_tag")
 }
