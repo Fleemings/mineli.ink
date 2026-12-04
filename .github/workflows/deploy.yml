@@ -4,12 +4,12 @@ on:
   push:
     branches:
       - main
-      - develop
+      - dev
 
   pull_request:
     branches:
       - main
-      - develop
+      - dev
 
   workflow_dispatch:
     inputs:
@@ -42,7 +42,6 @@ jobs:
       environment: ${{ steps.resolve.outputs.environment }}
       gh_environment: ${{ steps.resolve.outputs.gh_environment }}
       angular_configuration: ${{ steps.resolve.outputs.angular_configuration }}
-      do_spec_file: ${{ steps.resolve.outputs.do_spec_file }}
       cloudflare_environment: ${{ steps.resolve.outputs.cloudflare_environment }}
 
     steps:
@@ -62,12 +61,10 @@ jobs:
           if [ "$ENVIRONMENT" = "prod" ]; then
             echo "gh_environment=production" >> "$GITHUB_OUTPUT"
             echo "angular_configuration=production" >> "$GITHUB_OUTPUT"
-            echo "do_spec_file=.do/app.prod.yaml" >> "$GITHUB_OUTPUT"
             echo "cloudflare_environment=" >> "$GITHUB_OUTPUT"
           else
             echo "gh_environment=development" >> "$GITHUB_OUTPUT"
             echo "angular_configuration=staging" >> "$GITHUB_OUTPUT"
-            echo "do_spec_file=.do/app.dev.yaml" >> "$GITHUB_OUTPUT"
             echo "cloudflare_environment=dev" >> "$GITHUB_OUTPUT"
           fi
 
@@ -121,6 +118,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
+
+      - name: Validate i18n keys
+        run: npm run i18n:check --workspace @mineli-ink/frontend
 
       - name: Lint frontend
         run: npm run lint --workspace @mineli-ink/frontend
@@ -179,14 +179,28 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_ENV: ${{ needs.resolve-environment.outputs.cloudflare_environment }}
+          CLOUDFLARE_D1_DATABASE_ID_PROD: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID_PROD }}
+          CLOUDFLARE_D1_DATABASE_ID_DEV: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID_DEV }}
 
         run: |
           set -euo pipefail
 
+          if [ -z "${CLOUDFLARE_D1_DATABASE_ID_PROD}" ] || [ -z "${CLOUDFLARE_D1_DATABASE_ID_DEV}" ]; then
+            echo "Missing required D1 database id secrets."
+            exit 1
+          fi
+
+          sed -i \
+            -e "s/REPLACE_WITH_PROD_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_PROD}/g" \
+            -e "s/REPLACE_WITH_DEV_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_DEV}/g" \
+            wrangler.jsonc
+
           # Keep this version in sync with apps/frontend/package.json's "wrangler" devDependency.
           if [ "${{ needs.resolve-environment.outputs.environment }}" = "prod" ]; then
-            npx --no-install wrangler@4.148.0 deploy --env=""
+            npx --no-install wrangler@4.148.0 d1 migrations apply mineli-db-prod
+            npx --no-install wrangler@4.148.0 deploy
           else
+            npx --no-install wrangler@4.148.0 d1 migrations apply mineli-db-dev --env dev
             npx --no-install wrangler@4.148.0 deploy --env dev
           fi
 
