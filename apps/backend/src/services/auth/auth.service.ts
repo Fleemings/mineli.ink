@@ -1,8 +1,10 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
-import { User, IUser } from '../../models/User';
+import { Prisma, PrismaClient, User } from '@prisma/client';
 import { config } from '../../config';
+import { getPrismaClient } from '../../database/prisma';
+import { IUserRepository, PrismaUserRepository } from '../../repositories/user.repository';
 import {
     AuthResponse,
     RegisterRequest,
@@ -11,35 +13,53 @@ import {
     UnauthorizedError,
     LoginRequest, GoogleLoginRequest, AuthUser,
     ERROR_MESSAGES
-} from '@shared';
+} from '../../contracts';
 
 export class AuthService {
     private googleClient: OAuth2Client;
+    private userRepository: IUserRepository;
+    private readonly db: PrismaClient;
 
-    constructor() {
+    constructor(
+        userRepository: IUserRepository = new PrismaUserRepository(),
+        db: PrismaClient = getPrismaClient(),
+    ) {
         this.googleClient = new OAuth2Client(config.google.clientId);
+        this.userRepository = userRepository;
+        this.db = db;
     }
 
     async register(input: RegisterRequest): Promise<AuthResponse> {
-        const existing = await User.findOne({ email: input.email.toLowerCase() });
-        if (existing) {
-            throw new ConflictError(ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED);
+        const normalizedEmail = input.email.toLowerCase();
+
+        try {
+            return await this.db.$transaction(async (tx) => {
+                const existing = await this.userRepository.findByEmail(tx, normalizedEmail);
+                if (existing) {
+                    throw new ConflictError(ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED);
+                }
+
+                const hashedPassword = await bcrypt.hash(input.password, config.bcrypt.rounds);
+
+                const user = await this.userRepository.createLocal(tx, {
+                    name: input.name,
+                    email: normalizedEmail,
+                    password: hashedPassword,
+                    phoneNumber: input.phoneNumber,
+                });
+
+                return this.buildAuthResponse(user);
+            });
+        } catch (err) {
+            if (this.isUniqueConstraintError(err)) {
+                throw new ConflictError(ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED);
+            }
+            throw err;
         }
-
-        const hashedPassword = await bcrypt.hash(input.password, config.bcrypt.rounds);
-
-        const user = await User.create({
-            name: input.name,
-            email: input.email.toLowerCase(),
-            password: hashedPassword,
-        });
-
-        const token = this.signToken(user);
-        return { token, user: this.toDTO(user) };
     }
 
     async login(input: LoginRequest): Promise<AuthResponse> {
-        const user = await User.findOne({ email: input.email.toLowerCase() });
+        const user = await this.userRepository.findByEmail(this.db, input.email.toLowerCase());
         if (!user || !user.password) {
             throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
         }
@@ -49,8 +69,7 @@ export class AuthService {
             throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
         }
 
-        const token = this.signToken(user);
-        return { token, user: this.toDTO(user) };
+        return this.buildAuthResponse(user);
     }
 
     async googleLogin(input: GoogleLoginRequest): Promise<AuthResponse> {
@@ -64,26 +83,39 @@ export class AuthService {
             throw new UnauthorizedError(ERROR_MESSAGES.INVALID_GOOGLE_TOKEN);
         }
 
-        let user = await User.findOne({ email: payload.email });
+        const normalizedEmail = payload.email.toLowerCase();
 
-        if (!user) {
-            user = await User.create({
-                name: payload.name || payload.email.split('@')[0],
-                email: payload.email,
-                googleId: payload.sub,
+        try {
+            return await this.db.$transaction(async (tx) => {
+                const existing = await this.userRepository.findByEmail(tx, normalizedEmail);
+
+                if (!existing) {
+                    const createdUser = await this.userRepository.createGoogle(tx, {
+                        name: payload.name || normalizedEmail.split('@')[0],
+                        email: normalizedEmail,
+                        googleId: payload.sub,
+                    });
+                    return this.buildAuthResponse(createdUser);
+                }
+
+                if (!existing.googleId) {
+                    const updatedUser = await this.userRepository.updateGoogleId(tx, existing.id, payload.sub);
+                    return this.buildAuthResponse(updatedUser);
+                }
+
+                return this.buildAuthResponse(existing);
             });
-        } else if (!user.googleId) {
-            user.googleId = payload.sub;
-            await user.save();
+        } catch (err) {
+            if (this.isUniqueConstraintError(err)) {
+                throw new ConflictError(ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED);
+            }
+            throw err;
         }
-
-        const token = this.signToken(user);
-        return { token, user: this.toDTO(user) };
     }
 
-    private signToken(user: IUser): string {
+    private signToken(user: User): string {
         const payload: JwtClaims = {
-            userId: user._id!.toString(),
+            userId: user.id,
             email: user.email,
         };
         return jwt.sign(payload, config.jwt.secret, {
@@ -91,11 +123,21 @@ export class AuthService {
         } as jwt.SignOptions);
     }
 
-    private toDTO(user: IUser): AuthUser {
+    private toDTO(user: User): AuthUser {
         return {
             name: user.name,
             email: user.email,
             password: user.password,
+            phoneNumber: user.phoneNumber,
         };
+    }
+
+    private buildAuthResponse(user: User): AuthResponse {
+        const token = this.signToken(user);
+        return { token, user: this.toDTO(user) };
+    }
+
+    private isUniqueConstraintError(err: unknown): boolean {
+        return err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
     }
 }
