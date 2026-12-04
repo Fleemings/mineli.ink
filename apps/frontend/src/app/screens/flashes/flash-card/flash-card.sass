@@ -1,0 +1,103 @@
+.flash-card
+  overflow: hidden
+  transition: box-shadow 0.22s ease
+
+  &:hover
+    box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.18)
+
+.flash-card--unavailable
+  opacity: 0.72
+
+.flash-card__image-trigger
+  position: relative
+  display: block
+  width: 100%
+  aspect-ratio: 1 / 1
+  border: 0
+  padding: 0
+  margin: 0
+  background: var(--color-control-background)
+  cursor: pointer
+
+  &:focus-visible
+    outline: 0.15rem solid var(--color-accent)
+    outline-offset: -0.15rem
+
+.flash-card__image
+  width: 100%
+  height: 100%
+  object-fit: cover
+  display: block
+  transition: transform 0.22s ease
+
+.flash-card:hover .flash-card__image
+  transform: scale(1.06)
+
+.flash-card__status-badge
+  position: absolute
+  top: 0.6rem
+  right: 0.6rem
+  padding: 0.25rem 0.6rem
+  border-radius: 999px
+  background: color-mix(in srgb, var(--color-page-background) 78%, black)
+  color: var(--color-text-on-accent)
+  font-size: 0.75rem
+  text-transform: uppercase
+  letter-spacing: 0.04em
+
+.flash-card__body
+  padding: 0.75rem 0 0.9rem
+  color: var(--color-text-primary)
+  margin-left: 0.2rem
+
+.flash-card__header
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 0.6rem
+
+.flash-card__name
+  margin: 0
+  font-size: 0.98rem
+  font-weight: 600
+  line-height: 1.2
+
+.flash-card__cta
+  display: none
+
+.flash-card__description
+  display: none
+
+.flash-card__size
+  display: none
+
+.flash-card__price
+  margin: 0.35rem 0 0
+  font-size: 0.95rem
+  color: var(--color-text-secondary)
+
+@media (max-width: 40rem)
+  .flash-card__cta
+    display: inline-flex
+    white-space: nowrap
+
+  .flash-card__description
+    display: block
+    margin: 0.4rem 0 0
+    font-size: 0.82rem
+    line-height: 1.3
+    color: var(--color-text-secondary)
+    overflow: hidden
+    display: -webkit-box
+    -webkit-line-clamp: 2
+    -webkit-box-orient: vertical
+
+  .flash-card__size
+    display: flex
+    gap: 0.2rem
+    margin: 0.3rem 0 0
+    font-size: 0.82rem
+    color: var(--color-text-secondary)
+
+  .flash-card__size-label
+    font-weight: 600

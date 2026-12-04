@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
-import { I18nService, Locale } from '../../../core/services/i18n.service';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { I18nService, Locale } from '../../../core/services/i18n/i18n.service';
 
 @Component({
   selector: 'app-language',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './language.html',
   styleUrl: './language.sass'
 })

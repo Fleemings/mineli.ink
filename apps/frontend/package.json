@@ -9,7 +9,10 @@
     "test": "ng test",
     "lint": "eslint \"src/**/*.{ts,tsx}\" --ext .ts,.tsx",
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --ext .ts,.tsx --fix",
-    "format": "prettier --write \"src/**/*.{ts,tsx,json,html}\"",
+    "i18n:check": "node src/utils/validate-i18n.js",
+    "i18n:unused": "node src/utils/check-unused-i18n.js",
+    "i18n:language": "node src/utils/check-i18n-language.js",
+    "format": "prettier --write \"src/**/*.{ts,tsx,json,html}\" && npm run i18n:check",
     "check": "npm run format && npm run lint:fix"
   },
   "private": true,

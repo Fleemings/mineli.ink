@@ -41,34 +41,37 @@
   font-display: swap
 
 :root
-  --layout-header-height: 7.2rem
   --layout-footer-height: 2.75rem
   --color-page-background: #312D2A
   --color-alt-page-background: color-mix(in srgb, #312D2A 82%, #E3D5CA)
   --color-surface-background: #312D2A
   --color-control-background: color-mix(in srgb, #312D2A 78%, #F4F4F4)
   --color-text-primary: #FFFCFC
+  --color-text-emphasis: #efefef
   --color-text-secondary: color-mix(in srgb, #FFFCFC 72%, transparent)
   --color-border-muted: #E3D5CA
   --color-border-strong: #F4F4F4
   --color-accent: #D95419
   --color-text-on-accent: #FFFCFC
   --color-feedback-danger: #D95419
-  --color-feedback-success: #E3D5CA
-  --color-stage-care-background: color-mix(in srgb, #312D2A 86%, #E3D5CA)
-  --color-stage-booking-background: color-mix(in srgb, #312D2A 80%, #F4F4F4)
+  --color-modal-background: #393634
   --color-stage-faq-background: color-mix(in srgb, #312D2A 74%, #E3D5CA)
-  --color-text-shadow: rgb(0 0 0 / 0.84)
-  --effect-text-shadow-outline: -1px 0 var(--color-text-shadow), 0 1px var(--color-text-shadow), 1px 0 var(--color-text-shadow), 0 -1px var(--color-text-shadow)
+  --color-landing-area-background: #5f55625c
+  --landing-subtitle-text-color: var(--color-text-primary)
+  --landing-subtitle-text-shadow: -1px 0px 1px #0f0f0f
+  --landing-subtitle-highlight: transparent
+  --landing-action-button-background: transparent
+  --landing-action-button-text-color: var(--color-text-emphasis)
+  --landing-action-button-border-color: var(--color-accent)
+  --landing-action-button-hover-background: color-mix(in srgb, var(--color-accent) 18%, transparent)
+  --landing-action-button-hover-border-color: var(--color-accent)
 
 @media (max-width: 1024px)
   :root
-    --layout-header-height: 6.4rem
     --layout-footer-height: 2.6rem
 
 @media (max-width: 768px)
   :root
-    --layout-header-height: 5.8rem
     --layout-footer-height: 2.4rem
 
 :root[data-theme='light']
@@ -82,13 +85,19 @@
   --color-border-strong: #312D2A
   --color-accent: #D95419
   --color-text-on-accent: #FFFCFC
+  --color-text-emphasis: #e8e7e7
   --color-feedback-danger: #D95419
-  --color-feedback-success: #312D2A
-  --color-stage-care-background: #E3D5CA
-  --color-stage-booking-background: #F4F4F4
+  --color-modal-background: #f4f3f2
   --color-stage-faq-background: #FFFCFC
-  --color-text-shadow: rgb(49 45 42 / 0.35)
-  --effect-text-shadow-outline: -1px 0 var(--color-text-shadow), 0 1px var(--color-text-shadow), 1px 0 var(--color-text-shadow), 0 -1px var(--color-text-shadow)
+  --color-landing-area-background: #54644e78
+  --landing-subtitle-text-color: #2B2623
+  --landing-subtitle-text-shadow: 0 1px 0 rgb(255 255 255 / 0.72)
+  --landing-subtitle-highlight: color-mix(in srgb, #FFFCFC 82%, transparent)
+  --landing-action-button-background: #2F2925
+  --landing-action-button-text-color: #FFFCFC
+  --landing-action-button-border-color: #D95419
+  --landing-action-button-hover-background: #3A322E
+  --landing-action-button-hover-border-color: #E06323
 
 *
   box-sizing: border-box
@@ -103,6 +112,16 @@ body
   background: var(--color-page-background)
   color: var(--color-text-primary)
   font-family: 'Montserrat', 'Segoe UI', sans-serif
+  overflow-x: hidden
+
+section.reviews [class^='elfsight-app-'],
+section.reviews [class*=' elfsight-app-']
+  width: 100% !important
+  max-width: 100% !important
+  overflow-x: clip !important
+
+section.reviews iframe
+  max-width: 100% !important
 
 h1,
 h2,

@@ -4,14 +4,6 @@
   </div>
 
   <div class="temporary-building__content">
-    <!--
-      No Angular interpolation here on purpose: appScrambleTitle (GSAP
-      SplitText/ScrambleText) is the sole owner of this element's visual text
-      content, driven by the same translated string via its input. aria-label
-      gives assistive tech the real translated string directly, which takes
-      precedence over the (purely decorative, animated) child text/chars for the
-      accessible name.
-    -->
     <h1
       class="temporary-building__title"
       [appScrambleTitle]="'temporaryBuilding.title' | translate"

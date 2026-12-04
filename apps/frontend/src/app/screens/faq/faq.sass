@@ -1,0 +1,151 @@
+.faq
+  min-height: 100%
+  width: 100%
+  color: var(--color-text-primary)
+  padding: clamp(2.6rem, 5vw, 4.2rem) 0 calc(var(--layout-footer-height) + 4.25rem) 0
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-stage-faq-background) 88%, var(--color-page-background)), color-mix(in srgb, var(--color-page-background) 92%, #111))
+
+.faq__container
+  width: min(74rem, 100%)
+
+.faq__title
+  text-align: center
+  margin: 0 0 clamp(1.8rem, 4vw, 2.8rem)
+  font-size: clamp(1.7rem, 4vw, 3.2rem)
+  letter-spacing: 0.11em
+  font-weight: 700
+  text-transform: uppercase
+  color: var(--color-text-primary)
+  text-shadow: 0 8px 26px rgb(0 0 0 / 28%)
+
+.accordion-item
+  border: 0
+  border-radius: 0.95rem
+  overflow: clip
+  background: color-mix(in srgb, var(--color-control-background) 78%, transparent)
+  box-shadow: 0 14px 28px rgb(0 0 0 / 18%), inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 20%, transparent)
+  transition: transform 170ms ease, box-shadow 170ms ease
+
+  &:hover
+    transform: translateY(-2px)
+    box-shadow: 0 18px 34px rgb(0 0 0 / 22%), inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent)
+
+.accordion-button
+  position: relative
+  display: flex
+  align-items: center
+  gap: 0.9rem
+  padding: 1.05rem 1.2rem
+  color: var(--color-text-primary)
+  border: 0
+  box-shadow: none
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-background) 72%, transparent), color-mix(in srgb, var(--color-control-background) 84%, transparent))
+  transition: background-color 170ms ease, color 170ms ease
+
+  &:focus-visible
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent)
+    outline-offset: -2px
+
+.accordion-button::after
+  display: none
+
+.accordion-button .faq__question-text
+  color: inherit
+
+.accordion-button:not(.collapsed)
+  color: var(--color-text-on-accent)
+  background: linear-gradient(110deg, color-mix(in srgb, var(--color-accent) 92%, #111), color-mix(in srgb, var(--color-accent) 68%, #312d2a))
+
+.accordion-button:not(.collapsed) + .accordion-collapse
+  border-top: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent)
+
+.faq__question-text
+  display: block
+  flex: 1
+  min-width: 0
+  padding-right: 0.6rem
+  font-size: clamp(1.03rem, 2.2vw, 1.2rem)
+  font-weight: 500
+  line-height: 1.3
+  letter-spacing: 0.01em
+
+.faq__toggle
+  display: inline-grid
+  place-items: center
+  inline-size: 2rem
+  block-size: 2rem
+  border-radius: 3rem
+  border: 1px solid color-mix(in srgb, var(--color-accent) 52%, transparent)
+  color: var(--color-accent)
+  font-size: 1.7rem
+  line-height: 1
+  flex-shrink: 0
+  background: color-mix(in srgb, var(--color-accent) 9%, transparent)
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease
+
+.accordion-button:not(.collapsed) .faq__toggle
+  transform: rotate(45deg)
+  color: var(--color-text-on-accent)
+  border-color: color-mix(in srgb, var(--color-text-on-accent) 50%, transparent)
+  background: color-mix(in srgb, var(--color-text-on-accent) 14%, transparent)
+
+.accordion-collapse
+  background: color-mix(in srgb, var(--color-control-background) 88%, #fff)
+
+.faq__answer
+  padding: 0.35rem 1.2rem 1.2rem
+  white-space: pre-line
+  line-height: 1.62
+  color: var(--color-text-primary)
+  font-size: clamp(0.95rem, 1.65vw, 1.02rem)
+
+.accordion-collapse.show .faq__answer
+  margin-top: 0.45rem
+
+:host ::ng-deep .faq__booking-link
+  color: var(--color-accent)
+  font-weight: 700
+  text-decoration: underline
+  text-underline-offset: 0.12em
+  text-decoration-thickness: 1.5px
+  transition: color 140ms ease
+
+  &:hover,
+  &:focus-visible
+    color: color-mix(in srgb, var(--color-accent) 78%, black)
+
+:root[data-theme='light'] .faq
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-stage-faq-background) 96%, #fff), color-mix(in srgb, #fff 86%, var(--color-alt-page-background)))
+  color: var(--color-text-primary)
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--color-accent) 24%, transparent), 0 1px 0 color-mix(in srgb, var(--color-accent) 24%, transparent)
+
+:root[data-theme='light'] .accordion-item
+  background: color-mix(in srgb, #ffffff 92%, var(--color-accent))
+  box-shadow: 0 10px 24px rgb(55 44 31 / 13%), inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent)
+
+:root[data-theme='light'] .accordion-button
+  color: #2a2521
+  background: linear-gradient(180deg, #fff, #f9f6f1)
+
+:root[data-theme='light'] .accordion-button:not(.collapsed)
+  color: var(--color-text-on-accent)
+  background: linear-gradient(110deg, color-mix(in srgb, var(--color-accent) 88%, #2f2925), color-mix(in srgb, var(--color-accent) 66%, #4f3a2f))
+
+:root[data-theme='light'] .accordion-collapse
+  background: #fff
+
+@media (max-width: 768px)
+  .faq
+    padding-bottom: calc(var(--layout-footer-height) + 3.2rem)
+
+  .accordion-button
+    padding: 0.9rem 0.95rem
+
+  .faq__question-text
+    font-size: 1.05rem
+
+@media (prefers-reduced-motion: reduce)
+  .accordion-item,
+  .accordion-button,
+  .faq__toggle
+    transition: none

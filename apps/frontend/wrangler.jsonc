@@ -1,21 +1,82 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "minelisilva",
-  "compatibility_date": "2026-10-07",
-  "workers_dev": false,
-
-  "assets": {
-    "directory": "./dist/mineli-ink/browser",
-    "not_found_handling": "single-page-application"
-  },
-
-  "routes": [{ "pattern": "minelisilva.com", "custom_domain": true }],
-
-  "env": {
-    "dev": {
-      "name": "minelisilva-dev",
-      "workers_dev": true,
-      "routes": [{ "pattern": "dev.minelisilva.com", "custom_domain": true }]
-    }
-  }
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "minelisilva",
+	"main": "worker.ts",
+	"compatibility_date": "2026-10-07",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"workers_dev": false,
+	"assets": {
+		"directory": "./dist/mineli-ink/browser",
+		"not_found_handling": "single-page-application"
+	},
+	"d1_databases": [
+		{
+			"binding": "MINELI_DB",
+			"database_name": "mineli-db-prod",
+			// Replaced automatically in CI from CLOUDFLARE_D1_DATABASE_ID_PROD.
+			"database_id": "REPLACE_WITH_PROD_D1_DATABASE_ID",
+			"migrations_dir": "../backend/prisma/migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MINELI_MEDIA",
+			"bucket_name": "mineli"
+		}
+	],
+	"vars": {
+		// Non-sensitive runtime variables. Keep sensitive values as Cloudflare Secrets.
+		"JWT_EXPIRATION": "7d",
+		"BCRYPT_ROUNDS": "10",
+		"CORS_ORIGIN": "https://minelisilva.com",
+		"RESEND_FROM_EMAIL": "ilustraminelli@gmail.com",
+		"R2_BASE_URL": "https://081061b6f0363a85f1b260a0b6063607.r2.cloudflarestorage.com/mineli",
+		"PHOTO_GALLERY_DATASET_ID": "gd_lk5ns7kz21pck8jpi",
+		"PHOTO_GALLERY_INSTAGRAM_URL": "https://www.instagram.com/mineli.ink"
+	},
+	"routes": [
+		{
+			"pattern": "minelisilva.com",
+			"custom_domain": true
+		}
+	],
+	"env": {
+		"dev": {
+			"name": "minelisilva-dev",
+			"workers_dev": true,
+			"routes": [
+				{
+					"pattern": "dev.minelisilva.com",
+					"custom_domain": true
+				}
+			],
+			"d1_databases": [
+				{
+					"binding": "MINELI_DB",
+					"database_name": "mineli-db-dev",
+					// Replaced automatically in CI from CLOUDFLARE_D1_DATABASE_ID_DEV.
+					"database_id": "REPLACE_WITH_DEV_D1_DATABASE_ID",
+					"migrations_dir": "../backend/prisma/migrations"
+				}
+			],
+			"r2_buckets": [
+				{
+					"binding": "MINELI_MEDIA",
+					"bucket_name": "mineli"
+				}
+			],
+			"vars": {
+				// Dev workers.dev origin informed by user.
+				"JWT_EXPIRATION": "7d",
+				"BCRYPT_ROUNDS": "10",
+				"CORS_ORIGIN": "https://minelisilva.contatomilenafleming.workers.dev",
+				"RESEND_FROM_EMAIL": "ilustraminelli@gmail.com",
+				"R2_BASE_URL": "https://081061b6f0363a85f1b260a0b6063607.r2.cloudflarestorage.com/mineli",
+				"PHOTO_GALLERY_DATASET_ID": "gd_lk5ns7kz21pck8jpi",
+				"PHOTO_GALLERY_INSTAGRAM_URL": "https://www.instagram.com/mineli.ink"
+			}
+		}
+	}
 }

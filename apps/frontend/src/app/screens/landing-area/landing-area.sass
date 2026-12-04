@@ -1,0 +1,115 @@
+:host
+  display: block
+  width: 100%
+  min-height: 100vh
+
+@supports (min-height: 100dvh)
+  :host
+    min-height: 100dvh
+
+.landing-area
+  width: 100%
+  position: relative
+
+.landing-area__unicorn
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  display: block
+  pointer-events: none
+  z-index: 1
+
+.landing-area__intro-section
+  position: relative
+  display: grid
+  place-items: center
+  background: var(--color-landing-area-background)
+  overflow: hidden
+  box-shadow: 1px 0 10px 5px var(--color-landing-area-background)
+
+@supports (min-height: 100dvh)
+  .landing-area__intro-section
+    min-height: 100dvh
+    height: 100dvh
+
+.landing-area__intro-content
+  position: relative
+  z-index: 2
+  width: min(72rem, 100%)
+  text-align: center
+  pointer-events: none
+
+.landing-area__title-line
+  margin: 0
+  font-size: clamp(4.6rem, 8.5vw, 7.2rem)
+  font-weight: 700
+  letter-spacing: 0.08em
+  text-transform: uppercase
+  color: var(--color-text-emphasis)
+  line-height: 0.95
+  text-shadow: -1px 3px 7px #5a5959
+
+.landing-area__tagline
+  margin: 0.9rem 0 0
+  font-size: clamp(0.85rem, 2.2vw, 1.05rem)
+  color: var(--landing-subtitle-text-color)
+  letter-spacing: 0.06em
+  font-style: italic
+  font-weight: 500
+  text-shadow: var(--landing-subtitle-text-shadow)
+
+.landing-area__actions
+  margin-top: 2rem
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  justify-content: center
+  gap: 1.25rem
+
+.landing-area__cta-button
+  position: relative
+  border: 0
+  border-radius: 0.375rem
+  padding: 0.7rem 1.4rem
+  background: transparent
+  color: var(--landing-action-button-text-color)
+  font: inherit
+  font-size: 0.9rem
+  letter-spacing: 0.04em
+  cursor: pointer
+  overflow: hidden
+  pointer-events: auto
+  text-shadow: -1px 0px 1px black
+  font-weight: 600
+
+.landing-area__cta-button span
+  position: relative
+  z-index: 1
+  display: inline-flex
+  align-items: center
+  gap: 0.5rem
+
+.landing-area__cta-border
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  pointer-events: none
+
+.landing-area__cta-border rect
+  fill: none
+  stroke: var(--landing-action-button-border-color)
+  stroke-width: 0.125rem
+
+.landing-area__cta-button:hover,
+.landing-area__cta-button:focus-visible
+  &::before
+    background: var(--landing-action-button-hover-background)
+
+  .landing-area__cta-border rect
+    stroke: var(--landing-action-button-hover-border-color)
+
+@media (max-width: 640px)
+  .landing-area__title-line
+    letter-spacing: 0.05em

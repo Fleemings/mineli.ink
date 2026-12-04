@@ -1,0 +1,81 @@
+<section
+  class="landing-area__gallery-section"
+  aria-labelledby="landing-gallery-title"
+>
+  <div class="landing-area__gallery-header container py-0">
+    <h2
+      id="landing-gallery-title"
+      class="landing-area__gallery-title"
+      [appScrambleTitle]="'landingArea.gallery.title' | translate"
+      [attr.aria-label]="'landingArea.gallery.title' | translate"
+    ></h2>
+    <p class="landing-area__gallery-subtitle">{{ 'landingArea.gallery.subtitle' | translate }}</p>
+  </div>
+
+  @if (galleryIsLoading()) {
+    <p class="landing-area__gallery-status">{{ 'landingArea.gallery.loading' | translate }}</p>
+  } @else if (totalSlides() === 0) {
+    <p class="landing-area__gallery-status">{{ 'landingArea.gallery.empty' | translate }}</p>
+  } @else {
+    <div class="landing-area__gallery-carousel">
+      <div
+        class="landing-area__gallery-track"
+        [style.transform]="galleryTrackTransform()"
+      >
+        @for (slide of gallerySlides(); track $index; let slideIndex = $index) {
+          <div class="landing-area__gallery-slide">
+            <div class="landing-area__gallery-grid">
+              @for (post of slide; track post.id; let postIndex = $index) {
+                <a
+                  [class]="
+                    'landing-area__gallery-card ' +
+                    galleryCardVariantClass(slideIndex * postsPerSlide + postIndex)
+                  "
+                  [href]="post.permalink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="
+                    'landingArea.gallery.openPostAriaLabel' | translate: { index: slideIndex * postsPerSlide + postIndex + 1 }
+                  "
+                >
+                  <img
+                    [src]="post.imageUrl"
+                    [alt]="galleryImageAlt(post, slideIndex * postsPerSlide + postIndex + 1)"
+                    loading="lazy"
+                  />
+                </a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (totalSlides() > 1) {
+      <div class="landing-area__gallery-controls">
+        <button
+          type="button"
+          class="landing-area__gallery-arrow"
+          [disabled]="!canGoPreviousSlide()"
+          (click)="onPreviousSlide()"
+          [attr.aria-label]="'landingArea.gallery.previousAriaLabel' | translate"
+        >
+          <svg viewBox="0 0 58 20" aria-hidden="true" focusable="false">
+            <path d="M57 10H6M6 10L15 2M6 10L15 18" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="landing-area__gallery-arrow"
+          [disabled]="!canGoNextSlide()"
+          (click)="onNextSlide()"
+          [attr.aria-label]="'landingArea.gallery.nextAriaLabel' | translate"
+        >
+          <svg viewBox="0 0 58 20" aria-hidden="true" focusable="false">
+            <path d="M1 10H52M52 10L43 2M52 10L43 18" />
+          </svg>
+        </button>
+      </div>
+    }
+  }
+</section>

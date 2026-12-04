@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 
@@ -6,10 +6,10 @@ import { TranslatePipe } from '../../../pipes/translate.pipe';
   selector: 'app-footer',
   standalone: true,
   imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './footer.html',
   styleUrl: './footer.sass'
 })
 export class Footer {
   protected readonly instagramUrl = environment.social.instagramUrl;
-  protected readonly currentYear = new Date().getFullYear();
 }

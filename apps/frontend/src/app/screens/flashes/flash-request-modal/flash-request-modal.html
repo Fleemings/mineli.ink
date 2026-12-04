@@ -1,0 +1,114 @@
+<dialog
+  #dialogElement
+  class="flash-request-modal"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="'flash-request-modal-title'"
+  (cancel)="onCancel($event)"
+  (close)="onDialogClosed()"
+  (keydown)="onKeydown($event)"
+  (click)="onBackdropClick($event)"
+>
+  @if (flash(); as activeFlash) {
+    <div class="flash-request-modal__panel" (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="flash-request-modal__dismiss"
+        [attr.aria-label]="'flashes.requestModal.closeAriaLabel' | translate"
+        (click)="dismiss()"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+
+      <h2 id="flash-request-modal-title" class="flash-request-modal__title">
+        {{ 'flashes.requestModal.title' | translate: { name: activeFlash.name } }}
+      </h2>
+
+      <form class="flash-request-modal__form" (submit)="onSubmit($event)" novalidate>
+        <div class="flash-request-modal__field">
+          <label for="flash-request-name" class="flash-request-modal__label">
+            {{ 'flashes.requestModal.fields.name' | translate
+            }}<span class="flash-request-modal__required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            #nameInput
+            class="flash-request-modal__control"
+            type="text"
+            id="flash-request-name"
+            [formField]="requestForm.name"
+            [attr.placeholder]="'flashes.requestModal.placeholders.name' | translate"
+          />
+          @if (getFieldErrorMessageKey('name'); as errorMessageKey) {
+            <p class="flash-request-modal__error">{{ errorMessageKey | translate }}</p>
+          }
+        </div>
+
+        <div class="flash-request-modal__field">
+          <label for="flash-request-email" class="flash-request-modal__label">
+            {{ 'flashes.requestModal.fields.email' | translate
+            }}<span class="flash-request-modal__required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            class="flash-request-modal__control"
+            type="email"
+            id="flash-request-email"
+            [formField]="requestForm.email"
+            [attr.placeholder]="'flashes.requestModal.placeholders.email' | translate"
+          />
+          @if (getFieldErrorMessageKey('email'); as errorMessageKey) {
+            <p class="flash-request-modal__error">{{ errorMessageKey | translate }}</p>
+          }
+        </div>
+
+        <div class="flash-request-modal__field">
+          <label for="flash-request-phone" class="flash-request-modal__label">
+            {{ 'flashes.requestModal.fields.phoneNumber' | translate
+            }}<span class="flash-request-modal__required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            class="flash-request-modal__control"
+            type="tel"
+            id="flash-request-phone"
+            [formField]="requestForm.phoneNumber"
+            [attr.placeholder]="'flashes.requestModal.placeholders.phoneNumber' | translate"
+          />
+          @if (getFieldErrorMessageKey('phoneNumber'); as errorMessageKey) {
+            <p class="flash-request-modal__error">{{ errorMessageKey | translate }}</p>
+          }
+        </div>
+
+        <div class="flash-request-modal__field flash-request-modal__field--availability">
+          <app-availability-selector
+            #availabilitySelector
+            [value]="availabilitySelection()"
+            [labels]="{
+              months: 'flashes.requestModal.fields.availabilityMonths',
+              weekdays: 'flashes.requestModal.fields.availabilityWeekdays',
+              dayPeriods: 'flashes.requestModal.fields.availabilityDayPeriods'
+            }"
+            [hintKey]="'flashes.requestModal.hints.availabilityMultiSelect'"
+            [errorsPrefix]="'flashes.requestModal.errors.availability'"
+            (valueChange)="onAvailabilityChanged($event)"
+          />
+        </div>
+
+        @if (submitError(); as submitErrorKey) {
+          <p class="flash-request-modal__error flash-request-modal__error--submit">
+            {{ submitErrorKey | translate }}
+          </p>
+        }
+
+        <div class="flash-request-modal__actions">
+          <button type="submit" class="flash-request-modal__submit" [disabled]="submitting()">
+            {{
+              (submitting()
+                ? 'flashes.requestModal.actions.submitting'
+                : 'flashes.requestModal.actions.submit'
+              ) | translate
+            }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</dialog>

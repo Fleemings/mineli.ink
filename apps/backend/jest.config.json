@@ -3,6 +3,9 @@
   "testEnvironment": "node",
   "roots": ["<rootDir>/src"],
   "testMatch": ["**/*.test.ts"],
+  "moduleNameMapper": {
+    "^@prisma/adapter-d1$": "<rootDir>/src/test/mocks/prisma-adapter-d1.mock.ts"
+  },
   "collectCoverage": true,
   "coverageDirectory": "coverage",
   "coverageProvider": "v8",
