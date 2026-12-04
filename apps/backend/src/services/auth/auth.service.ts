@@ -16,8 +16,8 @@ import {
 } from '../../contracts';
 
 export class AuthService {
-    private googleClient: OAuth2Client;
-    private userRepository: IUserRepository;
+    private readonly googleClient: OAuth2Client;
+    private readonly userRepository: IUserRepository;
     private readonly db: PrismaClient;
 
     constructor(
@@ -60,7 +60,7 @@ export class AuthService {
 
     async login(input: LoginRequest): Promise<AuthResponse> {
         const user = await this.userRepository.findByEmail(this.db, input.email.toLowerCase());
-        if (!user || !user.password) {
+        if (!user?.password) {
             throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
         }
 
@@ -79,7 +79,7 @@ export class AuthService {
         });
 
         const payload = ticket.getPayload();
-        if (!payload || !payload.email) {
+        if (!payload?.email) {
             throw new UnauthorizedError(ERROR_MESSAGES.INVALID_GOOGLE_TOKEN);
         }
 
