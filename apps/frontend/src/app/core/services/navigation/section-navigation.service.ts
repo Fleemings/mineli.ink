@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import { SectionId } from '../../shared/types/section.model';
+import { SectionId } from './section.model';
 
 @Injectable({
   providedIn: 'root'

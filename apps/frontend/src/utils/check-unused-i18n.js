@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const SRC_ROOT = path.resolve(__dirname, '..');
+const APP_ROOT = path.join(SRC_ROOT, 'app');
+const I18N_PATH = path.join(APP_ROOT, 'assets', 'i18n', 'pt-BR.json');
+
+const CODE_EXTENSIONS = new Set(['.ts', '.html']);
+const IGNORED_DIRECTORIES = new Set([
+  'assets',
+  'node_modules',
+  'dist',
+  '.angular',
+  'coverage'
+]);
+
+function flattenLeafKeys(objectValue, prefix = '', output = []) {
+  if (!objectValue || typeof objectValue !== 'object' || Array.isArray(objectValue)) {
+    if (prefix) {
+      output.push(prefix);
+    }
+    return output;
+  }
+
+  for (const [key, value] of Object.entries(objectValue)) {
+    const next = prefix ? `${prefix}.${key}` : key;
+    flattenLeafKeys(value, next, output);
+  }
+
+  return output;
+}
+
+function collectSourceFiles(rootDir) {
+  const files = [];
+
+  function walk(currentDir) {
+    const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.name.startsWith('.')) {
+        continue;
+      }
+
+      const absolutePath = path.join(currentDir, entry.name);
+
+      if (entry.isDirectory()) {
+        if (IGNORED_DIRECTORIES.has(entry.name)) {
+          continue;
+        }
+        walk(absolutePath);
+        continue;
+      }
+
+      if (CODE_EXTENSIONS.has(path.extname(entry.name))) {
+        files.push(absolutePath);
+      }
+    }
+  }
+
+  walk(rootDir);
+  return files;
+}
+
+function isKeyUsedInContent(key, content) {
+  if (
+    content.includes(`'${key}'`) ||
+    content.includes(`"${key}"`) ||
+    content.includes(`\`${key}\``)
+  ) {
+    return true;
+  }
+
+  const segments = key.split('.');
+  for (let index = segments.length - 1; index > 0; index -= 1) {
+    const prefixWithDot = `${segments.slice(0, index).join('.')}.`;
+    if (
+      content.includes(`'${prefixWithDot}'`) ||
+      content.includes(`"${prefixWithDot}"`) ||
+      content.includes(`\`${prefixWithDot}\``)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function main() {
+  if (!fs.existsSync(I18N_PATH)) {
+    throw new Error(`Base i18n file not found: ${I18N_PATH}`);
+  }
+
+  const baseI18n = JSON.parse(fs.readFileSync(I18N_PATH, 'utf8'));
+  const keys = flattenLeafKeys(baseI18n).sort((a, b) => a.localeCompare(b));
+
+  const sourceFiles = collectSourceFiles(APP_ROOT);
+  const allSource = sourceFiles
+    .map((filePath) => fs.readFileSync(filePath, 'utf8'))
+    .join('\n');
+
+  const unused = keys.filter((key) => !isKeyUsedInContent(key, allSource));
+
+  if (unused.length > 0) {
+    console.error(`\nUnused i18n keys found (${unused.length}):`);
+    for (const key of unused) {
+      console.error(`- ${key}`);
+    }
+    process.exit(1);
+  }
+
+  console.log(`\n No unused i18n keys found (${keys.length} keys checked).`);
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}

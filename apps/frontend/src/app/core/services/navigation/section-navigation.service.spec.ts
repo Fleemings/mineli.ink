@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { SectionNavigationService } from './section-navigation.service';
-import { SectionId } from '../../shared/types/section.model';
+import { SectionId } from './section.model';
 
 describe('SectionNavigationService', () => {
   let service: SectionNavigationService;

@@ -1,0 +1,77 @@
+<section class="flashes container-fluid">
+  <div class="container py-0">
+    <h1
+      class="flashes__title"
+      [appScrambleTitle]="'flashes.title' | translate"
+      [attr.aria-label]="'flashes.title' | translate"
+    ></h1>
+    <p class="flashes__subtitle flashes__subtitle--desktop">{{ 'flashes.subtitle' | translate }}</p>
+    <p class="flashes__subtitle flashes__subtitle--mobile">
+      Desenhos prontos para tatuar. Solicite os que mais gostar preenchendo o formulário - Quero
+      esse.
+    </p>
+
+    @if (isLoading()) {
+      <p class="flashes__status">{{ 'flashes.loading' | translate }}</p>
+    } @else if (flashes().length === 0) {
+      <p class="flashes__status">{{ 'flashes.empty' | translate }}</p>
+    } @else {
+      <div class="flashes__catalog">
+        <div #flashesGrid class="flashes__grid">
+          @for (flash of displayedFlashes(); track flash.id) {
+            <app-flash-card
+              [flash]="flash"
+              (imageSelected)="onImageSelected($event)"
+              (requestSelected)="onRequestSelected($event)"
+            />
+          }
+        </div>
+
+        @if (!isMobileViewport() && hasDesktopCarousel()) {
+          <button
+            type="button"
+            class="flashes__load-more flashes__load-more--desktop flashes__load-more--previous"
+            (click)="onShowPrevious()"
+            aria-label="Ver flashes anteriores"
+          >
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="flashes__load-more flashes__load-more--desktop"
+            (click)="onShowMore()"
+            aria-label="Ver mais flashes"
+          >
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+
+      @if (isMobileViewport() && hasMoreMobileFlashes()) {
+        <button type="button" class="flashes__load-more-mobile" (click)="onShowMore()">
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          <span>ver mais</span>
+        </button>
+      }
+    }
+  </div>
+</section>
+
+@if (lightboxFlash(); as selectedFlash) {
+  <app-flash-lightbox
+    [flash]="selectedFlash"
+    (closed)="onLightboxClosed()"
+    (requestSelected)="onRequestSelected($event)"
+  />
+}
+
+@if (requestFlashTarget(); as flashTarget) {
+  <app-flash-request-modal
+    [flash]="flashTarget"
+    [submitting]="submitting()"
+    [submitError]="submitError()"
+    (closed)="onRequestModalClosed()"
+    (submitted)="onRequestSubmitted($event)"
+  />
+}

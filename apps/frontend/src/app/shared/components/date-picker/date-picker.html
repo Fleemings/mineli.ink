@@ -1,0 +1,42 @@
+<div class="date-picker" role="group" [attr.aria-labelledby]="ariaLabelledBy()">
+    <div class="date-picker__header">
+        <button
+                type="button"
+                class="date-picker__nav-button"
+                [attr.aria-label]="'shared.datePicker.previousMonth' | translate"
+                [disabled]="!canGoToPreviousMonth()"
+                (click)="goToPreviousMonth()"
+        >‹</button>
+        <span class="date-picker__month-label">{{ monthLabel() }}</span>
+        <button
+                type="button"
+                class="date-picker__nav-button"
+                [attr.aria-label]="'shared.datePicker.nextMonth' | translate"
+                (click)="goToNextMonth()"
+        >›</button>
+    </div>
+    <div class="date-picker__weekdays" aria-hidden="true">
+        @for (label of weekdayLabels(); track $index) {
+            <span class="date-picker__weekday">{{ label }}</span>
+        }
+    </div>
+    <div class="date-picker__grid">
+        @for (cell of calendarCells(); track cell?.iso ?? $index) {
+            @if (cell) {
+                <button
+                        type="button"
+                        class="date-picker__day"
+                        [class.date-picker__day--disabled]="cell.disabled"
+                        [class.date-picker__day--selected]="cell.selected"
+                        [class.date-picker__day--today]="cell.today"
+                        [disabled]="cell.disabled"
+                        [attr.aria-pressed]="cell.selected"
+                        [attr.aria-label]="cell.iso"
+                        (click)="selectDate(cell)"
+                >{{ cell.day }}</button>
+            } @else {
+                <span class="date-picker__day date-picker__day--empty" aria-hidden="true"></span>
+            }
+        }
+    </div>
+</div>

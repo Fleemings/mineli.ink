@@ -7,13 +7,17 @@
         "submit": "Enviar",
         "submitting": "Enviando..."
       },
+      "errorTitle": "Não foi possível enviar seu pedido.",
       "errors": {
         "approximateSize": {
           "required": "Por favor, selecione o tamanho aproximado."
         },
         "availability": {
-          "required": "Por favor, informe data preferida ou disponibilidade.",
-          "weekday": "Os horários de flash só estão disponíveis às terças e sextas-feiras."
+          "required": "Por favor, informe sua disponibilidade.",
+          "dayPeriodsRequired": "Selecione pelo menos um momento do dia.",
+          "monthsRequired": "Selecione pelo menos um mês.",
+          "weekdaysRequired": "Selecione pelo menos um dia da semana.",
+          "noFutureDates": "Não há datas futuras disponíveis para a combinação escolhida."
         },
         "email": {
           "email": "Por favor, informe um e-mail válido.",
@@ -26,12 +30,15 @@
           "required": "Por favor, informe a área da tatuagem."
         },
         "submit": {
-          "failed": "Não foi possível enviar o formulário agora. Tente novamente."
+          "failed": "Por favor, tente novamente. Seus dados foram mantidos e você não precisa preencher o formulário novamente."
         }
       },
       "fields": {
         "approximateSize": "Tamanho aproximado",
-        "availability": "Data preferida / disponibilidade",
+        "availability": "Disponibilidade",
+        "availabilityDayPeriods": "Momento do dia",
+        "availabilityMonths": "Meses",
+        "availabilityWeekdays": "Dias da semana",
         "email": "E-mail",
         "likedWorkReason": "Me fale o que você gostou dessas referências",
         "name": "Nome",
@@ -40,10 +47,10 @@
         "referenceImages": "Imagens de referência para seu projeto"
       },
       "hints": {
+        "availabilityMultiSelect": "Você pode selecionar múltiplos meses, dias da semana e momentos do dia.",
         "placementPhotoOrientation": "Circule o local na imagem.",
         "referenceImagesLimit": "Envie de 1 a {max} imagens."
       },
-      "notice": "Enviar este formulário não confirma o orçamento. Depois de revisar seu projeto, alinhamos design, preço e data.",
       "options": {
         "approximateSize": {
           "elevenToFifteen": "11–15 cm",
@@ -52,11 +59,35 @@
           "oneToThree": "1–3 cm",
           "sevenToTen": "7–10 cm"
         },
+        "dayPeriods": {
+          "afternoon": "Tarde",
+          "morning": "Manhã"
+        },
+        "months": {
+          "april": "Abril",
+          "august": "Agosto",
+          "december": "Dezembro",
+          "february": "Fevereiro",
+          "january": "Janeiro",
+          "july": "Julho",
+          "june": "Junho",
+          "march": "Março",
+          "may": "Maio",
+          "november": "Novembro",
+          "october": "Outubro",
+          "september": "Setembro"
+        },
         "select": "Selecionar",
-        "unsure": "Ainda não tenho certeza"
+        "selectAll": "Selecionar todos ({count})",
+        "unsure": "Ainda não tenho certeza",
+        "weekdays": {
+          "friday": "Sexta-feira",
+          "saturday": "Sábado",
+          "tuesday": "Terça-feira",
+          "wednesday": "Quarta-feira"
+        }
       },
       "placeholders": {
-        "availability": "Selecione uma terça-feira ou sexta-feira",
         "email": "Seu e-mail",
         "likedWorkReason": "Quais elementos são essenciais?",
         "name": "Seu nome",
@@ -64,19 +95,19 @@
         "placementPhoto": "Circule o local na imagem"
       },
       "progress": {
-        "currentStep": "Passo {current}/4"
+        "currentStep": "passo {current}/3"
       },
       "sections": {
         "aboutYou": "Para te conhecer melhor",
-        "availability": "Para conhecer sua disponibilidade",
+        "availability": "Para saber sua disponibilidade",
         "details": "Vamos entrar nos detalhes",
         "futureTattoo": "Para planejar sua futura tatuagem"
       },
-      "success": "Obrigada! Recebi seu formulário.",
-      "successTitle": "Pedido de orçamento enviado!"
+      "success": "Obrigada por entrar em contato 💛\n\nRecebi seu pedido de orçamento e entrarei em contato com você em breve.",
+      "successTitle": "Pedido enviado com sucesso!"
     },
     "page": {
-      "description": "Preencha cada etapa para enviar sua solicitação de orçamento de tatuagem.",
+      "description": "Me diz o que você quer tatuar, onde, o tamanho e quando. Eu respondo com o valor e os próximos passos. ",
       "title": "Orçamento"
     }
   },
@@ -85,11 +116,11 @@
       "aboutTattoo": {
         "items": {
           "flashSelection": {
-            "answer": "Em breve traremos mais detalhes sobre como escolher um flash disponível.",
+            "answer": "Os flashes são desenhos autorais previamente criados e disponíveis para tatuar.\n\nVocê pode explorar a coleção diretamente na aba de flashes do site, onde encontrará os desenhos disponíveis e poderá escolher o seu favorito.\n\nAs datas disponíveis para agendamento também estarão indicadas no catálogo. Basta selecionar o desenho e a data desejada para iniciar seu pedido de agendamento.\n\nExplore a coleção e encontre seu próximo desenho!",
             "question": "Como escolher um flash disponível?"
           },
           "healing": {
-            "answer": "Em breve traremos mais detalhes sobre os cuidados durante a cicatrização.",
+            "answer": "Toda tatuagem precisa de alguns cuidados especiais durante o processo de cicatrização. Após a sessão, você receberá um guia completo com todas as orientações para cuidar da sua tattoo.\n\nDe forma geral, o processo acontece em algumas etapas:\n\n•⁠  ⁠<strong>Primeiras 24h:</strong> mantenha a tatuagem protegida, seguindo as orientações recebidas.\n•⁠  ⁠<strong>Segundo dia:</strong> retire a proteção e lave normalmente com água corrente e sabão neutro. Seque cuidadosamente com papel e deixe a tatuagem respirar.\n•⁠  ⁠<strong>A partir do terceiro dia:</strong> comece a aplicar o creme cicatrizante que costuma utilizar, duas vezes ao dia, durante 7 dias.\n•⁠  ⁠<strong>Após o primeiro mês:</strong> comece a utilizar protetor solar na região tatuada para preservar as cores e os detalhes da sua tattoo.\n\nCada pele tem seu próprio tempo de cicatrização. Em caso de dúvidas, estou sempre disponível para ajudar!\n",
             "question": "Como funciona o processo de cicatrização?"
           },
           "schedule": {
@@ -97,13 +128,13 @@
             "question": "Como faço para agendar uma nova tattoo?"
           }
         },
-        "title": "Sobre Tattoo"
+        "title": "Cuidados e cicatrização"
       }
     },
     "cta": {
       "booking": "Orçamento"
     },
-    "title": "Talvez sua resposta esteja aqui"
+    "title": "Sem Mistério"
   },
   "flashes": {
     "card": {
@@ -140,13 +171,25 @@
           "pattern": "Por favor, informe um telefone válido.",
           "required": "Por favor, informe seu telefone."
         },
+        "availability": {
+          "dayPeriodsRequired": "Selecione pelo menos um momento do dia.",
+          "monthsRequired": "Selecione pelo menos um mês.",
+          "noFutureDates": "Não há datas futuras disponíveis com a combinação escolhida.",
+          "weekdaysRequired": "Selecione pelo menos um dia da semana."
+        },
         "submitFailed": "Não foi possível enviar sua solicitação agora. Tente novamente."
       },
       "fields": {
+        "availabilityDayPeriods": "Momento do dia",
+        "availabilityMonths": "Meses",
+        "availabilityWeekdays": "Dias da semana",
         "description": "Descrição",
         "email": "Email",
         "name": "Nome",
         "phoneNumber": "Telefone"
+      },
+      "hints": {
+        "availabilityMultiSelect": "Você pode selecionar múltiplos meses, dias da semana e momentos do dia."
       },
       "placeholders": {
         "description": "Conte um pouco mais sobre o que você tem em mente",
@@ -156,18 +199,12 @@
       },
       "title": "Quero o flash \"{name}\""
     },
-    "subtitle": "Flashes prontos para tatuar. Escolha o seu favorito.",
+    "subtitle": "Desenhos prontos para tatuar. Abra a imagem que gosta para ver mais detalhes.",
     "successModal": {
       "message": "Recebemos seu interesse. Em breve entraremos em contato.",
       "title": "Solicitação enviada!"
     },
-    "title": "Designs Disponíveis"
-  },
-  "footer": {
-    "copyright": "© {year} Mineli Silva.",
-    "social": {
-      "instagram": "Instagram"
-    }
+    "title": "Flashes"
   },
   "header": {
     "brandName": "Mineli",
@@ -178,8 +215,7 @@
       "faq": "Perguntas",
       "flashes": "Flashes",
       "landing": "Início",
-      "open": "Abrir menu",
-      "store": "Loja"
+      "open": "Abrir menu"
     }
   },
   "landingArea": {
@@ -188,12 +224,28 @@
       "tagline": "Arte que se move com você",
       "titleLineOne": "Mineli",
       "titleLineTwo": "Silva"
+    },
+    "gallery": {
+      "title": "Trabalhos",
+      "subtitle": "Composição. Detalhes. Cuidado. Intenção",
+      "loading": "Carregando imagens do Instagram...",
+      "empty": "Nenhuma imagem disponível no momento.",
+      "openPostAriaLabel": "Abrir post {index} no Instagram",
+      "previousAriaLabel": "Mostrar imagens anteriores",
+      "nextAriaLabel": "Mostrar próximas imagens"
     }
+  },
+  "reviews": {
+    "subtitle": "Vozes de quem transformou ideia em tatuagem."
   },
   "shared": {
     "confirmationModal": {
       "close": "Fechar",
       "closeAriaLabel": "Fechar modal"
+    },
+    "datePicker": {
+      "nextMonth": "Próximo mês",
+      "previousMonth": "Mês anterior"
     },
     "fileUpload": {
       "errors": {
@@ -202,6 +254,7 @@
         "required": "Adicione pelo menos {min} imagem."
       },
       "noFileSelected": "Nenhum arquivo selecionado",
+      "select": "Selecionar arquivos",
       "remove": "Remover {fileName}",
       "selectedFilesListLabel": "Arquivos selecionados"
     },

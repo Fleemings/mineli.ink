@@ -1,0 +1,163 @@
+.landing-area__gallery-section
+  position: relative
+  z-index: 2
+  width: 100%
+  padding: 2rem 0 1rem 0
+
+.landing-area__gallery-header
+  text-align: center
+  max-width: min(52rem, 94vw)
+  margin: 0 auto
+  padding-inline: clamp(0.8rem, 1.8vw, 1.4rem)
+
+.landing-area__gallery-title
+  margin: 0.6rem 0 3.1rem
+  font-size: clamp(1.5rem, 3.8vw, 3rem)
+  letter-spacing: 0.12em
+  text-transform: uppercase
+  font-weight: 600
+  color: var(--color-text-primary)
+
+.landing-area__gallery-subtitle
+  margin: -2.2rem 0 0
+  text-align: center
+  color: var(--color-text-secondary)
+  font-size: clamp(0.95rem, 2vw, 1.08rem)
+  letter-spacing: 0.02em
+
+.landing-area__gallery-status
+  margin: 1.4rem 0 0
+  text-align: center
+  color: var(--color-text-secondary)
+  font-size: 0.95rem
+
+.landing-area__gallery-carousel
+  width: 100%
+  margin-top: clamp(1.4rem, 3vw, 2rem)
+  overflow: hidden
+
+.landing-area__gallery-track
+  display: flex
+  width: 100%
+  transition: transform 360ms ease
+  will-change: transform
+
+.landing-area__gallery-slide
+  display: flex
+  min-width: 100%
+  width: 100%
+
+.landing-area__gallery-grid
+  width: 100%
+  flex: 1
+  column-count: 5
+  column-gap: clamp(0.12rem, 0.25vw, 0.2rem)
+  column-fill: balance
+  padding-inline: clamp(0.12rem, 0.25vw, 0.2rem)
+
+.landing-area__gallery-card
+  position: relative
+  display: inline-block
+  width: 100%
+  margin: 0 0 clamp(0.12rem, 0.25vw, 0.2rem)
+  overflow: hidden
+  background: #171514
+  text-decoration: none
+  break-inside: avoid
+
+.landing-area__gallery-card img
+  width: 100%
+  height: 100%
+  object-fit: cover
+  display: block
+  transition: transform 220ms ease
+
+.landing-area__gallery-card:hover img
+  transform: scale(1.04)
+
+.landing-area__gallery-card:focus-visible
+  outline: 0.13rem solid var(--color-accent)
+  outline-offset: 0.1rem
+
+.landing-area__gallery-card--wide
+  aspect-ratio: 16 / 15
+
+.landing-area__gallery-card--portrait
+  aspect-ratio: 3 / 4
+
+.landing-area__gallery-card--square
+  aspect-ratio: 1 / 1
+
+.landing-area__gallery-card--tall
+  aspect-ratio: 3 / 5
+
+.landing-area__gallery-card--mid_square
+  aspect-ratio: 2 / 3
+
+.landing-area__gallery-controls
+  margin-top: 1.25rem
+  display: flex
+  justify-content: center
+  align-items: center
+  gap: 0.8rem
+
+.landing-area__gallery-arrow
+  width: 3.8rem
+  height: 2.1rem
+  border: 0
+  background: transparent
+  color: var(--color-accent)
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  cursor: pointer
+
+.landing-area__gallery-arrow svg
+  width: 100%
+  height: 100%
+  stroke: currentColor
+  stroke-width: 1.8
+  fill: none
+  stroke-linecap: round
+  stroke-linejoin: round
+
+.landing-area__gallery-arrow:disabled
+  opacity: 0.35
+  cursor: not-allowed
+
+@media (max-width: 1024px)
+  .landing-area__gallery-grid
+    column-count: 3
+
+@media (max-width: 768px)
+  .landing-area__gallery-section
+    display: flex
+    flex-direction: column
+
+  .landing-area__gallery-carousel
+    flex: 0 0 auto
+    min-height: 0
+    display: flex
+
+  .landing-area__gallery-track,
+  .landing-area__gallery-slide
+    height: 100%
+
+  .landing-area__gallery-grid
+    column-count: 4
+    height: 100%
+    overflow: hidden
+    column-gap: 0.6rem
+    padding-inline: 0.15rem
+
+  .landing-area__gallery-card
+    margin-bottom: 0.15rem
+
+  .landing-area__gallery-controls
+    margin-top: 0.35rem
+
+  .landing-area__gallery-title
+    margin: 0.6rem 0 0.8rem
+
+  .landing-area__gallery-subtitle
+    margin-top: 0

@@ -1,29 +1,25 @@
 @if (isUnderConstruction) {
   <app-temporary-building />
 } @else {
-  @defer (on immediate) {
-    <div class="app-root">
-      <app-header />
-        <!--
-      <main class="app-root__content">
-        <section id="landing" #pageSection class="app-root__section">
-          <app-landing-area />
-        </section>
-           <section id="flashes" #pageSection class="app-root__section">
-      <app-flashes />
-    </section>
-        <section id="booking" #pageSection class="app-root__section">
-          <app-booking />
-        </section>
-        <section id="faq" #pageSection class="app-root__section">
-          <app-faq />
-        </section>
-      </main>
-      -->
-      <app-footer />
-    </div>
-  } @placeholder {
-    <!-- Intentionally empty: avoids a "temporary building" flash for the normal
-         (non-maintenance) case while the deferred chunk below loads. -->
-  }
+  <div class="app-root">
+    <app-header />
+    <main class="app-root__content" appSectionScrollNavigation>
+      <section id="landing" class="app-root__section">
+        <app-landing-area />
+      </section>
+      <section id="flashes" class="app-root__section">
+        <app-flashes />
+      </section>
+      <section id="booking" class="app-root__section">
+        <app-booking />
+      </section>
+      <section class="app-root__section">
+        <app-reviews />
+      </section>
+      <section id="faq" class="app-root__section">
+        <app-faq />
+      </section>
+    </main>
+    <app-footer />
+  </div>
 }

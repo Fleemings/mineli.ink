@@ -1,0 +1,214 @@
+<section class="booking" aria-labelledby="booking-title">
+    <img
+            class="booking__background-image"
+            ngSrc="assets/images/butterfly-logo-light.png" fill="true"
+            [attr.alt]="'booking.page.backgroundImageAlt' | translate"
+    />
+    <div class="booking__container">
+        <h1
+                id="booking-title"
+                class="booking__title"
+                [appScrambleTitle]="'booking.page.title' | translate"
+                [attr.aria-label]="'booking.page.title' | translate"
+        ></h1>
+        <p class="booking__description">
+            {{ 'booking.page.description' | translate }}
+        </p>
+
+        <div class="booking__progress">
+            <div
+                    class="booking__progress-track"
+                    role="progressbar"
+                    [attr.aria-valuenow]="currentStep()"
+                    aria-valuemin="1"
+                    [attr.aria-valuemax]="totalSteps"
+            >
+                <div class="booking__progress-fill" [style.width.%]="progressPercent()"></div>
+            </div>
+            <p class="booking__progress-step">
+                {{ 'booking.form.progress.currentStep' | translate: {current: currentStep()} }}
+            </p>
+        </div>
+
+        <form class="booking__form" (submit)="onSubmit($event)">
+            @if (isCurrentStep(1)) {
+                <section class="booking__step">
+                    <h2 class="booking__step-title">{{ getStepTitleKey(1) | translate }}</h2>
+                    <div class="booking__grid">
+                        <div class="booking__field booking__field--half">
+                            <label for="name" class="booking__label"
+                            >{{
+                                    'booking.form.fields.name' | translate
+                                }}<span class="booking__required-mark" aria-hidden="true">*</span></label
+                            >
+                            <input
+                                    class="booking__control"
+                                    type="text"
+                                    id="name"
+                                    [formField]="bookingForm.name"
+                                    [attr.placeholder]="'booking.form.placeholders.name' | translate"
+                            />
+                            @let nameErrorMessageKey = getFieldErrorMessageKey('name');
+                            <p class="booking__error">
+                                {{ nameErrorMessageKey ? (nameErrorMessageKey | translate) : '' }}
+                            </p>
+                        </div>
+
+                        <div class="booking__field booking__field--half">
+                            <label for="email" class="booking__label"
+                            >{{
+                                    'booking.form.fields.email' | translate
+                                }}<span class="booking__required-mark" aria-hidden="true">*</span></label
+                            >
+                            <input
+                                    class="booking__control"
+                                    type="email"
+                                    id="email"
+                                    [formField]="bookingForm.email"
+                                    [attr.placeholder]="'booking.form.placeholders.email' | translate"
+                            />
+                            @let emailErrorMessageKey = getFieldErrorMessageKey('email');
+                            <p class="booking__error">
+                                {{ emailErrorMessageKey ? (emailErrorMessageKey | translate) : '' }}
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            }
+            @if (isCurrentStep(2)) {
+                <section class="booking__step">
+                    <h2 class="booking__step-title">{{ getStepTitleKey(2) | translate }}</h2>
+                    <div class="booking__grid booking__grid--uploads">
+                        <div class="booking__field booking__field--half">
+                            <label for="placement" class="booking__label"
+                            >{{
+                                    'booking.form.fields.placement' | translate
+                                }}<span class="booking__required-mark" aria-hidden="true">*</span></label
+                            >
+                            <input
+                                    class="booking__control"
+                                    type="text"
+                                    id="placement"
+                                    [formField]="bookingForm.placement"
+                                    [attr.placeholder]="'booking.form.placeholders.placement' | translate"
+                            />
+                            @let placementErrorMessageKey = getFieldErrorMessageKey('placement');
+                            <p class="booking__error">
+                                {{ placementErrorMessageKey ? (placementErrorMessageKey | translate) : '' }}
+                            </p>
+                        </div>
+
+                        <div class="booking__field booking__field--half">
+                            <label for="approximateSize" class="booking__label"
+                            >{{
+                                    'booking.form.fields.approximateSize' | translate
+                                }}<span class="booking__required-mark" aria-hidden="true">*</span></label
+                            >
+                            <select
+                                    class="booking__control"
+                                    id="approximateSize"
+                                    [formField]="bookingForm.approximateSize"
+                            >
+                                <option value="">{{ 'booking.form.options.select' | translate }}</option>
+                                @for (option of approximateSizeOptions; track option) {
+                                    <option [value]="option">
+                                        {{ getApproximateSizeLabelKey(option) | translate }}
+                                    </option>
+                                }
+                            </select>
+                            @let approximateSizeErrorMessageKey = getFieldErrorMessageKey('approximateSize');
+                            <p class="booking__error">
+                                {{
+                                    approximateSizeErrorMessageKey
+                                        ? (approximateSizeErrorMessageKey | translate)
+                                        : ''
+                                }}
+                            </p>
+                        </div>
+                        <div class="booking__field booking__field--half">
+                            <app-file-upload
+                                #referenceImagesUpload
+                                id="referenceImagesFile"
+                                labelKey="booking.form.fields.referenceImages"
+                                hintKey="booking.form.hints.referenceImagesLimit"
+                                [multiple]="true"
+                                [minFiles]="minReferenceImages"
+                                [maxFiles]="maxReferenceImages"
+                                [(files)]="referenceImageFiles"
+                            />
+                        </div>
+
+                        <div class="booking__field booking__field--half">
+                            <app-file-upload
+                                #placementPhotoUpload
+                                id="placementPhotoFile"
+                                labelKey="booking.form.fields.placementPhoto"
+                                hintKey="booking.form.hints.placementPhotoOrientation"
+                                [multiple]="false"
+                                [minFiles]="1"
+                                [maxFiles]="1"
+                                [(files)]="placementPhotoFiles"
+                            />
+                        </div>
+
+                        <div class="booking__field booking__field--full">
+                            <label for="likedWorkReason" class="booking__label">{{
+                                    'booking.form.fields.likedWorkReason' | translate
+                                }}</label>
+                            <textarea
+                                    class="booking__control"
+                                    id="likedWorkReason"
+                                    rows="3"
+                                    [formField]="bookingForm.likedWorkReason"
+                                    [attr.placeholder]="'booking.form.placeholders.likedWorkReason' | translate"
+                            ></textarea>
+                        </div>
+                    </div>
+                </section>
+            }
+            @if (isCurrentStep(3)) {
+                <section class="booking__step">
+                    <h2 class="booking__step-title">{{ getStepTitleKey(3) | translate }}</h2>
+                    <div class="booking__grid booking__grid--availability">
+                        <div class="booking__field booking__field--full">
+                            <app-availability-selector
+                                    #availabilitySelector
+                                    [value]="availabilitySelection()"
+                                    (valueChange)="onAvailabilityChanged($event)"
+                            />
+                        </div>
+                    </div>
+                </section>
+            }
+
+            <footer class="booking__actions">
+                @if (currentStep() > 1) {
+                    <button type="button" class="booking__action-button" (click)="goToPreviousStep()">
+                        {{ 'booking.form.actions.back' | translate }}
+                    </button>
+                }
+                @if (currentStep() < totalSteps) {
+                    <button type="button" class="booking__action-button" (click)="goToNextStep()">
+                        {{ 'booking.form.actions.next' | translate }}
+                    </button>
+                } @else {
+                    <button type="submit" class="booking__action-button" [disabled]="submitting()">
+                        {{
+                            submitting()
+                                ? ('booking.form.actions.submitting' | translate)
+                                : ('booking.form.actions.submit' | translate)
+                        }}
+                    </button>
+                }
+            </footer>
+        </form>
+
+        <app-submission-status
+                [isOpen]="submissionStatusVariant() !== null"
+                [variant]="submissionStatusVariant() ?? 'success'"
+                [titleKey]="submissionStatusVariant() === 'error' ? 'booking.form.errorTitle' : 'booking.form.successTitle'"
+                [messageKey]="submissionStatusMessageKey()"
+                (dismissed)="onSubmissionStatusDismissed()"
+        />
+    </div>
+</section>

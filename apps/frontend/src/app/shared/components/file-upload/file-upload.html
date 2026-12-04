@@ -1,0 +1,75 @@
+<div class="file-upload">
+  <label [for]="id()" class="file-upload__label">
+    {{ labelKey() | translate }}
+    <span class="file-upload__required-mark" aria-hidden="true">*</span>
+  </label>
+
+  @if (hintKey(); as hint) {
+    <p [id]="id() + '-hint'" class="file-upload__hint">
+      {{ hint | translate: { max: maxFiles() } }}
+    </p>
+  }
+
+  <input
+    #fileInput
+    class="file-upload__control file-upload__control--native"
+    type="file"
+    [id]="id()"
+    [attr.accept]="accept()"
+    [attr.multiple]="multiple() ? '' : null"
+    [attr.aria-describedby]="
+      (hintKey() ? id() + '-hint ' : '') + (hasError() ? id() + '-error' : '')
+    "
+    [attr.aria-invalid]="hasError()"
+    [disabled]="isPickerDisabled()"
+    (change)="onFilesSelected($event)"
+  />
+
+  <button
+    type="button"
+    class="file-upload__picker-button"
+    [disabled]="isPickerDisabled()"
+    (click)="openPicker(fileInput)"
+  >
+    <span class="file-upload__picker-label">
+      {{ 'shared.fileUpload.select' | translate }}
+    </span>
+  </button>
+
+  @if (files().length > 0) {
+    <ul
+      class="file-upload__file-list"
+      [attr.aria-label]="'shared.fileUpload.selectedFilesListLabel' | translate"
+    >
+      @for (file of files(); track file.name + file.size; let i = $index) {
+        <li class="file-upload__file-item">
+          <span class="file-upload__file-name">{{ file.name }}</span>
+          <button
+            type="button"
+            class="file-upload__remove-button"
+            [attr.aria-label]="'shared.fileUpload.remove' | translate: { fileName: file.name }"
+            (click)="removeFile(i)"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="file-upload__empty-hint">{{ 'shared.fileUpload.noFileSelected' | translate }}</p>
+  }
+  @if (hasError()) {
+    <p [id]="id() + '-error'" class="file-upload__error" role="alert">
+      {{
+        errorMessageKey()!
+          | translate
+            : {
+                min: minFiles(),
+                max: maxFiles(),
+                maxSizeMb: maxFileSizeMb(),
+                fileNames: rejectedFileNames().join(', ')
+              }
+      }}
+    </p>
+  }
+</div>

@@ -4,9 +4,9 @@ import localeEsMx from '@angular/common/locales/es-MX';
 import localePtBr from '@angular/common/locales/pt';
 import { Injectable, inject, signal } from '@angular/core';
 
-import enGB from '../../assets/i18n/en-GB.json';
-import esMX from '../../assets/i18n/es-MX.json';
-import ptBR from '../../assets/i18n/pt-BR.json';
+import enGB from '../../../assets/i18n/en-GB.json';
+import esMX from '../../../assets/i18n/es-MX.json';
+import ptBR from '../../../assets/i18n/pt-BR.json';
 
 type TranslationDictionary = Record<string, unknown>;
 

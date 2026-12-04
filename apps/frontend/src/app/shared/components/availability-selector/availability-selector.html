@@ -1,0 +1,171 @@
+<div class="availability-selector">
+  <div class="availability-selector__grid">
+    <div class="availability-selector__field">
+      <label class="availability-selector__label"
+        >{{ labels().months | translate
+        }}<span class="availability-selector__required-mark" aria-hidden="true">*</span></label
+      >
+      <div class="availability-selector__multi-select">
+        <button
+          type="button"
+          class="availability-selector__control availability-selector__control--multiselect"
+          (click)="toggleDropdown('months')"
+        >
+          <span class="availability-selector__multi-value">
+            @for (labelKey of selectedMonthLabelKeys(); track labelKey) {
+              <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+            }
+          </span>
+          <span class="availability-selector__multi-caret" aria-hidden="true"></span>
+        </button>
+        @if (value().availabilityMonths.length > 0) {
+          <button
+            type="button"
+            class="availability-selector__multi-clear"
+            (click)="clearSelection('months', $event)"
+            aria-label="Limpar seleção"
+          >
+            ×
+          </button>
+        }
+        @if (isDropdownOpen('months')) {
+          <div class="availability-selector__multi-options">
+            <label class="availability-selector__multi-select-all" (click)="toggleAllMonths($event)">
+              <input type="checkbox" [checked]="isAllMonthsSelected()" />
+              <span>{{
+                selectAllLabelKey() | translate: { count: monthOptions.length }
+              }}</span>
+            </label>
+            @for (month of monthOptions; track month.value) {
+              <label class="availability-selector__multi-option">
+                <input
+                  type="checkbox"
+                  [value]="month.value"
+                  [checked]="isMonthSelected(month.value)"
+                  (change)="onMonthChanged($event)"
+                />
+                <span>{{ month.labelKey | translate }}</span>
+              </label>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="availability-selector__field">
+      <label class="availability-selector__label"
+        >{{ labels().weekdays | translate
+        }}<span class="availability-selector__required-mark" aria-hidden="true">*</span></label
+      >
+      <div class="availability-selector__multi-select">
+        <button
+          type="button"
+          class="availability-selector__control availability-selector__control--multiselect"
+          (click)="toggleDropdown('weekdays')"
+        >
+          <span class="availability-selector__multi-value">
+            @for (labelKey of selectedWeekdayLabelKeys(); track labelKey) {
+              <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+            }
+          </span>
+          <span class="availability-selector__multi-caret" aria-hidden="true"></span>
+        </button>
+        @if (value().availabilityWeekdays.length > 0) {
+          <button
+            type="button"
+            class="availability-selector__multi-clear"
+            (click)="clearSelection('weekdays', $event)"
+            aria-label="Limpar seleção"
+          >
+            ×
+          </button>
+        }
+        @if (isDropdownOpen('weekdays')) {
+          <div class="availability-selector__multi-options">
+            <label
+              class="availability-selector__multi-select-all"
+              (click)="toggleAllWeekdays($event)"
+            >
+              <input type="checkbox" [checked]="isAllWeekdaysSelected()" />
+              <span>{{
+                selectAllLabelKey() | translate: { count: weekdayOptions.length }
+              }}</span>
+            </label>
+            @for (weekday of weekdayOptions; track weekday.value) {
+              <label class="availability-selector__multi-option">
+                <input
+                  type="checkbox"
+                  [value]="weekday.value"
+                  [checked]="isWeekdaySelected(weekday.value)"
+                  [disabled]="isWeekdayDisabled(weekday.value)"
+                  (change)="onWeekdayChanged($event)"
+                />
+                <span>{{ weekday.labelKey | translate }}</span>
+              </label>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="availability-selector__field">
+      <label class="availability-selector__label"
+        >{{ labels().dayPeriods | translate
+        }}<span class="availability-selector__required-mark" aria-hidden="true">*</span></label
+      >
+      <div class="availability-selector__multi-select">
+        <button
+          type="button"
+          class="availability-selector__control availability-selector__control--multiselect"
+          (click)="toggleDropdown('dayPeriods')"
+        >
+          <span class="availability-selector__multi-value">
+            @for (labelKey of selectedDayPeriodLabelKeys(); track labelKey) {
+              <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+            }
+          </span>
+          <span class="availability-selector__multi-caret" aria-hidden="true"></span>
+        </button>
+        @if (value().availabilityDayPeriods.length > 0) {
+          <button
+            type="button"
+            class="availability-selector__multi-clear"
+            (click)="clearSelection('dayPeriods', $event)"
+            aria-label="Limpar seleção"
+          >
+            ×
+          </button>
+        }
+        @if (isDropdownOpen('dayPeriods')) {
+          <div class="availability-selector__multi-options">
+            <label
+              class="availability-selector__multi-select-all"
+              (click)="toggleAllDayPeriods($event)"
+            >
+              <input type="checkbox" [checked]="isAllDayPeriodsSelected()" />
+              <span>{{
+                selectAllLabelKey() | translate: { count: dayPeriodOptions.length }
+              }}</span>
+            </label>
+            @for (dayPeriod of dayPeriodOptions; track dayPeriod.value) {
+              <label class="availability-selector__multi-option">
+                <input
+                  type="checkbox"
+                  [value]="dayPeriod.value"
+                  [checked]="isDayPeriodSelected(dayPeriod.value)"
+                  (change)="onDayPeriodChanged($event)"
+                />
+                <span>{{ dayPeriod.labelKey | translate }}</span>
+              </label>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <p class="availability-selector__hint">{{ hintKey() | translate }}</p>
+  @if (errorMessageKey(); as key) {
+    <p class="availability-selector__error">{{ key | translate }}</p>
+  }
+</div>

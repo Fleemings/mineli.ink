@@ -7,13 +7,17 @@
         "submit": "Enviar",
         "submitting": "Enviando..."
       },
+      "errorTitle": "No se pudo enviar tu solicitud.",
       "errors": {
         "approximateSize": {
           "required": "Por favor elige un tamaño aproximado."
         },
         "availability": {
-          "required": "Por favor indica fecha preferida o disponibilidad.",
-          "weekday": "Los horarios de flash solo están disponibles los martes y viernes."
+          "required": "Por favor indica tu disponibilidad.",
+          "dayPeriodsRequired": "Selecciona al menos un momento del día.",
+          "monthsRequired": "Selecciona al menos un mes.",
+          "weekdaysRequired": "Selecciona al menos un día de la semana.",
+          "noFutureDates": "No hay fechas futuras disponibles para esta combinación."
         },
         "email": {
           "email": "Por favor escribe un correo válido.",
@@ -26,12 +30,15 @@
           "required": "Por favor indica la zona del tatuaje."
         },
         "submit": {
-          "failed": "Hubo un problema al enviar tu formulario. Inténtalo de nuevo."
+          "failed": "Por favor, inténtalo de nuevo. Tus datos se conservaron, así que no es necesario llenar el formulario otra vez."
         }
       },
       "fields": {
         "approximateSize": "Tamaño aproximado",
-        "availability": "Fecha preferida / disponibilidad",
+        "availability": "Disponibilidad",
+        "availabilityDayPeriods": "Momento del día",
+        "availabilityMonths": "Meses",
+        "availabilityWeekdays": "Días de la semana",
         "email": "Correo electrónico",
         "likedWorkReason": "Cuéntame qué te gustó de esas referencias",
         "name": "Nombre",
@@ -40,10 +47,10 @@
         "referenceImages": "Imágenes de referencia para tu proyecto"
       },
       "hints": {
+        "availabilityMultiSelect": "Puedes seleccionar múltiples meses, días de la semana y momentos del día.",
         "placementPhotoOrientation": "Marca con un círculo la zona en la foto.",
         "referenceImagesLimit": "Envía entre 1 y {max} imágenes."
       },
-      "notice": "Enviar este formulario no confirma un presupuesto. Después de revisar tu proyecto podremos alinear diseño, precio y fecha.",
       "options": {
         "approximateSize": {
           "elevenToFifteen": "11–15 cm",
@@ -52,11 +59,35 @@
           "oneToThree": "1–3 cm",
           "sevenToTen": "7–10 cm"
         },
+        "dayPeriods": {
+          "afternoon": "Tarde",
+          "morning": "Mañana"
+        },
+        "months": {
+          "april": "Abril",
+          "august": "Agosto",
+          "december": "Diciembre",
+          "february": "Febrero",
+          "january": "Enero",
+          "july": "Julio",
+          "june": "Junio",
+          "march": "Marzo",
+          "may": "Mayo",
+          "november": "Noviembre",
+          "october": "Octubre",
+          "september": "Septiembre"
+        },
         "select": "Seleccionar",
-        "unsure": "Aún no estoy segura/o"
+        "selectAll": "Seleccionar todos ({count})",
+        "unsure": "Aún no estoy segura/o",
+        "weekdays": {
+          "friday": "Viernes",
+          "saturday": "Sábado",
+          "tuesday": "Martes",
+          "wednesday": "Miércoles"
+        }
       },
       "placeholders": {
-        "availability": "Selecciona un martes o viernes",
         "email": "Tu correo",
         "likedWorkReason": "¿Qué elementos son esenciales?",
         "name": "Tu nombre",
@@ -64,7 +95,7 @@
         "placementPhoto": "Marca la zona en la imagen"
       },
       "progress": {
-        "currentStep": "Paso {current}/4"
+        "currentStep": "paso {current}/3"
       },
       "sections": {
         "aboutYou": "Para conocerte mejor",
@@ -72,8 +103,8 @@
         "details": "Vamos a entrar en los detalles",
         "futureTattoo": "Para planear tu futuro tatuaje"
       },
-      "success": "Gracias. Recibí tu formulario.",
-      "successTitle": "¡Solicitud de presupuesto enviada!"
+      "success": "Gracias por tu mensaje 💛\n\nRecibí tu solicitud de presupuesto y me pondré en contacto contigo pronto.",
+      "successTitle": "¡Solicitud enviada con éxito!"
     },
     "page": {
       "description": "Completa cada etapa para enviar tu solicitud de presupuesto de tatuaje.",
@@ -103,7 +134,7 @@
     "cta": {
       "booking": "Presupuesto"
     },
-    "title": "Quizás tu respuesta esté aquí"
+    "title": "Sin Misterio"
   },
   "flashes": {
     "card": {
@@ -140,13 +171,25 @@
           "pattern": "Por favor, ingresa un teléfono válido.",
           "required": "Por favor, ingresa tu teléfono."
         },
+        "availability": {
+          "dayPeriodsRequired": "Selecciona al menos un momento del día.",
+          "monthsRequired": "Selecciona al menos un mes.",
+          "noFutureDates": "No hay fechas futuras disponibles para la combinación elegida.",
+          "weekdaysRequired": "Selecciona al menos un día de la semana."
+        },
         "submitFailed": "No pudimos enviar tu solicitud ahora. Inténtalo de nuevo."
       },
       "fields": {
+        "availabilityDayPeriods": "Momento del día",
+        "availabilityMonths": "Meses",
+        "availabilityWeekdays": "Días de la semana",
         "description": "Descripción",
         "email": "Correo",
         "name": "Nombre",
         "phoneNumber": "Teléfono"
+      },
+      "hints": {
+        "availabilityMultiSelect": "Puedes seleccionar múltiples meses, días de la semana y momentos del día."
       },
       "placeholders": {
         "description": "Cuéntanos un poco más sobre lo que tienes en mente",
@@ -162,12 +205,6 @@
       "title": "¡Solicitud enviada!"
     },
     "title": "Diseños Disponibles"
-  },
-  "footer": {
-    "copyright": "© {year} Mineli Silva.",
-    "social": {
-      "instagram": "Instagram"
-    }
   },
   "header": {
     "brandName": "Mineli Silva",
@@ -188,12 +225,29 @@
       "tagline": "Arte que se mueve contigo",
       "titleLineOne": "Mineli",
       "titleLineTwo": "Silva"
+    },
+    "gallery": {
+      "pretitle": "Mira nuestro",
+      "title": "Trabajos",
+      "subtitle": "Composición. Detalles. Cuidado. Intención",
+      "loading": "Cargando imágenes de Instagram...",
+      "empty": "No hay imágenes disponibles por ahora.",
+      "openPostAriaLabel": "Abrir publicación {index} en Instagram",
+      "previousAriaLabel": "Mostrar imágenes anteriores",
+      "nextAriaLabel": "Mostrar siguientes imágenes"
     }
+  },
+  "reviews": {
+    "subtitle": "Voces de quienes transformaron una idea en tatuaje."
   },
   "shared": {
     "confirmationModal": {
       "close": "Cerrar",
       "closeAriaLabel": "Cerrar diálogo"
+    },
+    "datePicker": {
+      "nextMonth": "Mes siguiente",
+      "previousMonth": "Mes anterior"
     },
     "fileUpload": {
       "errors": {
@@ -202,6 +256,7 @@
         "required": "Agrega al menos {min} imagen."
       },
       "noFileSelected": "Ningún archivo seleccionado",
+      "select": "Seleccionar archivos",
       "remove": "Eliminar {fileName}",
       "selectedFilesListLabel": "Archivos seleccionados"
     },

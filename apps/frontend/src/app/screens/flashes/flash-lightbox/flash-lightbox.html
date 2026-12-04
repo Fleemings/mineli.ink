@@ -1,0 +1,58 @@
+<dialog
+  #dialogElement
+  class="flash-lightbox"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="flash() ? flash()!.name : null"
+  (cancel)="onCancel($event)"
+  (close)="onDialogClosed()"
+  (keydown)="onKeydown($event)"
+  (click)="onBackdropClick($event)"
+>
+  @if (flash(); as activeFlash) {
+    <div class="flash-lightbox__panel" (click)="$event.stopPropagation()">
+      <button
+        #closeButton
+        type="button"
+        class="flash-lightbox__dismiss"
+        [attr.aria-label]="'flashes.lightbox.closeAriaLabel' | translate"
+        (click)="dismiss()"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+
+      <div class="flash-lightbox__content">
+        <img class="flash-lightbox__image" [src]="activeFlash.imageUrl" [alt]="activeFlash.name" />
+
+        <div class="flash-lightbox__details">
+          <h3 class="flash-lightbox__name">{{ activeFlash.name }}</h3>
+          @if (activeFlash.description) {
+            <p class="flash-lightbox__description">{{ activeFlash.description }}</p>
+          }
+          <dl class="flash-lightbox__meta">
+            <div class="flash-lightbox__meta-item">
+              <dt>{{ 'flashes.card.priceLabel' | translate }}</dt>
+              <dd>{{ activeFlash.price | currency: 'BRL' }}</dd>
+            </div>
+            <div class="flash-lightbox__meta-item">
+              <dt>{{ 'flashes.card.sizeLabel' | translate }}</dt>
+              <dd>{{ activeFlash.size }}</dd>
+            </div>
+          </dl>
+
+          @if (activeFlash.status !== 'available') {
+            <span class="flash-lightbox__status-badge">{{
+              'flashes.card.status.' + activeFlash.status | translate
+            }}</span>
+          }
+
+          <app-request-cta-button
+            class="flash-lightbox__cta"
+            [disabled]="activeFlash.status !== 'available'"
+            (pressed)="onRequestClicked()"
+          />
+        </div>
+      </div>
+    </div>
+  }
+</dialog>

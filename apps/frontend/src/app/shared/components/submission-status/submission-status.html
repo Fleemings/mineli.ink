@@ -1,0 +1,14 @@
+@if (isOpen()) {
+    <div class="submission-status">
+        <div
+                class="submission-status__card"
+                [class.submission-status__card--success]="variant() === 'success'"
+                [class.submission-status__card--error]="variant() === 'error'"
+                [attr.role]="variant() === 'error' ? 'alert' : 'status'"
+                [attr.aria-live]="variant() === 'error' ? 'assertive' : 'polite'"
+        >
+            <p class="submission-status__title">{{ titleKey() | translate }}</p>
+            <p class="submission-status__message">{{ messageKey() | translate }}</p>
+        </div>
+    </div>
+}
