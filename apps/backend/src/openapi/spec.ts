@@ -13,6 +13,7 @@ export const openApiSpec = {
         { name: 'Booking' },
         { name: 'Flash' },
         { name: 'InstagramGallery' },
+        { name: 'GooglePlaceReviews' },
     ],
     components: {
         securitySchemes: {
@@ -271,6 +272,48 @@ export const openApiSpec = {
                     },
                 },
             },
+            GooglePlaceReview: {
+                type: 'object',
+                required: ['authorName', 'rating', 'comment', 'relativeTimeDescription', 'publishedAt', 'commentImageUrl'],
+                properties: {
+                    authorName: { type: 'string', minLength: 1 },
+                    rating: { type: 'number', minimum: 1, maximum: 5 },
+                    comment: { type: 'string', minLength: 1 },
+                    relativeTimeDescription: { type: 'string', minLength: 1 },
+                    publishedAt: { type: ['string', 'null'], format: 'date-time' },
+                    commentImageUrl: { type: ['string', 'null'], format: 'uri' },
+                },
+            },
+            GooglePlaceReviewsResponse: {
+                type: 'object',
+                required: ['success', 'data'],
+                properties: {
+                    success: { type: 'boolean', const: true },
+                    data: {
+                        type: 'object',
+                        required: ['placeName', 'placeRating', 'totalRatings', 'monthlyUsage', 'reviews'],
+                        properties: {
+                            placeName: { type: 'string', minLength: 1 },
+                            placeRating: { type: ['number', 'null'], minimum: 0, maximum: 5 },
+                            totalRatings: { type: ['integer', 'null'], minimum: 0 },
+                            monthlyUsage: {
+                                type: 'object',
+                                required: ['limit', 'used', 'remaining', 'month'],
+                                properties: {
+                                    limit: { type: 'integer', minimum: 1 },
+                                    used: { type: 'integer', minimum: 0 },
+                                    remaining: { type: 'integer', minimum: 0 },
+                                    month: { type: 'string', pattern: '^\\d{4}-\\d{2}$' },
+                                },
+                            },
+                            reviews: {
+                                type: 'array',
+                                items: { $ref: '#/components/schemas/GooglePlaceReview' },
+                            },
+                        },
+                    },
+                },
+            },
         },
     },
     paths: {
@@ -525,6 +568,19 @@ export const openApiSpec = {
                 description:
                     'Public endpoint. Behind Nginx with rate limiting configured to 10 requests/second per IP (burst 20).',
                 security: [],
+                parameters: [
+                    {
+                        name: 'theme',
+                        in: 'query',
+                        required: false,
+                        schema: {
+                            type: 'string',
+                            enum: ['Botanica', 'Criaturas', 'borboletas', 'Oceano'],
+                        },
+                        description:
+                            'Optional flash theme flag. When provided, returns only products from category FLASH that belong to this theme.',
+                    },
+                ],
                 responses: {
                     '200': {
                         description: 'Flash catalog fetched',
@@ -690,6 +746,69 @@ export const openApiSpec = {
                     },
                     '500': {
                         description: 'Unexpected error',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/ErrorResponse' },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        '/api/google-place-reviews': {
+            get: {
+                tags: ['GooglePlaceReviews'],
+                summary: 'List Google Place reviews',
+                description:
+                    'Public endpoint. Returns review cards data from Google Place Details and enforces a backend monthly request cap.',
+                security: [],
+                responses: {
+                    '200': {
+                        description: 'Place reviews fetched',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/GooglePlaceReviewsResponse' },
+                                examples: {
+                                    reviews: {
+                                        value: {
+                                            success: true,
+                                            data: {
+                                                placeName: 'Mineli Silva Tattoo',
+                                                placeRating: 4.9,
+                                                totalRatings: 112,
+                                                monthlyUsage: {
+                                                    limit: 900,
+                                                    used: 12,
+                                                    remaining: 888,
+                                                    month: '2026-12',
+                                                },
+                                                reviews: [
+                                                    {
+                                                        authorName: 'Ana Costa',
+                                                        rating: 5,
+                                                        comment: 'Atendimento impecável e traço incrível.',
+                                                        relativeTimeDescription: 'há 2 semanas',
+                                                        publishedAt: '2026-11-18T14:12:00Z',
+                                                        commentImageUrl: null,
+                                                    },
+                                                ],
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                    '429': {
+                        description: 'Monthly quota exceeded',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/ErrorResponse' },
+                            },
+                        },
+                    },
+                    '503': {
+                        description: 'Google Places unavailable or not configured',
                         content: {
                             'application/json': {
                                 schema: { $ref: '#/components/schemas/ErrorResponse' },

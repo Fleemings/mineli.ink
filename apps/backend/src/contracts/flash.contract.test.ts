@@ -1,4 +1,4 @@
-import { flashListSchema, flashRequestSchema, flashSchema } from './flash.contract';
+import { flashListQuerySchema, flashListSchema, flashRequestSchema, flashSchema } from './flash.contract';
 
 describe('flash.contract', () => {
     it('validates the full static flash catalog', () => {
@@ -70,5 +70,13 @@ describe('flash.contract', () => {
                 phoneNumber: '+5511999990000',
             }),
         ).toThrow();
+    });
+
+    it('accepts a known theme query value', () => {
+        expect(flashListQuerySchema.parse({ theme: 'Botanica' })).toEqual({ theme: 'Botanica' });
+    });
+
+    it('rejects unknown theme query values', () => {
+        expect(() => flashListQuerySchema.parse({ theme: 'UnknownTheme' })).toThrow();
     });
 });

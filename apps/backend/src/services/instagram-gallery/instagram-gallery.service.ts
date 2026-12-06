@@ -579,7 +579,7 @@ export class InstagramGalleryService {
             'image',
             'image_src',
         ]);
-        if (direct && this.isValidUrl(direct)) {
+        if (direct && this.isValidUrl(direct) && this.isLikelyImageAssetUrl(direct)) {
             return direct;
         }
 
@@ -589,7 +589,7 @@ export class InstagramGalleryService {
         }
 
         for (const entry of images) {
-            if (typeof entry === 'string' && this.isValidUrl(entry)) {
+            if (typeof entry === 'string' && this.isValidUrl(entry) && this.isLikelyImageAssetUrl(entry)) {
                 return entry;
             }
 
@@ -599,7 +599,7 @@ export class InstagramGalleryService {
             }
 
             const url = this.pickString(entryObject, ['url', 'src', 'image_url', 'thumbnail']);
-            if (url && this.isValidUrl(url)) {
+            if (url && this.isValidUrl(url) && this.isLikelyImageAssetUrl(url)) {
                 return url;
             }
         }
@@ -611,6 +611,34 @@ export class InstagramGalleryService {
         try {
             new URL(value);
             return true;
+        } catch {
+            return false;
+        }
+    }
+
+    private isLikelyImageAssetUrl(value: string): boolean {
+        try {
+            const parsed = new URL(value);
+            const host = parsed.hostname.toLowerCase();
+            const path = parsed.pathname.toLowerCase();
+
+            if (
+                (host === 'instagram.com' || host === 'www.instagram.com') &&
+                (/^\/p\/[^/]+\/?$/.test(path) || /^\/reel\/[^/]+\/?$/.test(path))
+            ) {
+                return false;
+            }
+
+            if (/\.(jpg|jpeg|png|webp|gif|avif)$/i.test(path)) {
+                return true;
+            }
+
+            const format = parsed.searchParams.get('format')?.toLowerCase();
+            if (format && ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'].includes(format)) {
+                return true;
+            }
+
+            return host.includes('cdninstagram') || host.endsWith('.fbcdn.net');
         } catch {
             return false;
         }

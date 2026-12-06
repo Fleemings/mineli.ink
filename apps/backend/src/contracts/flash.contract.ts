@@ -3,6 +3,7 @@ import { ERROR_MESSAGES } from '../constants';
 import { phoneNumberSchema } from './auth.contract';
 
 export const flashStatusSchema = z.enum(['available', 'reserved', 'sold']);
+export const flashThemeSchema = z.enum(['Botanica', 'Criaturas', 'borboletas', 'Oceano']);
 
 export const flashSchema = z.object({
     id: z.string().min(1),
@@ -15,6 +16,10 @@ export const flashSchema = z.object({
 });
 
 export const flashListSchema = z.array(flashSchema);
+
+export const flashListQuerySchema = z.object({
+    theme: flashThemeSchema.optional(),
+});
 
 export const flashRequestSchema = z.object({
     name: z
@@ -33,4 +38,5 @@ export const flashRequestParamsSchema = z.object({
 
 export type FlashStatus = z.infer<typeof flashStatusSchema>;
 export type Flash = z.infer<typeof flashSchema>;
+export type FlashTheme = z.infer<typeof flashThemeSchema>;
 export type FlashRequestPayload = z.infer<typeof flashRequestSchema>;

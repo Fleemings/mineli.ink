@@ -18,6 +18,29 @@ describe('PrismaFlashRepository', () => {
         });
     });
 
+    it('listByCategory applies a theme filter when provided', async () => {
+        const client = {
+            product: {
+                findMany: jest.fn().mockResolvedValue([]),
+            },
+        } as any;
+
+        await repository.listByCategory(client, ProductCategoryEnum.FLASH, 'Botanica');
+        expect(client.product.findMany).toHaveBeenCalledWith({
+            where: {
+                category: ProductCategoryEnum.FLASH,
+                productTags: {
+                    some: {
+                        tag: {
+                            tagName: 'Botanica',
+                        },
+                    },
+                },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+    });
+
     it('findByIdAndCategory delegates to findFirst with compound filter', async () => {
         const client = {
             product: {

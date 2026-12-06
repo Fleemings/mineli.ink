@@ -19,6 +19,9 @@ describe('config', () => {
         expect(config.photoGallery.datasetId).toBe('gd_lk5ns7kz21pck8jpis');
         expect(config.photoGallery.instagramUrl).toBe('https://www.instagram.com/mineli.ink');
         expect(config.photoGallery.cacheFilePath).toBe('.cache/instagram-gallery-cache.json');
+        expect(config.googlePlaces.textQuery).toBe('Mineli Silva Tattoo');
+        expect(config.googlePlaces.monthlyLimit).toBe(900);
+        expect(config.googlePlaces.usageFilePath).toBe('.cache/google-places-usage.json');
     });
 
     it('uses runtime env with trimming and slash normalization', () => {
@@ -26,11 +29,13 @@ describe('config', () => {
             PORT: ' 4200 ',
             R2_BASE_URL: 'https://cdn.example.com/mineli///',
             CORS_ORIGIN: ' https://mineli.dev ',
+            GOOGLE_PLACES_TEXT_QUERY: '  Mineli Silva Tattoo Lisboa  ',
         });
 
         expect(config.port).toBe(4200);
         expect(config.r2.r2BaseUrl).toBe('https://cdn.example.com/mineli');
         expect(config.cors.origin).toBe('https://mineli.dev');
+        expect(config.googlePlaces.textQuery).toBe('Mineli Silva Tattoo Lisboa');
     });
 
     it('falls back to integer default for invalid numeric values', () => {

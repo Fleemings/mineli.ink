@@ -90,4 +90,28 @@ describe('InstagramGalleryService', () => {
         service.stopWeeklySyncJob();
         expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('rejects instagram post permalink as gallery image url', () => {
+        const service = new InstagramGalleryService() as any;
+        const post = service.toInstagramPost({
+            id: 'post-1',
+            permalink: 'https://www.instagram.com/p/ABC123/',
+            image_url: 'https://www.instagram.com/p/ABC123/',
+            caption: 'caption',
+        });
+
+        expect(post).toBeNull();
+    });
+
+    it('accepts cdn image url for gallery image url', () => {
+        const service = new InstagramGalleryService() as any;
+        const post = service.toInstagramPost({
+            id: 'post-1',
+            permalink: 'https://www.instagram.com/p/ABC123/',
+            image_url: 'https://scontent.cdninstagram.com/v/t51.2885-15/12345_n.jpg',
+            caption: 'caption',
+        });
+
+        expect(post?.imageUrl).toBe('https://scontent.cdninstagram.com/v/t51.2885-15/12345_n.jpg');
+    });
 });

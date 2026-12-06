@@ -138,6 +138,11 @@ export class AuthService {
     }
 
     private isUniqueConstraintError(err: unknown): boolean {
-        return err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
+        const prismaKnownRequestError = Prisma?.PrismaClientKnownRequestError;
+        if (typeof prismaKnownRequestError !== 'function') {
+            return false;
+        }
+
+        return err instanceof prismaKnownRequestError && err.code === 'P2002';
     }
 }

@@ -4,14 +4,27 @@ import { ProductCategoryEnum } from '../enums/ProductCategoryEnum';
 type DatabaseClient = PrismaClient | Prisma.TransactionClient;
 
 export interface IFlashRepository {
-    listByCategory(client: DatabaseClient, category: ProductCategoryEnum): Promise<Product[]>;
+    listByCategory(client: DatabaseClient, category: ProductCategoryEnum, theme?: string): Promise<Product[]>;
     findByIdAndCategory(client: DatabaseClient, id: string, category: ProductCategoryEnum): Promise<Product | null>;
 }
 
 export class PrismaFlashRepository implements IFlashRepository {
-    async listByCategory(client: DatabaseClient, category: ProductCategoryEnum): Promise<Product[]> {
+    async listByCategory(client: DatabaseClient, category: ProductCategoryEnum, theme?: string): Promise<Product[]> {
         return client.product.findMany({
-            where: { category },
+            where: {
+                category,
+                ...(theme
+                    ? {
+                          productTags: {
+                              some: {
+                                  tag: {
+                                      tagName: theme,
+                                  },
+                              },
+                          },
+                      }
+                    : {}),
+            },
             orderBy: { createdAt: 'desc' },
         });
     }

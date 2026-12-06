@@ -10,6 +10,10 @@ jest.mock('../../config', () => ({
     },
 }));
 
+jest.mock('../../database/prisma', () => ({
+    getPrismaClient: jest.fn(() => ({})),
+}));
+
 import { FlashService } from './flash.service';
 import { EmailService } from '../email/email.service';
 import { FlashRequestPayload } from '../../contracts';
@@ -63,7 +67,8 @@ describe('FlashService', () => {
 
     it('lists the full catalog with direct R2 image URLs', async () => {
         const mailer: EmailService = { send: jest.fn() };
-        const service = new FlashService(createRepository(), mailer);
+        const repository = createRepository();
+        const service = new FlashService(repository, mailer);
 
         await expect(service.list()).resolves.toEqual([
             {
@@ -85,6 +90,16 @@ describe('FlashService', () => {
                 status: 'reserved',
             },
         ]);
+        expect(repository.listByCategory).toHaveBeenCalledWith(expect.anything(), ProductCategoryEnum.FLASH, undefined);
+    });
+
+    it('forwards theme filter to repository when listing flashes', async () => {
+        const mailer: EmailService = { send: jest.fn() };
+        const repository = createRepository();
+        const service = new FlashService(repository, mailer);
+
+        await service.list('Oceano');
+        expect(repository.listByCategory).toHaveBeenCalledWith(expect.anything(), ProductCategoryEnum.FLASH, 'Oceano');
     });
 
     it('sends an email and resolves when the flash exists and is available', async () => {

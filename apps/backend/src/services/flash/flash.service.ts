@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '../../constants';
-import { ConflictError, Flash, FlashRequestPayload, NotFoundError } from '../../contracts';
+import { ConflictError, Flash, FlashRequestPayload, FlashTheme, NotFoundError } from '../../contracts';
 import { config } from '../../config';
 import { getPrismaClient } from '../../database/prisma';
 import { IFlashRepository, PrismaFlashRepository } from '../../repositories/flash.repository';
@@ -18,14 +18,14 @@ export class FlashService {
         private readonly mailer: EmailService = emailService,
     ) {}
 
-    async list(): Promise<readonly Flash[]> {
+    async list(theme?: FlashTheme): Promise<readonly Flash[]> {
         const baseUrl = config.r2.r2BaseUrl;
         if (!baseUrl) {
             throw new Error('Missing R2_BASE_URL.');
         }
 
         const prisma = getPrismaClient();
-        const flashes = await this.flashRepository.listByCategory(prisma, ProductCategoryEnum.FLASH);
+        const flashes = await this.flashRepository.listByCategory(prisma, ProductCategoryEnum.FLASH, theme);
         return flashes.map((item) => ({
             id: item.id,
             name: item.name,

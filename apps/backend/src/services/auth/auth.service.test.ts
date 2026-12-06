@@ -3,6 +3,8 @@ import { AuthService } from './auth.service';
 import { ConflictError, UnauthorizedError } from '../../contracts';
 
 describe('AuthService', () => {
+    const originalEnv = process.env;
+
     const makeDb = () =>
         ({
             $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback({} as unknown),
@@ -17,8 +19,21 @@ describe('AuthService', () => {
         ...overrides,
     });
 
+    beforeEach(() => {
+        process.env = {
+            ...originalEnv,
+            GOOGLE_CLIENT_ID: 'test-google-client-id',
+            JWT_SECRET: 'test-jwt-secret',
+            JWT_EXPIRATION: '1h',
+        };
+    });
+
     afterEach(() => {
         jest.restoreAllMocks();
+    });
+
+    afterAll(() => {
+        process.env = originalEnv;
     });
 
     it('registers a user when email is not taken', async () => {

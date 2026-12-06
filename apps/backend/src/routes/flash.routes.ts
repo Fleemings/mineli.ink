@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { apiSuccessResponseSchema, flashListSchema, flashRequestSchema, HTTP_STATUS } from '../contracts';
+import { apiSuccessResponseSchema, flashListQuerySchema, flashListSchema, flashRequestSchema, HTTP_STATUS } from '../contracts';
 import { z } from 'zod';
 import { validate } from '../middleware';
 import { FlashService } from '../services/flash/flash.service';
@@ -7,9 +7,10 @@ import { FlashService } from '../services/flash/flash.service';
 const router = Router();
 const flashService = new FlashService();
 
-router.get('/', async (_req: Request, res: Response, next: NextFunction) => {
+router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const flashes = await flashService.list();
+        const query = flashListQuerySchema.parse(req.query);
+        const flashes = await flashService.list(query.theme);
         const response = apiSuccessResponseSchema(flashListSchema).parse({
             success: true,
             data: flashes,
