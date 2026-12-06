@@ -193,54 +193,36 @@ export class AvailabilitySelector {
   }
 
   protected clearSelection(field: AvailabilityDropdown, event: MouseEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
+    this.consumePointerEvent(event);
     this.touched.set(true);
-
-    if (field === 'months') {
-      this.emitValue({ availabilityMonths: [] });
-      return;
-    }
-    if (field === 'weekdays') {
-      this.emitValue({ availabilityWeekdays: [] });
-      return;
-    }
-    this.emitValue({ availabilityDayPeriods: [] });
+    this.emitSelection(field, []);
   }
 
   protected toggleAllMonths(event: MouseEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.touched.set(true);
-    this.emitValue({
-      availabilityMonths: this.isAllMonthsSelected() ? [] : this.monthOptions.map((option) => option.value)
-    });
-    this.closeDropdownWithFocusOut();
+    this.toggleAllSelection(
+      'months',
+      this.isAllMonthsSelected(),
+      this.monthOptions.map((option) => option.value),
+      event
+    );
   }
 
   protected toggleAllWeekdays(event: MouseEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.touched.set(true);
-    const selectableWeekdays = this.weekdayOptions
-      .filter((weekday) => !this.isWeekdayDisabled(weekday.value))
-      .map((weekday) => weekday.value);
-    this.emitValue({
-      availabilityWeekdays: this.isAllWeekdaysSelected() ? [] : selectableWeekdays
-    });
-    this.closeDropdownWithFocusOut();
+    this.toggleAllSelection(
+      'weekdays',
+      this.isAllWeekdaysSelected(),
+      this.getSelectableWeekdays(),
+      event
+    );
   }
 
   protected toggleAllDayPeriods(event: MouseEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.touched.set(true);
-    this.emitValue({
-      availabilityDayPeriods: this.isAllDayPeriodsSelected()
-        ? []
-        : this.dayPeriodOptions.map((option) => option.value)
-    });
-    this.closeDropdownWithFocusOut();
+    this.toggleAllSelection(
+      'dayPeriods',
+      this.isAllDayPeriodsSelected(),
+      this.dayPeriodOptions.map((option) => option.value),
+      event
+    );
   }
 
   @HostListener('document:click', ['$event'])
@@ -259,6 +241,46 @@ export class AvailabilitySelector {
       ...this.value(),
       ...partial
     });
+  }
+
+  private consumePointerEvent(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  private getSelectableWeekdays(): AvailabilityWeekdayValue[] {
+    return this.weekdayOptions
+      .filter((weekday) => !this.isWeekdayDisabled(weekday.value))
+      .map((weekday) => weekday.value);
+  }
+
+  private emitSelection(
+    field: AvailabilityDropdown,
+    selection: number[] | AvailabilityWeekdayValue[] | AvailabilityDayPeriodValue[]
+  ): void {
+    if (field === 'months') {
+      this.emitValue({ availabilityMonths: selection as number[] });
+      return;
+    }
+
+    if (field === 'weekdays') {
+      this.emitValue({ availabilityWeekdays: selection as AvailabilityWeekdayValue[] });
+      return;
+    }
+
+    this.emitValue({ availabilityDayPeriods: selection as AvailabilityDayPeriodValue[] });
+  }
+
+  private toggleAllSelection(
+    field: AvailabilityDropdown,
+    isAllSelected: boolean,
+    allValues: number[] | AvailabilityWeekdayValue[] | AvailabilityDayPeriodValue[],
+    event: MouseEvent
+  ): void {
+    this.consumePointerEvent(event);
+    this.touched.set(true);
+    this.emitSelection(field, isAllSelected ? [] : allValues);
+    this.closeDropdownWithFocusOut();
   }
 
   private closeDropdownWithFocusOut(): void {

@@ -1,4 +1,4 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { CurrencyPipe, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +10,6 @@ import {
   output,
   viewChild
 } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { trapDialogFocus } from '../dialog-focus-trap.util';
 import { Flash } from '../flashes.model';
