@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 
-const fs = require('node:fs');
-const path = require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const SRC_ROOT = path.resolve(__dirname, '..');
 const APP_ROOT = path.join(SRC_ROOT, 'app');
 const I18N_DIR = path.join(APP_ROOT, 'assets', 'i18n');
