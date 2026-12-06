@@ -24,6 +24,10 @@ type GooglePlaceDetailsResponse = {
     reviews?: unknown[];
 };
 
+type GooglePlacesSearchResponse = {
+    places?: Array<{ id?: string }>;
+};
+
 export class GooglePlaceReviewsService {
     private readonly usageStore = new GooglePlacesUsageStore(config.googlePlaces.usageFilePath);
     private resolvedPlaceId: string | null = null;
@@ -65,7 +69,8 @@ export class GooglePlaceReviewsService {
             limit: quotaAfterCall.limit,
         });
 
-        const response = await fetch('https://places.googleapis.com/v1/places:searchText', {
+        const body = await this.fetchGooglePlacesJson<GooglePlacesSearchResponse>({
+            endpoint: 'https://places.googleapis.com/v1/places:searchText',
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -77,17 +82,8 @@ export class GooglePlaceReviewsService {
                 maxResultCount: 1,
                 languageCode: 'pt-BR',
             }),
+            operationName: 'Google Places search',
         });
-
-        if (!response.ok) {
-            const body = await response.text();
-            throw new AppError(
-                HTTP_STATUS.SERVICE_UNAVAILABLE,
-                `Google Places search failed (${response.status}): ${body}`,
-            );
-        }
-
-        const body = (await response.json()) as { places?: Array<{ id?: string }> };
         const placeId = body.places?.[0]?.id;
         if (!placeId) {
             throw new AppError(
@@ -108,22 +104,14 @@ export class GooglePlaceReviewsService {
             limit: quotaAfterCall.limit,
         });
 
-        const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+        return this.fetchGooglePlacesJson<GooglePlaceDetailsResponse>({
+            endpoint: `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`,
             headers: {
                 'X-Goog-Api-Key': apiKey,
                 'X-Goog-FieldMask': 'displayName,rating,userRatingCount,reviews',
             },
+            operationName: 'Google Place Details',
         });
-
-        if (!response.ok) {
-            const body = await response.text();
-            throw new AppError(
-                HTTP_STATUS.SERVICE_UNAVAILABLE,
-                `Google Place Details failed (${response.status}): ${body}`,
-            );
-        }
-
-        return (await response.json()) as GooglePlaceDetailsResponse;
     }
 
     private mapReviews(reviewsRaw: unknown[] | undefined): GooglePlaceReview[] {
@@ -265,12 +253,40 @@ export class GooglePlaceReviewsService {
     }
 
     private isHttpUrl(value: string): boolean {
-        try {
+        if (typeof URL.canParse === 'function') {
+            if (!URL.canParse(value)) {
+                return false;
+            }
+
             const url = new URL(value);
             return url.protocol === 'http:' || url.protocol === 'https:';
-        } catch {
-            return false;
         }
+
+        return /^https?:\/\/\S+$/i.test(value);
+    }
+
+    private async fetchGooglePlacesJson<T>(params: {
+        endpoint: string;
+        method?: 'GET' | 'POST';
+        headers: Record<string, string>;
+        body?: string;
+        operationName: string;
+    }): Promise<T> {
+        const response = await fetch(params.endpoint, {
+            method: params.method,
+            headers: params.headers,
+            body: params.body,
+        });
+
+        if (!response.ok) {
+            const body = await response.text();
+            throw new AppError(
+                HTTP_STATUS.SERVICE_UNAVAILABLE,
+                `${params.operationName} failed (${response.status}): ${body}`,
+            );
+        }
+
+        return (await response.json()) as T;
     }
 }
 
