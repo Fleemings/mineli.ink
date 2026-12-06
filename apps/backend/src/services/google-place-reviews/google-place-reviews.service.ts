@@ -29,6 +29,8 @@ type GooglePlacesSearchResponse = {
 };
 
 export class GooglePlaceReviewsService {
+    private static readonly GOOGLE_PLACES_TIMEOUT_MS = 8_000;
+
     private readonly usageStore = new GooglePlacesUsageStore(config.googlePlaces.usageFilePath);
     private resolvedPlaceId: string | null = null;
 
@@ -272,17 +274,32 @@ export class GooglePlaceReviewsService {
         body?: string;
         operationName: string;
     }): Promise<T> {
-        const response = await fetch(params.endpoint, {
-            method: params.method,
-            headers: params.headers,
-            body: params.body,
-        });
+        let response: Response;
+        try {
+            response = await fetch(params.endpoint, {
+                method: params.method,
+                headers: params.headers,
+                body: params.body,
+                signal: AbortSignal.timeout(GooglePlaceReviewsService.GOOGLE_PLACES_TIMEOUT_MS),
+            });
+        } catch (error) {
+            logger.error(`${params.operationName} request failed.`, {
+                endpoint: params.endpoint,
+                error,
+            });
+            throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, `${params.operationName} is unavailable.`);
+        }
 
         if (!response.ok) {
             const body = await response.text();
+            logger.warn(`${params.operationName} returned non-success status.`, {
+                endpoint: params.endpoint,
+                status: response.status,
+                body,
+            });
             throw new AppError(
                 HTTP_STATUS.SERVICE_UNAVAILABLE,
-                `${params.operationName} failed (${response.status}): ${body}`,
+                `${params.operationName} is unavailable.`,
             );
         }
 
