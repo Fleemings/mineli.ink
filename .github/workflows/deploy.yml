@@ -195,13 +195,12 @@ jobs:
             -e "s/REPLACE_WITH_DEV_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_DEV}/g" \
             wrangler.jsonc
 
-          # Keep this version in sync with apps/frontend/package.json's "wrangler" devDependency.
           if [ "${{ needs.resolve-environment.outputs.environment }}" = "prod" ]; then
-            npx --no-install wrangler@4.148.0 d1 migrations apply mineli-db-prod
-            npx --no-install wrangler@4.148.0 deploy
+            npm exec --no -- wrangler d1 migrations apply mineli-db-prod
+            npm exec --no -- wrangler deploy
           else
-            npx --no-install wrangler@4.148.0 d1 migrations apply mineli-db-dev --env dev
-            npx --no-install wrangler@4.148.0 deploy --env dev
+            npm exec --no -- wrangler d1 migrations apply mineli-db-dev --env dev
+            npm exec --no -- wrangler deploy --env dev
           fi
 
   # ---------------------------------------------------------
