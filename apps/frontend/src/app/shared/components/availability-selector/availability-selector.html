@@ -16,18 +16,26 @@
               <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
             }
           </span>
-          <span class="availability-selector__multi-caret" aria-hidden="true"></span>
         </button>
-        @if (value().availabilityMonths.length > 0) {
-          <button
-            type="button"
-            class="availability-selector__multi-clear"
-            (click)="clearSelection('months', $event)"
-            aria-label="Limpar seleção"
-          >
-            ×
-          </button>
-        }
+        <div class="availability-selector__multi-actions">
+          @if (value().availabilityMonths.length > 0) {
+            <button
+              type="button"
+              class="availability-selector__multi-clear"
+              (click)="clearSelection('months', $event)"
+              aria-label="Limpar seleção"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M3 3L13 13M13 3L3 13" />
+              </svg>
+            </button>
+          }
+          <span class="availability-selector__multi-caret" aria-hidden="true">
+            <svg viewBox="0 0 16 16" focusable="false">
+              <path d="M3 6L8 11L13 6" />
+            </svg>
+          </span>
+        </div>
         @if (isDropdownOpen('months')) {
           <div class="availability-selector__multi-options">
             <label class="availability-selector__multi-select-all" (click)="toggleAllMonths($event)">
@@ -68,18 +76,26 @@
               <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
             }
           </span>
-          <span class="availability-selector__multi-caret" aria-hidden="true"></span>
         </button>
-        @if (value().availabilityWeekdays.length > 0) {
-          <button
-            type="button"
-            class="availability-selector__multi-clear"
-            (click)="clearSelection('weekdays', $event)"
-            aria-label="Limpar seleção"
-          >
-            ×
-          </button>
-        }
+        <div class="availability-selector__multi-actions">
+          @if (value().availabilityWeekdays.length > 0) {
+            <button
+              type="button"
+              class="availability-selector__multi-clear"
+              (click)="clearSelection('weekdays', $event)"
+              aria-label="Limpar seleção"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M3 3L13 13M13 3L3 13" />
+              </svg>
+            </button>
+          }
+          <span class="availability-selector__multi-caret" aria-hidden="true">
+            <svg viewBox="0 0 16 16" focusable="false">
+              <path d="M3 6L8 11L13 6" />
+            </svg>
+          </span>
+        </div>
         @if (isDropdownOpen('weekdays')) {
           <div class="availability-selector__multi-options">
             <label
@@ -124,18 +140,26 @@
               <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
             }
           </span>
-          <span class="availability-selector__multi-caret" aria-hidden="true"></span>
         </button>
-        @if (value().availabilityDayPeriods.length > 0) {
-          <button
-            type="button"
-            class="availability-selector__multi-clear"
-            (click)="clearSelection('dayPeriods', $event)"
-            aria-label="Limpar seleção"
-          >
-            ×
-          </button>
-        }
+        <div class="availability-selector__multi-actions">
+          @if (value().availabilityDayPeriods.length > 0) {
+            <button
+              type="button"
+              class="availability-selector__multi-clear"
+              (click)="clearSelection('dayPeriods', $event)"
+              aria-label="Limpar seleção"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M3 3L13 13M13 3L3 13" />
+              </svg>
+            </button>
+          }
+          <span class="availability-selector__multi-caret" aria-hidden="true">
+            <svg viewBox="0 0 16 16" focusable="false">
+              <path d="M3 6L8 11L13 6" />
+            </svg>
+          </span>
+        </div>
         @if (isDropdownOpen('dayPeriods')) {
           <div class="availability-selector__multi-options">
             <label

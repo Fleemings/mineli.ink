@@ -215,6 +215,7 @@ export class AvailabilitySelector {
     this.emitValue({
       availabilityMonths: this.isAllMonthsSelected() ? [] : this.monthOptions.map((option) => option.value)
     });
+    this.closeDropdownWithFocusOut();
   }
 
   protected toggleAllWeekdays(event: MouseEvent): void {
@@ -227,6 +228,7 @@ export class AvailabilitySelector {
     this.emitValue({
       availabilityWeekdays: this.isAllWeekdaysSelected() ? [] : selectableWeekdays
     });
+    this.closeDropdownWithFocusOut();
   }
 
   protected toggleAllDayPeriods(event: MouseEvent): void {
@@ -238,6 +240,7 @@ export class AvailabilitySelector {
         ? []
         : this.dayPeriodOptions.map((option) => option.value)
     });
+    this.closeDropdownWithFocusOut();
   }
 
   @HostListener('document:click', ['$event'])
@@ -256,5 +259,14 @@ export class AvailabilitySelector {
       ...this.value(),
       ...partial
     });
+  }
+
+  private closeDropdownWithFocusOut(): void {
+    this.openDropdown.set(null);
+
+    const activeElement = globalThis.document?.activeElement;
+    if (activeElement instanceof HTMLElement && activeElement.closest('.availability-selector__multi-select')) {
+      activeElement.blur();
+    }
   }
 }

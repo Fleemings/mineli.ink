@@ -37,7 +37,7 @@
         "approximateSize": "Tamanho aproximado",
         "availability": "Disponibilidade",
         "availabilityDayPeriods": "Momento do dia",
-        "availabilityMonths": "Meses",
+        "availabilityMonths": "Mês",
         "availabilityWeekdays": "Dias da semana",
         "email": "E-mail",
         "likedWorkReason": "Me fale o que você gostou dessas referências",
@@ -134,6 +134,7 @@
     "cta": {
       "booking": "Orçamento"
     },
+    "subtitle": "Estou aqui por você",
     "title": "Sem Mistério"
   },
   "flashes": {
@@ -181,7 +182,7 @@
       },
       "fields": {
         "availabilityDayPeriods": "Momento do dia",
-        "availabilityMonths": "Meses",
+        "availabilityMonths": "Mês",
         "availabilityWeekdays": "Dias da semana",
         "description": "Descrição",
         "email": "Email",
@@ -204,7 +205,28 @@
       "message": "Recebemos seu interesse. Em breve entraremos em contato.",
       "title": "Solicitação enviada!"
     },
+    "themeSelector": {
+      "all": "Todos",
+      "themes": {
+        "Botanica": "Botânica",
+        "Criaturas": "Criaturas",
+        "Oceano": "Oceano",
+        "borboletas": "Borboletas"
+      }
+    },
+    "loadMore": "ver mais",
     "title": "Flashes"
+  },
+  "reviews": {
+    "title": "AVALIAÇÕES",
+    "subtitle": "Vozes de quem transformou ideia em tatuagem.",
+    "loading": "Carregando avaliações...",
+    "empty": "Ainda não há avaliações para exibir.",
+    "ratingSummary": "Nota {rating} · {count} avaliações",
+    "ratingAria": "Avaliação {rating} de 5",
+    "commentImageAlt": "Imagem do comentário de {name}",
+    "previousAriaLabel": "Mostrar avaliações anteriores",
+    "nextAriaLabel": "Mostrar próximas avaliações"
   },
   "header": {
     "brandName": "Mineli",
@@ -235,18 +257,7 @@
       "nextAriaLabel": "Mostrar próximas imagens"
     }
   },
-  "reviews": {
-    "subtitle": "Vozes de quem transformou ideia em tatuagem."
-  },
   "shared": {
-    "confirmationModal": {
-      "close": "Fechar",
-      "closeAriaLabel": "Fechar modal"
-    },
-    "datePicker": {
-      "nextMonth": "Próximo mês",
-      "previousMonth": "Mês anterior"
-    },
     "fileUpload": {
       "errors": {
         "invalidFiles": "Arquivo(s) não aceito(s): {fileNames}. Use imagens de até {maxSizeMb}MB.",

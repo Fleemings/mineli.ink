@@ -26,18 +26,32 @@
   padding: 2rem 0
   color: var(--color-text-secondary)
 
+.flashes__current-filter
+  margin: 0.6rem 0 1.4rem
+  width: 100%
+  border: 0
+  padding: 0
+  background: transparent
+  cursor: pointer
+  text-align: center
+  color: var(--color-text-primary)
+  font-size: 1.05rem
+  letter-spacing: 0.03em
+
+.flashes__current-filter--default
+  color: var(--color-accent)
+  font-size: 1.15rem
+
+  strong
+    text-decoration: underline
+    text-decoration-thickness: 2px
+    text-underline-offset: 0.2em
+
 .flashes__grid
   display: grid
   grid-template-columns: repeat(5, minmax(0, 1fr))
   gap: 1.25rem
   padding-bottom: 2rem
-  align-content: start
-  will-change: transform, opacity
-
-@media (min-width: 769px)
-  .flashes__grid
-    grid-template-rows: repeat(2, minmax(0, auto))
-    overflow: hidden
 
 @media (max-width: 1200px)
   .flashes__grid
@@ -55,55 +69,23 @@
   position: relative
 
 .flashes__load-more
-  position: absolute
-  right: -3.2rem
-  top: 50%
-  transform: translateY(-50%)
-  width: 3.2rem
-  height: 3.2rem
-  font-size: 2.6rem
+  display: block
+  margin: 0 auto 1.2rem
   border: 0
-  border-radius: 0
-  display: inline-flex
-  align-items: center
-  justify-content: center
   background: transparent
   color: var(--color-accent)
-  cursor: pointer
-  z-index: 2
-  transition: transform 0.2s ease, color 0.2s ease
-
-.flashes__load-more:hover,
-.flashes__load-more:focus-visible
-  transform: translateY(-50%) scale(1.06)
-  color: var(--color-accent)
-
-.flashes__load-more--previous
-  right: auto
-  left: -3.2rem
-
-.flashes__load-more-mobile
-  display: none
-  margin: 0 auto 1.25rem
-  border: 0
-  border-radius: 0
-  min-height: 2.5rem
-  padding: 0.55rem 1rem
-  gap: 0.15rem
-  align-items: center
-  justify-content: center
-  background: transparent
-  color: var(--color-text-primary)
-  cursor: pointer
   font: inherit
   font-weight: 600
-  letter-spacing: 0.03em
-  flex-direction: column
-  text-align: center
+  letter-spacing: 0.08em
+  text-transform: uppercase
+  cursor: pointer
+  transition: color 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
-.flashes__load-more-mobile:hover,
-.flashes__load-more-mobile:focus-visible
-  color: var(--color-accent)
+  &:focus-visible,
+  &:active
+    color: var(--color-text-primary)
 
 @media (max-width: 768px)
   .flashes__subtitle--desktop
@@ -115,12 +97,6 @@
   .flashes__grid
     grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr))
     gap: 1rem
-
-  .flashes__load-more--desktop
-    display: none
-
-  .flashes__load-more-mobile
-    display: flex
 
   .flashes__title
     margin: 1.5rem 0 1rem

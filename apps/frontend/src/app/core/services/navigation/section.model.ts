@@ -1,9 +1,10 @@
-export type SectionId = 'landing' | 'flashes' | 'booking' | 'faq';
+export type SectionId = 'landing' | 'flashes' | 'booking' | 'reviews' | 'faq';
 
 export const SECTION_IDS: ReadonlySet<SectionId> = new Set([
   'landing',
   'flashes',
   'booking',
+  'reviews',
   'faq'
 ]);
 

@@ -1,12 +1,17 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, Component, PLATFORM_ID, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.directive';
 import { TranslatePipe } from '../../pipes/translate.pipe';
+import { GooglePlaceReviewsService } from '../../core/services/google-place-reviews/google-place-reviews.service';
+import { GooglePlaceReview } from '../../core/api/openapi.types';
 
-declare global {
-  interface Window {
-    __elfsightLoadPromise__?: Promise<void>;
+const REVIEWS_PER_SLIDE = 3;
+
+function chunkReviews(reviews: readonly GooglePlaceReview[], chunkSize: number): GooglePlaceReview[][] {
+  const chunks: GooglePlaceReview[][] = [];
+  for (let index = 0; index < reviews.length; index += chunkSize) {
+    chunks.push(reviews.slice(index, index + chunkSize));
   }
+  return chunks;
 }
 
 @Component({
@@ -17,41 +22,59 @@ declare global {
   templateUrl: './reviews.html',
   styleUrl: './reviews.sass'
 })
-export class Reviews implements AfterViewInit {
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly document = inject(DOCUMENT);
-  private readonly isBrowser = isPlatformBrowser(this.platformId);
-  private readonly windowRef = globalThis as typeof globalThis & Window;
+export class Reviews {
+  private readonly reviewsService = inject(GooglePlaceReviewsService);
+  private readonly currentSlideIndexSignal = signal(0);
 
-  ngAfterViewInit(): void {
-    if (!this.isBrowser) {
+  protected readonly isLoading = this.reviewsService.isLoading;
+  protected readonly placeName = this.reviewsService.placeName;
+  protected readonly placeRating = this.reviewsService.placeRating;
+  protected readonly totalRatings = this.reviewsService.totalRatings;
+  protected readonly reviews = this.reviewsService.reviews;
+
+  protected readonly reviewSlides = computed(() => chunkReviews(this.reviews(), REVIEWS_PER_SLIDE));
+  protected readonly totalSlides = computed(() => this.reviewSlides().length);
+
+  protected readonly canGoPrevious = computed(() => this.currentSlideIndexSignal() > 0);
+  protected readonly canGoNext = computed(() => this.currentSlideIndexSignal() < this.totalSlides() - 1);
+
+  constructor() {
+    effect(() => {
+      const total = this.totalSlides();
+      const current = this.currentSlideIndexSignal();
+      if (total === 0 && current !== 0) {
+        this.currentSlideIndexSignal.set(0);
+        return;
+      }
+
+      if (total > 0 && current >= total) {
+        this.currentSlideIndexSignal.set(total - 1);
+      }
+    });
+  }
+
+  protected getTrackTransform(): string {
+    return `translateX(-${this.currentSlideIndexSignal() * 100}%)`;
+  }
+
+  protected onPrevious(): void {
+    if (!this.canGoPrevious()) {
       return;
     }
 
-    void this.ensureElfsightScriptLoaded();
+    this.currentSlideIndexSignal.update((value) => value - 1);
   }
 
-  private ensureElfsightScriptLoaded(): Promise<void> {
-    const existingScript = this.document.querySelector<HTMLScriptElement>(
-      'script[src="https://elfsightcdn.com/platform.js"]'
-    );
-    if (existingScript) {
-      return Promise.resolve();
+  protected onNext(): void {
+    if (!this.canGoNext()) {
+      return;
     }
 
-    if (this.windowRef.__elfsightLoadPromise__) {
-      return this.windowRef.__elfsightLoadPromise__;
-    }
+    this.currentSlideIndexSignal.update((value) => value + 1);
+  }
 
-    this.windowRef.__elfsightLoadPromise__ = new Promise<void>((resolve, reject) => {
-      const script = this.document.createElement('script');
-      script.src = 'https://elfsightcdn.com/platform.js';
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error('Failed to load Elfsight platform script.'));
-      this.document.head.appendChild(script);
-    });
-
-    return this.windowRef.__elfsightLoadPromise__;
+  protected starArray(rating: number): number[] {
+    const rounded = Math.max(0, Math.min(5, Math.round(rating)));
+    return Array.from({ length: rounded }, (_, index) => index);
   }
 }

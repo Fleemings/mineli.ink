@@ -37,7 +37,7 @@
         "approximateSize": "Approximate size",
         "availability": "Availability",
         "availabilityDayPeriods": "Time of day",
-        "availabilityMonths": "Months",
+        "availabilityMonths": "Month",
         "availabilityWeekdays": "Weekdays",
         "email": "Email",
         "likedWorkReason": "Tell me what you liked about these references",
@@ -107,7 +107,7 @@
       "successTitle": "Request sent successfully!"
     },
     "page": {
-      "description": "Complete each step to send your tattoo quote request.",
+      "description": "Tell me what you want to tattoo, where, the size, and when. I’ll reply with the price and next steps.",
       "title": "Quote Request"
     }
   },
@@ -116,24 +116,25 @@
       "aboutTattoo": {
         "items": {
           "flashSelection": {
-            "answer": "More details about choosing an available flash are coming soon.",
+            "answer": "Flashes are original designs created in advance and available to tattoo.\n\nYou can browse the collection directly in the flashes tab on the website, where you’ll find the available designs and choose your favourite.\n\nAvailable booking dates are also shown in the catalogue. Just select the design and your preferred date to start your booking request.\n\nBrowse the collection and find your next design!",
             "question": "How do I choose an available flash?"
           },
           "healing": {
-            "answer": "More details about aftercare during healing are coming soon.",
+            "answer": "Every tattoo needs special care during the healing process. After your session, you’ll receive a complete guide with all instructions to care for your tattoo.\n\nIn general, the process happens in a few steps:\n\n•⁠  ⁠<strong>First 24h:</strong> keep the tattoo protected, following the instructions you received.\n•⁠  ⁠<strong>Second day:</strong> remove the protection and wash normally with running water and mild soap. Dry carefully with paper and let the tattoo breathe.\n•⁠  ⁠<strong>From the third day onward:</strong> start applying the healing cream you usually use, twice a day, for 7 days.\n•⁠  ⁠<strong>After the first month:</strong> start using sunscreen on the tattooed area to preserve the colours and details of your tattoo.\n\nEach skin has its own healing time. If you have any questions, I’m always available to help!\n",
             "question": "How does the healing process work?"
           },
           "schedule": {
-            "answer": "Fill in the {cta} form and you'll get a reply within 24h.",
-            "question": "How do I book a new tattoo?"
+            "answer": "Fill out the {cta} form and you’ll receive a reply within 24h.",
+            "question": "How do I schedule a new tattoo?"
           }
         },
-        "title": "About Tattoos"
+        "title": "Care and healing"
       }
     },
     "cta": {
       "booking": "Quote"
     },
+    "subtitle": "I am here for you",
     "title": "No Mystery"
   },
   "flashes": {
@@ -181,7 +182,7 @@
       },
       "fields": {
         "availabilityDayPeriods": "Time of day",
-        "availabilityMonths": "Months",
+        "availabilityMonths": "Month",
         "availabilityWeekdays": "Weekdays",
         "description": "Description",
         "email": "Email",
@@ -199,15 +200,36 @@
       },
       "title": "I want the \"{name}\" flash"
     },
-    "subtitle": "Ready-to-tattoo flashes. Pick your favourite.",
+    "subtitle": "Ready-to-tattoo designs. Open the image you like to see more details.",
     "successModal": {
       "message": "We've received your interest and will get back to you soon.",
       "title": "Request sent!"
     },
-    "title": "Available Designs"
+    "themeSelector": {
+      "all": "All",
+      "themes": {
+        "Botanica": "Botanica",
+        "Criaturas": "Creatures",
+        "Oceano": "Ocean",
+        "borboletas": "Butterflies"
+      }
+    },
+    "loadMore": "view more",
+    "title": "Flash designs"
+  },
+  "reviews": {
+    "title": "Reviews",
+    "subtitle": "Voices of those who turned an idea into a tattoo.",
+    "loading": "Loading reviews...",
+    "empty": "There are no reviews to show yet.",
+    "ratingSummary": "Rating {rating} · {count} reviews",
+    "ratingAria": "Rating {rating} out of 5",
+    "commentImageAlt": "Review image from {name}",
+    "previousAriaLabel": "Show previous reviews",
+    "nextAriaLabel": "Show next reviews"
   },
   "header": {
-    "brandName": "Mineli Silva",
+    "brandName": "Mineli",
     "logoAlt": "Mineli logo",
     "nav": {
       "booking": "Quote",
@@ -215,8 +237,7 @@
       "faq": "Questions",
       "flashes": "Flashes",
       "landing": "Home",
-      "open": "Open menu",
-      "store": "Store"
+      "open": "Open menu"
     }
   },
   "landingArea": {
@@ -227,7 +248,6 @@
       "titleLineTwo": "Silva"
     },
     "gallery": {
-      "pretitle": "Check out our",
       "title": "Works",
       "subtitle": "Composition. Details. Care. Intention",
       "loading": "Loading Instagram images...",
@@ -237,18 +257,7 @@
       "nextAriaLabel": "Show next images"
     }
   },
-  "reviews": {
-    "subtitle": "Voices of those who turned an idea into a tattoo."
-  },
   "shared": {
-    "confirmationModal": {
-      "close": "Close",
-      "closeAriaLabel": "Close dialog"
-    },
-    "datePicker": {
-      "nextMonth": "Next month",
-      "previousMonth": "Previous month"
-    },
     "fileUpload": {
       "errors": {
         "invalidFiles": "File(s) not accepted: {fileNames}. Use images up to {maxSizeMb}MB.",

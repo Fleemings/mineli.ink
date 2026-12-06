@@ -1,11 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   HostListener,
   OnInit,
   PLATFORM_ID,
-  ViewChild,
   computed,
   inject,
   signal
@@ -20,6 +18,11 @@ import { FlashRequestService } from '../../core/services/flash/flash-request.ser
 import { Flash, FlashRequestPayload } from './flashes.model';
 import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.directive';
 import { LoggerService } from '../../core/services/logger/logger.service';
+import {
+  DesignThemeSelector,
+  FlashTheme,
+  ThemeOption
+} from './design-theme-selector/design-theme-selector';
 
 @Component({
   selector: 'app-flashes',
@@ -29,15 +32,22 @@ import { LoggerService } from '../../core/services/logger/logger.service';
     FlashCard,
     FlashLightbox,
     FlashRequestModal,
-    ScrambleTitleDirective
+    ScrambleTitleDirective,
+    DesignThemeSelector
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './flashes.html',
   styleUrl: './flashes.sass'
 })
 export class Flashes implements OnInit {
-  private static readonly MOBILE_BATCH_SIZE = 6;
-  private static readonly DESKTOP_VIEW_ROWS = 2;
+  private static readonly PAGE_SIZE = 4;
+
+  protected readonly themeOptions: readonly ThemeOption[] = [
+    { value: 'Botanica', labelKey: 'flashes.themeSelector.themes.Botanica' },
+    { value: 'Criaturas', labelKey: 'flashes.themeSelector.themes.Criaturas' },
+    { value: 'borboletas', labelKey: 'flashes.themeSelector.themes.borboletas' },
+    { value: 'Oceano', labelKey: 'flashes.themeSelector.themes.Oceano' }
+  ];
 
   private readonly flashCatalogService: FlashCatalogService = inject(FlashCatalogService);
   private readonly flashRequestService: FlashRequestService = inject(FlashRequestService);
@@ -45,34 +55,16 @@ export class Flashes implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
-  protected readonly flashes = this.flashCatalogService.flashes;
-  protected readonly isLoading = this.flashCatalogService.isLoading;
+  protected readonly selectedTheme = signal<FlashTheme | null>(null);
+  protected readonly allFlashes = signal<Flash[]>([]);
+  protected readonly visibleCount = signal(Flashes.PAGE_SIZE);
+  protected readonly isLoading = signal(true);
   protected readonly isMobileViewport = signal(false);
-  protected readonly mobileVisibleCount = signal(Flashes.MOBILE_BATCH_SIZE);
-  protected readonly desktopBatchSize = signal(Flashes.DESKTOP_VIEW_ROWS);
-  protected readonly desktopPageIndex = signal(0);
-  protected readonly displayedFlashes = computed(() => {
-    const allFlashes = this.flashes();
-    if (this.isMobileViewport()) {
-      return allFlashes.slice(0, this.mobileVisibleCount());
-    }
-
-    const batchSize = this.desktopBatchSize();
-    if (allFlashes.length <= batchSize) {
-      return allFlashes;
-    }
-
-    const totalPages = Math.ceil(allFlashes.length / batchSize);
-    const pageIndex = this.desktopPageIndex() % totalPages;
-    const start = pageIndex * batchSize;
-
-    return allFlashes.slice(start, start + batchSize);
-  });
-  protected readonly hasMoreMobileFlashes = computed(
-    () => this.mobileVisibleCount() < this.flashes().length
+  protected readonly displayedFlashes = computed(() =>
+    this.allFlashes().slice(0, this.visibleCount())
   );
-  protected readonly hasDesktopCarousel = computed(
-    () => this.flashes().length > this.desktopBatchSize()
+  protected readonly hasMoreFlashes = computed(
+    () => this.visibleCount() < this.allFlashes().length
   );
 
   protected readonly lightboxFlash = signal<Flash | null>(null);
@@ -80,10 +72,10 @@ export class Flashes implements OnInit {
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
   protected readonly requestSucceeded = signal(false);
-  @ViewChild('flashesGrid') private flashesGridRef?: ElementRef<HTMLElement>;
 
   ngOnInit(): void {
-    this.updateViewportMode(true);
+    this.updateViewportMode();
+    void this.loadFlashes(null);
   }
 
   protected onImageSelected(flash: Flash): void {
@@ -133,37 +125,14 @@ export class Flashes implements OnInit {
     this.requestSucceeded.set(false);
   }
 
-  protected onShowMore(): void {
-    if (this.isMobileViewport()) {
-      this.mobileVisibleCount.update((count) => count + Flashes.MOBILE_BATCH_SIZE);
-      return;
-    }
-
-    const batchSize = this.desktopBatchSize();
-    const totalFlashes = this.flashes().length;
-    if (totalFlashes <= batchSize) {
-      return;
-    }
-
-    const totalPages = Math.ceil(totalFlashes / batchSize);
-    this.desktopPageIndex.update((index) => (index + 1) % totalPages);
-    this.playDesktopPageTransition('next');
+  protected onThemeSelected(theme: FlashTheme | null): void {
+    this.selectedTheme.set(theme);
+    this.lightboxFlash.set(null);
+    void this.loadFlashes(theme);
   }
 
-  protected onShowPrevious(): void {
-    if (this.isMobileViewport()) {
-      return;
-    }
-
-    const batchSize = this.desktopBatchSize();
-    const totalFlashes = this.flashes().length;
-    if (totalFlashes <= batchSize) {
-      return;
-    }
-
-    const totalPages = Math.ceil(totalFlashes / batchSize);
-    this.desktopPageIndex.update((index) => (index - 1 + totalPages) % totalPages);
-    this.playDesktopPageTransition('previous');
+  protected onShowMore(): void {
+    this.visibleCount.update((current) => current + Flashes.PAGE_SIZE);
   }
 
   @HostListener('window:resize')
@@ -171,12 +140,9 @@ export class Flashes implements OnInit {
     this.updateViewportMode();
   }
 
-  private updateViewportMode(forceResetVisibleCount = false): void {
+  private updateViewportMode(): void {
     if (!this.isBrowser) {
       this.isMobileViewport.set(false);
-      this.desktopBatchSize.set(this.currentDesktopBatchSize());
-      this.desktopPageIndex.set(0);
-      this.mobileVisibleCount.set(Flashes.MOBILE_BATCH_SIZE);
       return;
     }
 
@@ -184,82 +150,24 @@ export class Flashes implements OnInit {
       typeof globalThis.matchMedia === 'function'
         ? globalThis.matchMedia('(max-width: 768px)').matches
         : globalThis.innerWidth <= 768;
-    const previousIsMobile = this.isMobileViewport();
     this.isMobileViewport.set(isMobile);
-    const currentBatchSize = this.currentDesktopBatchSize();
-    this.desktopBatchSize.set(currentBatchSize);
-
-    if (forceResetVisibleCount || previousIsMobile !== isMobile) {
-      this.desktopPageIndex.set(0);
-      this.mobileVisibleCount.set(Flashes.MOBILE_BATCH_SIZE);
-      return;
-    }
   }
 
-  private currentDesktopBatchSize(): number {
-    if (!this.isBrowser) {
-      return 5 * Flashes.DESKTOP_VIEW_ROWS;
-    }
-
-    const viewportWidth = globalThis.innerWidth;
-    let columnCount = 5;
-    if (viewportWidth <= 1200) {
-      columnCount = 4;
-    }
-    if (viewportWidth <= 992) {
-      columnCount = 3;
-    }
-    if (viewportWidth <= 820) {
-      columnCount = 2;
-    }
-
-    return columnCount * Flashes.DESKTOP_VIEW_ROWS;
+  private async loadFlashes(theme: FlashTheme | null): Promise<void> {
+    this.isLoading.set(true);
+    const allFlashes = await this.flashCatalogService.list(theme ?? undefined);
+    const orderedFlashes = theme ? allFlashes : this.shuffleFlashes(allFlashes);
+    this.allFlashes.set(orderedFlashes);
+    this.visibleCount.set(Flashes.PAGE_SIZE);
+    this.isLoading.set(false);
   }
 
-  private playDesktopPageTransition(direction: 'next' | 'previous'): void {
-    if (!this.isBrowser || this.isMobileViewport()) {
-      return;
+  private shuffleFlashes(flashes: readonly Flash[]): Flash[] {
+    const shuffled = [...flashes];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
     }
-
-    if (
-      typeof globalThis.matchMedia === 'function' &&
-      globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-
-    const offsetX = direction === 'next' ? 16 : -16;
-    globalThis.requestAnimationFrame(() => {
-      const grid = this.flashesGridRef?.nativeElement;
-      if (!grid) {
-        return;
-      }
-
-      grid.animate(
-        [
-          { opacity: 0.9, transform: `translateX(${offsetX}px)` },
-          { opacity: 1, transform: 'translateX(0)' }
-        ],
-        {
-          duration: 680,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
-        }
-      );
-
-      Array.from(grid.children).forEach((card, index) => {
-        (card as HTMLElement).animate(
-          [
-            { opacity: 0, transform: 'translateY(10px)' },
-            { opacity: 1, transform: 'translateY(0)' }
-          ],
-          {
-            duration: 560,
-            delay: Math.min(index * 44, 280),
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            fill: 'both'
-          }
-        );
-      });
-    });
+    return shuffled;
   }
 }

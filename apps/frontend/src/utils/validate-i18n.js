@@ -7,6 +7,14 @@ const SRC_ROOT = path.resolve(__dirname, '..');
 const APP_ROOT = path.join(SRC_ROOT, 'app');
 const I18N_DIR = path.join(APP_ROOT, 'assets', 'i18n');
 
+function logInfo(message) {
+  console.log(`[i18n:check] ${message}`);
+}
+
+function logError(message) {
+  console.error(`[i18n:check] ${message}`);
+}
+
 function normalize(value) {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -114,6 +122,8 @@ function hasKeyPath(objectValue, keyPath) {
 }
 
 function main() {
+  logInfo(`Validating i18n directory: ${path.relative(SRC_ROOT, I18N_DIR)}`);
+
   if (!fs.existsSync(I18N_DIR)) {
     throw new Error(`i18n directory not found: ${I18N_DIR}`);
   }
@@ -128,6 +138,7 @@ function main() {
   }
 
   const sortedFolderNames = listFolderNames(APP_ROOT);
+  logInfo(`Found ${i18nFiles.length} locale files and ${sortedFolderNames.length} app folders.`);
 
   const parsedByFile = new Map();
   let reorderedCount = 0;
@@ -146,7 +157,7 @@ function main() {
     if (nextRaw !== raw) {
       fs.writeFileSync(absolutePath, nextRaw, 'utf8');
       reorderedCount += 1;
-      console.log(`Reordered top-level keys: ${fileName}`);
+      logInfo(`Reordered top-level keys: ${fileName}`);
     }
 
     parsedByFile.set(fileName, reordered);
@@ -175,18 +186,19 @@ function main() {
   }
 
   if (missingByFile.size > 0) {
-    console.error('\nMissing translation keys detected:');
+    logError('Missing translation keys detected.');
     for (const [fileName, missing] of missingByFile.entries()) {
-      console.error(`\n- ${fileName} (${missing.length})`);
+      console.error(`\n  - ${fileName} (${missing.length})`);
       for (const keyPath of missing) {
-        console.error(`  • ${keyPath}`);
+        console.error(`    • ${keyPath}`);
       }
     }
+    logError('Add the missing keys to every locale file and run the check again.');
     process.exit(1);
   }
 
-  console.log(
-    `\n✅ i18n validation passed for ${i18nFiles.length} files. Reordered files: ${reorderedCount}.`
+  logInfo(
+    `✅ i18n validation passed for ${i18nFiles.length} files. Reordered files: ${reorderedCount}.`
   );
 }
 

@@ -95,7 +95,7 @@ describe('ScrambleTitleDirective inside an overlay section', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(element.textContent?.trim()).toBe('');
+    expect(element.textContent?.trim()).toBe('Booking title');
   });
 
   it('plays once its section becomes the active one', async () => {

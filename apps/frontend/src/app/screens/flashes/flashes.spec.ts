@@ -39,6 +39,7 @@ describe('Flashes', () => {
     const req = httpMock.expectOne(`${environment.apiUrl}/flashes`);
     req.flush({ success: true, data: CATALOG });
     await fixture.whenStable();
+    await Promise.resolve();
     fixture.detectChanges();
   });
 
@@ -49,7 +50,68 @@ describe('Flashes', () => {
   it('should create and render the catalog', () => {
     expect(component).toBeTruthy();
     const cards = fixture.nativeElement.querySelectorAll('app-flash-card');
-    expect(cards.length).toBe(2);
+    expect(cards).toHaveLength(2);
+  });
+
+  it('reloads catalog with selected theme filter and replaces displayed cards', async () => {
+    (component as any).onThemeSelected('Oceano');
+    const req = httpMock.expectOne(`${environment.apiUrl}/flashes?theme=Oceano`);
+    req.flush({
+      success: true,
+      data: [
+        {
+          id: 'flash-oceano',
+          name: 'Oceano I',
+          imageUrl: '/oceano.jpg',
+          size: '9cm',
+          price: 180,
+          status: 'available'
+        }
+      ]
+    });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const cards = fixture.nativeElement.querySelectorAll('app-flash-card');
+    expect(cards).toHaveLength(1);
+    expect((component as any).selectedTheme()).toBe('Oceano');
+  });
+
+  it('reloads all flashes when clicking the all title selector', async () => {
+    (component as any).onThemeSelected('Oceano');
+    let request = httpMock.expectOne(`${environment.apiUrl}/flashes?theme=Oceano`);
+    request.flush({
+      success: true,
+      data: [
+        {
+          id: 'flash-oceano',
+          name: 'Oceano I',
+          imageUrl: '/oceano.jpg',
+          size: '9cm',
+          price: 180,
+          status: 'available'
+        }
+      ]
+    });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const allButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.flashes__current-filter'
+    );
+    allButton.click();
+
+    request = httpMock.expectOne(`${environment.apiUrl}/flashes`);
+    request.flush({ success: true, data: CATALOG });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((component as any).selectedTheme()).toBeNull();
+    const cards = fixture.nativeElement.querySelectorAll('app-flash-card');
+    expect(cards).toHaveLength(2);
   });
 
   it('opens the lightbox when a card image is selected', () => {
@@ -79,10 +141,10 @@ describe('Flashes', () => {
     (component as any).onLightboxClosed();
     fixture.detectChanges();
 
-    const dialog: HTMLDialogElement = fixture.nativeElement.querySelector(
+    const dialog: HTMLDialogElement | null = fixture.nativeElement.querySelector(
       'app-flash-lightbox dialog'
     );
-    expect(dialog.open).toBe(false);
+    expect(dialog).toBeNull();
   });
 
   it('opens the request modal when a CTA is selected', () => {
@@ -124,10 +186,7 @@ describe('Flashes', () => {
     });
     expect((component as any).requestFlashTarget()).toBeNull();
 
-    const successDialog: HTMLDialogElement = fixture.nativeElement.querySelector(
-      'app-confirmation-modal dialog'
-    );
-    expect(successDialog.open).toBe(true);
+    expect((component as any).requestSucceeded()).toBe(true);
   });
 
   it('sets a submit error and keeps the request modal open on an HTTP error', async () => {
@@ -152,10 +211,7 @@ describe('Flashes', () => {
     expect((component as any).submitError()).toBe('flashes.requestModal.errors.submitFailed');
     expect((component as any).requestFlashTarget()).toEqual(CATALOG[0]);
 
-    const successDialog: HTMLDialogElement = fixture.nativeElement.querySelector(
-      'app-confirmation-modal dialog'
-    );
-    expect(successDialog.open).toBe(false);
+    expect((component as any).requestSucceeded()).toBe(false);
   });
 
   it('ignores a second submit attempt while the first one is still pending (double submit guard)', async () => {

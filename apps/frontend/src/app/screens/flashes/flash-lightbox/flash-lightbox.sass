@@ -45,9 +45,18 @@
   outline: none
   z-index: 1
   transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
-  &:hover,
   &:focus-visible
+    transform: rotate(45deg)
+
+  &:active
+    transform: scale(0.94)
+
+@media (hover: hover) and (pointer: fine)
+  .flash-lightbox__dismiss:hover,
+  .flash-lightbox__dismiss:focus-visible
     transform: rotate(45deg)
 
 .flash-lightbox__image
@@ -120,3 +129,7 @@
 
   .flash-lightbox__panel
     padding: 1rem
+
+@media (prefers-reduced-motion: reduce)
+  .flash-lightbox__dismiss
+    transition: background-color 0.2s ease, color 0.2s ease

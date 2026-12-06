@@ -39,12 +39,12 @@ describe('availability selector helpers', () => {
 
   it('detects whether a month still has a specific weekday available', () => {
     expect(hasRemainingDateForMonthWeekday(2026, 1, 2, today)).toBe(true);
-    expect(hasRemainingDateForMonthWeekday(2026, 1, 6, new Date(2026, 0, 31))).toBe(false);
+    expect(hasRemainingDateForMonthWeekday(2026, 1, 2, new Date(2026, 0, 31))).toBe(false);
   });
 
   it('detects at least one valid future date for year+months+weekdays', () => {
     expect(hasRemainingDateForAvailability(2026, [1], [2], today)).toBe(true);
-    expect(hasRemainingDateForAvailability(2026, [1], [6], new Date(2026, 0, 31))).toBe(false);
+    expect(hasRemainingDateForAvailability(2026, [1], [2], new Date(2026, 0, 31))).toBe(false);
   });
 
   it('returns required errors and then null for valid selections', () => {

@@ -5,7 +5,7 @@ import { InstagramGalleryPost } from '../../core/api/openapi.types';
 import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.directive';
 
 const INSTAGRAM_DISPLAY_LIMIT = 30;
-const POSTS_PER_SLIDE = 15;
+const POSTS_PER_SLIDE = 17;
 const GALLERY_CARD_VARIANTS = [
   'tall',
   'portrait',
@@ -21,7 +21,9 @@ const GALLERY_CARD_VARIANTS = [
   'square',
   'tall',
   'portrait',
-  'wide'
+  'wide',
+  'square',
+  'portrait'
 ] as const;
 
 type GalleryCardVariant = (typeof GALLERY_CARD_VARIANTS)[number];
@@ -139,9 +141,9 @@ export class LandingArtGallery {
     return `translateX(-${this.currentSlideIndexSignal() * 100}%)`;
   }
 
-  protected galleryCardVariantClass(globalIndex: number): string {
+  protected galleryCardVariantClass(slideLocalIndex: number): string {
     const variant: GalleryCardVariant =
-      GALLERY_CARD_VARIANTS[globalIndex % GALLERY_CARD_VARIANTS.length];
+      GALLERY_CARD_VARIANTS[slideLocalIndex % GALLERY_CARD_VARIANTS.length];
     return `landing-area__gallery-card--${variant}`;
   }
 

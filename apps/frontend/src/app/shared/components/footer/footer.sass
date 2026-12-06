@@ -1,17 +1,13 @@
 .app-footer
-  position: fixed
-  bottom: 0
-  left: 0
-  right: 0
-  z-index: 1040
-  height: var(--layout-footer-height)
-  margin-block: 0.5rem
+  width: 100%
+  margin: clamp(1.2rem, 3vw, 2rem) 0 clamp(0.9rem, 2.8vw, 1.4rem)
 
 .app-footer__inner
-  height: 100%
   display: flex
+  flex-direction: column
   align-items: center
   justify-content: center
+  gap: 0.55rem
   padding: 0 clamp(1rem, 3vw, 2rem)
 
 .app-footer__social-link
@@ -25,15 +21,19 @@
   background: color-mix(in srgb, var(--color-accent) 15%, rgb(194 151 129 / 87%))
   text-decoration: none
   transition: transform 0.2s ease, background-color 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
-.app-footer__social-link:hover,
 .app-footer__social-link:focus-visible
-  transform: scale(1.08)
   background: color-mix(in srgb, var(--color-accent) 25%, var(--color-text-on-accent))
 
 .app-footer__social-link:focus-visible
   outline: 0.125rem solid var(--color-accent)
   outline-offset: 0.2rem
+
+.app-footer__social-link:active
+  transform: scale(0.96)
+  background: color-mix(in srgb, var(--color-accent) 25%, var(--color-text-on-accent))
 
 .app-footer__social-icon
   font-size: 1.5rem
@@ -42,11 +42,32 @@
 :root[data-theme='light'] .app-footer__social-link
   color: var(--color-text-primary)
   background: var(--color-text-primary)
-  margin-bottom: 0.7rem
 
-:root[data-theme='light'] .app-footer__social-link:hover,
+.app-footer__copyright
+  margin: 0
+  font-size: 0.75rem
+  letter-spacing: 0.04em
+  text-align: center
+  color: var(--color-text-secondary)
+
 :root[data-theme='light'] .app-footer__social-link:focus-visible
   background: var(--color-accent)
 
 :root[data-theme='light'] .app-footer__social-link:focus-visible
   outline-color: var(--color-accent)
+
+@media (hover: hover) and (pointer: fine)
+  .app-footer__social-link:hover,
+  .app-footer__social-link:focus-visible
+    transform: scale(1.08)
+
+  :root[data-theme='light'] .app-footer__social-link:hover
+    background: var(--color-accent)
+
+@media (prefers-reduced-motion: reduce)
+  .app-footer__social-link
+    transition: background-color 0.2s ease
+
+  .app-footer__social-link:hover,
+  .app-footer__social-link:focus-visible
+    transform: none

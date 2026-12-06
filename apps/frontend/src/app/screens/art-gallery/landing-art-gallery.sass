@@ -46,24 +46,27 @@
   display: flex
   min-width: 100%
   width: 100%
+  height: clamp(21rem, 54vw, 43rem)
 
 .landing-area__gallery-grid
   width: 100%
-  flex: 1
-  column-count: 5
-  column-gap: clamp(0.12rem, 0.25vw, 0.2rem)
-  column-fill: balance
+  height: 100%
+  display: grid
+  grid-template-columns: repeat(5, minmax(0, 1fr))
+  grid-template-rows: repeat(6, minmax(0, 1fr))
+  grid-auto-flow: dense
+  overflow: hidden
+  gap: clamp(0.12rem, 0.25vw, 0.2rem)
   padding-inline: clamp(0.12rem, 0.25vw, 0.2rem)
 
 .landing-area__gallery-card
   position: relative
-  display: inline-block
+  display: block
   width: 100%
-  margin: 0 0 clamp(0.12rem, 0.25vw, 0.2rem)
+  height: 100%
   overflow: hidden
   background: #171514
   text-decoration: none
-  break-inside: avoid
 
 .landing-area__gallery-card img
   width: 100%
@@ -80,19 +83,16 @@
   outline-offset: 0.1rem
 
 .landing-area__gallery-card--wide
-  aspect-ratio: 16 / 15
+  grid-row: span 1
 
 .landing-area__gallery-card--portrait
-  aspect-ratio: 3 / 4
+  grid-row: span 2
 
 .landing-area__gallery-card--square
-  aspect-ratio: 1 / 1
+  grid-row: span 2
 
 .landing-area__gallery-card--tall
-  aspect-ratio: 3 / 5
-
-.landing-area__gallery-card--mid_square
-  aspect-ratio: 2 / 3
+  grid-row: span 3
 
 .landing-area__gallery-controls
   margin-top: 1.25rem
@@ -126,8 +126,8 @@
   cursor: not-allowed
 
 @media (max-width: 1024px)
-  .landing-area__gallery-grid
-    column-count: 3
+  .landing-area__gallery-slide
+    height: clamp(20rem, 62vw, 38rem)
 
 @media (max-width: 768px)
   .landing-area__gallery-section
@@ -139,19 +139,14 @@
     min-height: 0
     display: flex
 
-  .landing-area__gallery-track,
-  .landing-area__gallery-slide
-    height: 100%
-
   .landing-area__gallery-grid
-    column-count: 4
-    height: 100%
-    overflow: hidden
-    column-gap: 0.6rem
+    grid-template-columns: repeat(5, minmax(0, 1fr))
+    grid-template-rows: repeat(6, minmax(0, 1fr))
+    gap: 0.12rem
     padding-inline: 0.15rem
 
-  .landing-area__gallery-card
-    margin-bottom: 0.15rem
+  .landing-area__gallery-slide
+    height: clamp(17rem, 95vw, 24rem)
 
   .landing-area__gallery-controls
     margin-top: 0.35rem

@@ -16,6 +16,8 @@
   gap: 0.6rem
   text-decoration: none
   color: var(--color-text-primary)
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
 .app-header__logo-frame
   position: relative
@@ -60,10 +62,15 @@
   font-size: 1.25rem
   cursor: pointer
   transition: background-color 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
 .app-header__menu-toggle:focus-visible
   outline: 0.125rem solid var(--color-accent)
   outline-offset: 0.125rem
+
+.app-header__menu-toggle:active
+  background-color: color-mix(in srgb, var(--color-accent) 15%, transparent)
 
 .app-header__burger
   position: relative
@@ -128,6 +135,8 @@
   letter-spacing: 0.1em
   padding-bottom: 0.2rem
   transition: color 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
 .app-header__link::after
   content: ''
@@ -145,17 +154,21 @@
 .app-header__link--active
   color: var(--color-accent)
 
-.app-header__link--active::after
-  transform: scaleX(1)
-
-.app-header__link:hover::after,
+.app-header__link--active::after,
 .app-header__link:focus-visible::after
   transform: scaleX(1)
+
+@media (hover: hover) and (pointer: fine)
+  .app-header__link:hover::after
+    transform: scaleX(1)
 
 .app-header__link:focus-visible
   outline: 0.125rem solid var(--color-accent)
   outline-offset: 0.2rem
   border-radius: 0.2rem
+
+.app-header__link:active
+  color: var(--color-accent)
 
 @media (max-width: 40rem)
   .app-header
@@ -188,6 +201,8 @@
   .app-header__menu-toggle
     display: inline-flex
     transition: background-color 0.2s ease
+    width: 2.75rem
+    height: 2.75rem
 
   .app-header__bottom
     display: flex
@@ -218,7 +233,7 @@
   .app-header__nav li
     width: 100%
     text-align: center
-    padding: 0.4rem 0.5rem
+    padding: 0.25rem 0.5rem
     opacity: 0
     transform: scale(1.15) translateY(-1.875rem)
     transition: transform 0.5s cubic-bezier(0.4, 0.01, 0.165, 0.99), opacity 0.6s cubic-bezier(0.4, 0.01, 0.165, 0.99)
@@ -235,3 +250,20 @@
   @for $i from 1 through $menu-items
     .app-header__bottom--open .app-header__nav li:nth-child(#{$i})
       transition-delay: #{0.07 * $i + 0.2}s
+
+  .app-header__link
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    min-height: 2.75rem
+    min-width: 7rem
+
+@media (prefers-reduced-motion: reduce)
+  .app-header__menu-toggle,
+  .app-header__burger,
+  .app-header__burger-bar,
+  .app-header__link,
+  .app-header__link::after,
+  .app-header__bottom,
+  .app-header__nav li
+    transition: none

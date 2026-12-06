@@ -69,7 +69,9 @@ describe('FlashLightbox', () => {
     const requestSpy = vi.fn();
     component.requestSelected.subscribe(requestSpy);
 
-    const cta: HTMLButtonElement = fixture.nativeElement.querySelector('.flash-lightbox__cta');
+    const cta: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.flash-lightbox__cta button'
+    );
     expect(cta.disabled).toBe(false);
     cta.click();
 
@@ -80,7 +82,9 @@ describe('FlashLightbox', () => {
     fixture.componentRef.setInput('flash', RESERVED_FLASH);
     fixture.detectChanges();
 
-    const cta: HTMLButtonElement = fixture.nativeElement.querySelector('.flash-lightbox__cta');
+    const cta: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.flash-lightbox__cta button'
+    );
     expect(cta.disabled).toBe(true);
   });
 
@@ -131,6 +135,7 @@ describe('FlashLightbox', () => {
     fixture.detectChanges();
 
     const dialog = getDialog();
+    (component as any).openedAt = Date.now() - 300;
     const clickEvent = new MouseEvent('click', { bubbles: true });
     Object.defineProperty(clickEvent, 'target', { value: dialog, configurable: true });
     dialog.dispatchEvent(clickEvent);

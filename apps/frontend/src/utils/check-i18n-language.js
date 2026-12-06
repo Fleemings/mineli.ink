@@ -78,6 +78,14 @@ const DIACRITIC_HINTS = {
   es: /[ñ¡¿áéíóúü]/i
 };
 
+function logInfo(message) {
+  console.log(`[i18n:language] ${message}`);
+}
+
+function logError(message) {
+  console.error(`[i18n:language] ${message}`);
+}
+
 function flattenLeafKeys(obj, prefix = '', out = {}) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
     out[prefix] = obj;
@@ -173,6 +181,12 @@ function readLocale(fileName) {
 }
 
 function main() {
+  logInfo(
+    `Checking locale-language consistency for: ${Object.values(FILES)
+      .map((file) => path.relative(I18N_DIR, path.join(I18N_DIR, file)))
+      .join(', ')}`
+  );
+
   const locales = {
     pt: readLocale(FILES.pt),
     en: readLocale(FILES.en),
@@ -213,16 +227,17 @@ function main() {
   }
 
   if (issues.length > 0) {
-    console.error(`\nLikely wrong-language i18n values found (${issues.length}):`);
+    logError(`Likely wrong-language i18n values found (${issues.length}).`);
     for (const issue of issues) {
-      console.error(`- [${issue.lang}] ${issue.key}`);
-      console.error(`  reason: ${issue.reason}`);
-      console.error(`  value: ${issue.value}`);
+      console.error(`  - [${issue.lang}] ${issue.key}`);
+      console.error(`    reason: ${issue.reason}`);
+      console.error(`    value: ${issue.value}`);
     }
+    logError('Review the keys above and replace copied/mismatched translations.');
     process.exit(1);
   }
 
-  console.log('\n✅ i18n language consistency passed (PT/EN/ES).');
+  logInfo(`✅ i18n language consistency passed (${allKeys.size} keys checked across PT/EN/ES).`);
 }
 
 try {

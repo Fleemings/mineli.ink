@@ -40,10 +40,16 @@ describe('Footer', () => {
     expect(link.getAttribute('aria-label')).toBeTruthy();
   });
 
-  it('renders an icon and a label for the Instagram link', () => {
+  it('renders an icon for the Instagram link', () => {
     const link = fixture.debugElement.query(By.css('.app-footer__social-link')).nativeElement;
 
     expect(link.querySelector('.app-footer__social-icon')).toBeTruthy();
-    expect(link.querySelector('.app-footer__social-label')?.textContent?.trim()).toBeTruthy();
+  });
+
+  it('renders centered copyright text below social link', () => {
+    const text = fixture.debugElement.query(By.css('.app-footer__copyright')).nativeElement
+      .textContent;
+
+    expect(text).toContain('© 2026 Mineli Silva');
   });
 });

@@ -5,18 +5,20 @@
       [attr.aria-label]="'faq.title' | translate"
       [appScrambleTitle]="'faq.title' | translate"
     ></h1>
+    <p class="faq__subtitle">{{ 'faq.subtitle' | translate }}</p>
 
-    <div class="accordion d-grid gap-3" id="faqAccordion">
-      @for (item of faqItems; track item.id) {
+    <div class="accordion d-grid" id="faqAccordion">
+      @for (item of faqItems; track item.id; let isFirst = $first) {
         <article class="accordion-item">
           <p class="accordion-header" [attr.id]="'faq-heading-' + item.id">
             <button
-              class="accordion-button collapsed"
+              class="accordion-button"
+              [class.collapsed]="!isFirst"
               type="button"
               data-bs-toggle="collapse"
               [attr.data-bs-target]="'#faq-answer-' + item.id"
               [attr.aria-controls]="'faq-answer-' + item.id"
-              aria-expanded="false"
+              [attr.aria-expanded]="isFirst ? 'true' : 'false'"
             >
               <span class="faq__question-text flex-grow-1">{{ item.questionKey | translate }}</span>
               <span class="faq__toggle text-onaccent" aria-hidden="true">+</span>
@@ -24,6 +26,7 @@
           </p>
           <div
             class="accordion-collapse collapse"
+            [class.show]="isFirst"
             [attr.id]="'faq-answer-' + item.id"
             [attr.aria-labelledby]="'faq-heading-' + item.id"
             data-bs-parent="#faqAccordion"

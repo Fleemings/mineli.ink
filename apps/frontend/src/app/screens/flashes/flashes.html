@@ -11,13 +11,29 @@
       esse.
     </p>
 
+    <app-design-theme-selector
+      [options]="themeOptions"
+      [selectedTheme]="selectedTheme()"
+      (themeSelected)="onThemeSelected($event)"
+    />
+
+    <button
+      type="button"
+      class="flashes__current-filter"
+      [class.flashes__current-filter--default]="selectedTheme() === null"
+      (click)="onThemeSelected(null)"
+      [attr.aria-label]="'flashes.themeSelector.all' | translate"
+    >
+      <strong>{{ 'flashes.themeSelector.all' | translate }}</strong>
+    </button>
+
     @if (isLoading()) {
       <p class="flashes__status">{{ 'flashes.loading' | translate }}</p>
-    } @else if (flashes().length === 0) {
+    } @else if (allFlashes().length === 0) {
       <p class="flashes__status">{{ 'flashes.empty' | translate }}</p>
     } @else {
       <div class="flashes__catalog">
-        <div #flashesGrid class="flashes__grid">
+        <div class="flashes__grid">
           @for (flash of displayedFlashes(); track flash.id) {
             <app-flash-card
               [flash]="flash"
@@ -26,32 +42,11 @@
             />
           }
         </div>
-
-        @if (!isMobileViewport() && hasDesktopCarousel()) {
-          <button
-            type="button"
-            class="flashes__load-more flashes__load-more--desktop flashes__load-more--previous"
-            (click)="onShowPrevious()"
-            aria-label="Ver flashes anteriores"
-          >
-            <i class="bi bi-chevron-left" aria-hidden="true"></i>
-          </button>
-
-          <button
-            type="button"
-            class="flashes__load-more flashes__load-more--desktop"
-            (click)="onShowMore()"
-            aria-label="Ver mais flashes"
-          >
-            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-          </button>
-        }
       </div>
 
-      @if (isMobileViewport() && hasMoreMobileFlashes()) {
-        <button type="button" class="flashes__load-more-mobile" (click)="onShowMore()">
-          <i class="bi bi-chevron-down" aria-hidden="true"></i>
-          <span>ver mais</span>
+      @if (hasMoreFlashes()) {
+        <button type="button" class="flashes__load-more" (click)="onShowMore()">
+          {{ 'flashes.loadMore' | translate }}
         </button>
       }
     }

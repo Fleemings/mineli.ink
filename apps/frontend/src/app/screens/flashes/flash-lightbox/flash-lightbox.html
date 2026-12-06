@@ -1,7 +1,6 @@
 <dialog
   #dialogElement
   class="flash-lightbox"
-  role="dialog"
   aria-modal="true"
   [attr.aria-label]="flash() ? flash()!.name : null"
   (cancel)="onCancel($event)"
@@ -10,7 +9,7 @@
   (click)="onBackdropClick($event)"
 >
   @if (flash(); as activeFlash) {
-    <div class="flash-lightbox__panel" (click)="$event.stopPropagation()">
+    <div class="flash-lightbox__panel">
       <button
         #closeButton
         type="button"

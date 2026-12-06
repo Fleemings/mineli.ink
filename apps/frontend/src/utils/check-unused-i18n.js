@@ -16,6 +16,14 @@ const IGNORED_DIRECTORIES = new Set([
   'coverage'
 ]);
 
+function logInfo(message) {
+  console.log(`[i18n:unused] ${message}`);
+}
+
+function logError(message) {
+  console.error(`[i18n:unused] ${message}`);
+}
+
 function flattenLeafKeys(objectValue, prefix = '', output = []) {
   if (!objectValue || typeof objectValue !== 'object' || Array.isArray(objectValue)) {
     if (prefix) {
@@ -73,11 +81,17 @@ function isKeyUsedInContent(key, content) {
 
   const segments = key.split('.');
   for (let index = segments.length - 1; index > 0; index -= 1) {
-    const prefixWithDot = `${segments.slice(0, index).join('.')}.`;
+    const prefix = segments.slice(0, index).join('.');
+    const prefixWithDot = `${prefix}.`;
     if (
+      content.includes(`'${prefix}'`) ||
+      content.includes(`"${prefix}"`) ||
+      content.includes(`\`${prefix}\``) ||
       content.includes(`'${prefixWithDot}'`) ||
       content.includes(`"${prefixWithDot}"`) ||
-      content.includes(`\`${prefixWithDot}\``)
+      content.includes(`\`${prefixWithDot}\``) ||
+      content.includes(`${prefixWithDot}\${`) ||
+      content.includes(prefixWithDot)
     ) {
       return true;
     }
@@ -87,6 +101,8 @@ function isKeyUsedInContent(key, content) {
 }
 
 function main() {
+  logInfo(`Scanning i18n base file: ${path.relative(SRC_ROOT, I18N_PATH)}`);
+
   if (!fs.existsSync(I18N_PATH)) {
     throw new Error(`Base i18n file not found: ${I18N_PATH}`);
   }
@@ -95,6 +111,7 @@ function main() {
   const keys = flattenLeafKeys(baseI18n).sort((a, b) => a.localeCompare(b));
 
   const sourceFiles = collectSourceFiles(APP_ROOT);
+  logInfo(`Scanning ${sourceFiles.length} source files (${[...CODE_EXTENSIONS].join(', ')})`);
   const allSource = sourceFiles
     .map((filePath) => fs.readFileSync(filePath, 'utf8'))
     .join('\n');
@@ -102,14 +119,15 @@ function main() {
   const unused = keys.filter((key) => !isKeyUsedInContent(key, allSource));
 
   if (unused.length > 0) {
-    console.error(`\nUnused i18n keys found (${unused.length}):`);
+    logError(`Unused i18n keys found (${unused.length}).`);
     for (const key of unused) {
-      console.error(`- ${key}`);
+      console.error(`  - ${key}`);
     }
+    logError('Remove dead keys or reference them in templates/TS files before committing.');
     process.exit(1);
   }
 
-  console.log(`\n No unused i18n keys found (${keys.length} keys checked).`);
+  logInfo(`✅ No unused i18n keys found (${keys.length} keys checked).`);
 }
 
 try {

@@ -37,7 +37,7 @@
         "approximateSize": "Tamaño aproximado",
         "availability": "Disponibilidad",
         "availabilityDayPeriods": "Momento del día",
-        "availabilityMonths": "Meses",
+        "availabilityMonths": "Mes",
         "availabilityWeekdays": "Días de la semana",
         "email": "Correo electrónico",
         "likedWorkReason": "Cuéntame qué te gustó de esas referencias",
@@ -107,7 +107,7 @@
       "successTitle": "¡Solicitud enviada con éxito!"
     },
     "page": {
-      "description": "Completa cada etapa para enviar tu solicitud de presupuesto de tatuaje.",
+      "description": "Cuéntame qué quieres tatuarte, dónde, el tamaño y cuándo. Te responderé con el valor y los próximos pasos.",
       "title": "Presupuesto"
     }
   },
@@ -116,24 +116,25 @@
       "aboutTattoo": {
         "items": {
           "flashSelection": {
-            "answer": "Pronto compartiremos más detalles sobre cómo elegir un flash disponible.",
+            "answer": "Los flashes son diseños autorales creados previamente y disponibles para tatuar.\n\nPuedes explorar la colección directamente en la pestaña de flashes del sitio, donde encontrarás los diseños disponibles y podrás elegir tu favorito.\n\nLas fechas disponibles para agendar también estarán indicadas en el catálogo. Solo tienes que seleccionar el diseño y la fecha deseada para iniciar tu solicitud de agendamiento.\n\n¡Explora la colección y encuentra tu próximo diseño!",
             "question": "¿Cómo elijo un flash disponible?"
           },
           "healing": {
-            "answer": "Pronto compartiremos más detalles sobre los cuidados durante la cicatrización.",
+            "answer": "Todo tatuaje necesita algunos cuidados especiales durante el proceso de cicatrización. Después de la sesión, recibirás una guía completa con todas las orientaciones para cuidar tu tattoo.\n\nEn general, el proceso ocurre en algunas etapas:\n\n•⁠  ⁠<strong>Primeras 24h:</strong> mantén el tatuaje protegido, siguiendo las orientaciones recibidas.\n•⁠  ⁠<strong>Segundo día:</strong> retira la protección y lava normalmente con agua corriente y jabón neutro. Seca con cuidado con papel y deja que el tatuaje respire.\n•⁠  ⁠<strong>A partir del tercer día:</strong> empieza a aplicar la crema cicatrizante que sueles usar, dos veces al día, durante 7 días.\n•⁠  ⁠<strong>Después del primer mes:</strong> empieza a usar protector solar en la zona tatuada para preservar los colores y los detalles de tu tattoo.\n\nCada piel tiene su propio tiempo de cicatrización. Si tienes dudas, ¡siempre estoy disponible para ayudarte!\n",
             "question": "¿Cómo funciona el proceso de cicatrización?"
           },
           "schedule": {
-            "answer": "Completa el formulario de {cta} y recibirás una respuesta en menos de 24h.",
-            "question": "¿Cómo agendo un nuevo tatuaje?"
+            "answer": "Completa el formulario de {cta} y recibirás una respuesta en hasta 24h.",
+            "question": "¿Cómo hago para agendar un nuevo tattoo?"
           }
         },
-        "title": "Sobre Tattoo"
+        "title": "Cuidados y cicatrización"
       }
     },
     "cta": {
       "booking": "Presupuesto"
     },
+    "subtitle": "Estoy aquí para ti",
     "title": "Sin Misterio"
   },
   "flashes": {
@@ -181,7 +182,7 @@
       },
       "fields": {
         "availabilityDayPeriods": "Momento del día",
-        "availabilityMonths": "Meses",
+        "availabilityMonths": "Mes",
         "availabilityWeekdays": "Días de la semana",
         "description": "Descripción",
         "email": "Correo",
@@ -199,15 +200,36 @@
       },
       "title": "Quiero el flash \"{name}\""
     },
-    "subtitle": "Flashes listos para tatuar. Elige tu favorito.",
+    "subtitle": "Diseños listos para tatuar. Abre la imagen que te guste para ver más detalles.",
     "successModal": {
       "message": "Recibimos tu interés. Pronto nos pondremos en contacto.",
       "title": "¡Solicitud enviada!"
     },
-    "title": "Diseños Disponibles"
+    "themeSelector": {
+      "all": "Todos",
+      "themes": {
+        "Botanica": "Botánica",
+        "Criaturas": "Criaturas",
+        "Oceano": "Océano",
+        "borboletas": "Mariposas"
+      }
+    },
+    "loadMore": "ver más",
+    "title": "Diseños"
+  },
+  "reviews": {
+    "title": "RESEÑAS",
+    "subtitle": "Voces de quienes transformaron una idea en tatuaje.",
+    "loading": "Cargando reseñas...",
+    "empty": "Aún no hay reseñas para mostrar.",
+    "ratingSummary": "Calificación {rating} · {count} reseñas",
+    "ratingAria": "Calificación {rating} de 5",
+    "commentImageAlt": "Imagen del comentario de {name}",
+    "previousAriaLabel": "Mostrar reseñas anteriores",
+    "nextAriaLabel": "Mostrar siguientes reseñas"
   },
   "header": {
-    "brandName": "Mineli Silva",
+    "brandName": "Mineli",
     "logoAlt": "Logo de Mineli",
     "nav": {
       "booking": "Presupuesto",
@@ -215,8 +237,7 @@
       "faq": "Preguntas",
       "flashes": "Flashes",
       "landing": "Inicio",
-      "open": "Abrir menú",
-      "store": "Tienda"
+      "open": "Abrir menú"
     }
   },
   "landingArea": {
@@ -227,7 +248,6 @@
       "titleLineTwo": "Silva"
     },
     "gallery": {
-      "pretitle": "Mira nuestro",
       "title": "Trabajos",
       "subtitle": "Composición. Detalles. Cuidado. Intención",
       "loading": "Cargando imágenes de Instagram...",
@@ -237,18 +257,7 @@
       "nextAriaLabel": "Mostrar siguientes imágenes"
     }
   },
-  "reviews": {
-    "subtitle": "Voces de quienes transformaron una idea en tatuaje."
-  },
   "shared": {
-    "confirmationModal": {
-      "close": "Cerrar",
-      "closeAriaLabel": "Cerrar diálogo"
-    },
-    "datePicker": {
-      "nextMonth": "Mes siguiente",
-      "previousMonth": "Mes anterior"
-    },
     "fileUpload": {
       "errors": {
         "invalidFiles": "Archivo(s) no aceptado(s): {fileNames}. Usa imágenes de hasta {maxSizeMb}MB.",

@@ -20,7 +20,10 @@ export function trapDialogFocus(event: KeyboardEvent, dialogEl: HTMLElement, doc
   }
 
   const first = focusable[0];
-  const last = focusable[focusable.length - 1];
+  const last = focusable.at(-1);
+  if (!last) {
+    return;
+  }
   const active = doc.activeElement;
 
   if (event.shiftKey && active === first) {

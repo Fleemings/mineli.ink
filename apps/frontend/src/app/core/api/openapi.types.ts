@@ -91,3 +91,25 @@ export type InstagramGalleryPost = {
   caption: string | null;
   postedAt: string | null;
 };
+
+export type GooglePlaceReview = {
+  authorName: string;
+  rating: number;
+  comment: string;
+  relativeTimeDescription: string;
+  publishedAt: string | null;
+  commentImageUrl: string | null;
+};
+
+export type GooglePlaceReviewsPayload = {
+  placeName: string;
+  placeRating: number | null;
+  totalRatings: number | null;
+  monthlyUsage: {
+    limit: number;
+    used: number;
+    remaining: number;
+    month: string;
+  };
+  reviews: GooglePlaceReview[];
+};
