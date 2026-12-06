@@ -165,9 +165,19 @@ export class Flashes implements OnInit {
   private shuffleFlashes(flashes: readonly Flash[]): Flash[] {
     const shuffled = [...flashes];
     for (let index = shuffled.length - 1; index > 0; index -= 1) {
-      const randomIndex = Math.floor(Math.random() * (index + 1));
+      const randomIndex = this.randomIndex(index);
       [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
     }
     return shuffled;
+  }
+
+  private randomIndex(maxInclusive: number): number {
+    if (this.isBrowser && typeof globalThis.crypto?.getRandomValues === 'function') {
+      const randomValues = new Uint32Array(1);
+      globalThis.crypto.getRandomValues(randomValues);
+      return randomValues[0] % (maxInclusive + 1);
+    }
+
+    return maxInclusive;
   }
 }

@@ -20,6 +20,27 @@ const CATALOG: Flash[] = [
   { id: 'flash-2', name: 'Lua', imageUrl: '/img2.jpg', size: '8cm', price: 300, status: 'reserved' }
 ];
 
+const OCEANO_CATALOG: Flash[] = [
+  {
+    id: 'flash-oceano',
+    name: 'Oceano I',
+    imageUrl: '/oceano.jpg',
+    size: '9cm',
+    price: 180,
+    status: 'available'
+  }
+];
+
+const REQUEST_PAYLOAD = {
+  name: 'Jane Doe',
+  email: 'jane@example.com',
+  phoneNumber: '+55 11 99999-0000',
+  availabilityYear: 2026,
+  availabilityMonths: [1],
+  availabilityWeekdays: [2],
+  availabilityDayPeriods: ['morning']
+};
+
 describe('Flashes', () => {
   let component: Flashes;
   let fixture: ComponentFixture<Flashes>;
@@ -58,16 +79,7 @@ describe('Flashes', () => {
     const req = httpMock.expectOne(`${environment.apiUrl}/flashes?theme=Oceano`);
     req.flush({
       success: true,
-      data: [
-        {
-          id: 'flash-oceano',
-          name: 'Oceano I',
-          imageUrl: '/oceano.jpg',
-          size: '9cm',
-          price: 180,
-          status: 'available'
-        }
-      ]
+      data: OCEANO_CATALOG
     });
 
     await fixture.whenStable();
@@ -83,16 +95,7 @@ describe('Flashes', () => {
     let request = httpMock.expectOne(`${environment.apiUrl}/flashes?theme=Oceano`);
     request.flush({
       success: true,
-      data: [
-        {
-          id: 'flash-oceano',
-          name: 'Oceano I',
-          imageUrl: '/oceano.jpg',
-          size: '9cm',
-          price: 180,
-          status: 'available'
-        }
-      ]
+      data: OCEANO_CATALOG
     });
 
     await fixture.whenStable();
@@ -164,26 +167,10 @@ describe('Flashes', () => {
     (component as any).onRequestSelected(CATALOG[0]);
     fixture.detectChanges();
 
-    await (component as any).onRequestSubmitted({
-      name: 'Jane Doe',
-      email: 'jane@example.com',
-      phoneNumber: '+55 11 99999-0000',
-      availabilityYear: 2026,
-      availabilityMonths: [1],
-      availabilityWeekdays: [2],
-      availabilityDayPeriods: ['morning']
-    });
+    await (component as any).onRequestSubmitted(REQUEST_PAYLOAD);
     fixture.detectChanges();
 
-    expect(requestSpy).toHaveBeenCalledWith('flash-1', {
-      name: 'Jane Doe',
-      email: 'jane@example.com',
-      phoneNumber: '+55 11 99999-0000',
-      availabilityYear: 2026,
-      availabilityMonths: [1],
-      availabilityWeekdays: [2],
-      availabilityDayPeriods: ['morning']
-    });
+    expect(requestSpy).toHaveBeenCalledWith('flash-1', REQUEST_PAYLOAD);
     expect((component as any).requestFlashTarget()).toBeNull();
 
     expect((component as any).requestSucceeded()).toBe(true);
@@ -197,15 +184,7 @@ describe('Flashes', () => {
     (component as any).onRequestSelected(CATALOG[0]);
     fixture.detectChanges();
 
-    await (component as any).onRequestSubmitted({
-      name: 'Jane Doe',
-      email: 'jane@example.com',
-      phoneNumber: '+55 11 99999-0000',
-      availabilityYear: 2026,
-      availabilityMonths: [1],
-      availabilityWeekdays: [2],
-      availabilityDayPeriods: ['morning']
-    });
+    await (component as any).onRequestSubmitted(REQUEST_PAYLOAD);
     fixture.detectChanges();
 
     expect((component as any).submitError()).toBe('flashes.requestModal.errors.submitFailed');
@@ -223,15 +202,7 @@ describe('Flashes', () => {
     (component as any).onRequestSelected(CATALOG[0]);
     fixture.detectChanges();
 
-    const payload = {
-      name: 'Jane Doe',
-      email: 'jane@example.com',
-      phoneNumber: '+55 11 99999-0000',
-      availabilityYear: 2026,
-      availabilityMonths: [1],
-      availabilityWeekdays: [2],
-      availabilityDayPeriods: ['morning']
-    };
+    const payload = { ...REQUEST_PAYLOAD };
     const first = (component as any).onRequestSubmitted(payload);
     const second = (component as any).onRequestSubmitted(payload);
 
