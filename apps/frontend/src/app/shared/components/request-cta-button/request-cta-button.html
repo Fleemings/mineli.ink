@@ -1,0 +1,8 @@
+<button
+  class="request-cta-button"
+  [type]="type()"
+  [disabled]="disabled()"
+  (click)="onPressed()"
+>
+  {{ labelKey() | translate }}
+</button>

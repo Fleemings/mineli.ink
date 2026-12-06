@@ -1,0 +1,135 @@
+.flash-lightbox
+  border: none
+  border-radius: 0.5rem
+  padding: 0
+  max-width: min(48rem, calc(100vw - 2rem))
+  max-height: calc(100vh - 3rem)
+  width: 100%
+  background-color: var(--color-surface-background)
+  color: var(--color-border-strong)
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35)
+
+  &::backdrop
+    background: rgb(0 0 0 / 0.7)
+    backdrop-filter: blur(2px)
+
+  &:not([open])
+    display: none
+
+.flash-lightbox__panel
+  position: relative
+  padding: 1.25rem
+  max-height: calc(100vh - 3rem)
+  overflow: auto
+  background-color: var(--color-modal-background)
+
+.flash-lightbox__content
+  display: grid
+  grid-template-columns: 1fr
+  gap: 1rem
+  align-items: flex-end
+
+.flash-lightbox__dismiss
+  position: absolute
+  top: 0.75rem
+  right: 0.75rem
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  width: 2.25rem
+  height: 2.25rem
+  color: var(--color-text-primary)
+  cursor: pointer
+  background-color: transparent
+  border: none
+  outline: none
+  z-index: 1
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
+
+  &:focus-visible
+    transform: rotate(45deg)
+
+  &:active
+    transform: scale(0.94)
+
+@media (hover: hover) and (pointer: fine)
+  .flash-lightbox__dismiss:hover,
+  .flash-lightbox__dismiss:focus-visible
+    transform: rotate(45deg)
+
+.flash-lightbox__image
+  display: block
+  width: 100%
+  max-height: 75vh
+  object-fit: cover
+  border-radius: 0.2rem
+  box-shadow: -3px 1rem 1rem rgba(0, 0, 0, 0.32)
+
+.flash-lightbox__details
+  display: flex
+  flex-direction: column
+  justify-content: center
+  gap: 0.85rem
+  color: var(--color-text-primary)
+
+.flash-lightbox__name
+  margin: 0
+  font-size: 1.2rem
+  font-weight: 600
+  color: var(--color-text-primary)
+
+.flash-lightbox__description
+  margin: 0
+  color: var(--color-text-primary)
+  line-height: 1.5
+
+.flash-lightbox__meta
+  display: flex
+  gap: 1.25rem
+  margin: 0
+  flex-wrap: wrap
+
+.flash-lightbox__meta-item
+  display: flex
+  flex-direction: column
+  gap: 0.15rem
+  font-size: 0.9rem
+
+  dd
+    margin: 0
+    font-weight: 400
+
+.flash-lightbox__status-badge
+  align-self: flex-start
+  padding: 0.25rem 0.6rem
+  border-radius: 0.2rem
+  background: color-mix(in srgb, var(--color-page-background) 78%, black)
+  color: var(--color-text-on-accent)
+  font-size: 0.75rem
+  text-transform: uppercase
+  letter-spacing: 0.04em
+
+.flash-lightbox__cta
+  margin-top: 0.2rem
+
+@media (min-width: 62rem)
+  .flash-lightbox
+    max-width: min(64rem, calc(100vw - 2rem))
+
+  .flash-lightbox__content
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr)
+    align-items: start
+    gap: 1.35rem
+
+@media (max-width: 30rem)
+  .flash-lightbox
+    max-width: calc(100vw - 1.5rem)
+
+  .flash-lightbox__panel
+    padding: 1rem
+
+@media (prefers-reduced-motion: reduce)
+  .flash-lightbox__dismiss
+    transition: background-color 0.2s ease, color 0.2s ease

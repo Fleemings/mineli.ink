@@ -1,0 +1,310 @@
+import { config } from '../../config';
+import {
+    AppError,
+    ERROR_MESSAGES,
+    GooglePlaceReview,
+    GooglePlaceReviewsPayload,
+    HTTP_STATUS,
+} from '../../contracts';
+import { logger } from '../../utils/logger';
+import { GooglePlacesUsageStore } from './google-places-usage.store';
+
+type UsageSnapshot = {
+    limit: number;
+    used: number;
+    remaining: number;
+    month: string;
+};
+
+type GooglePlaceDetailsResponse = {
+    id?: string;
+    displayName?: { text?: string };
+    rating?: number;
+    userRatingCount?: number;
+    reviews?: unknown[];
+};
+
+type GooglePlacesSearchResponse = {
+    places?: Array<{ id?: string }>;
+};
+
+export class GooglePlaceReviewsService {
+    private static readonly GOOGLE_PLACES_TIMEOUT_MS = 8_000;
+
+    private readonly usageStore = new GooglePlacesUsageStore(config.googlePlaces.usageFilePath);
+    private resolvedPlaceId: string | null = null;
+
+    async list(): Promise<GooglePlaceReviewsPayload> {
+        const apiKey = config.googlePlaces.apiKey;
+        if (!apiKey) {
+            throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, ERROR_MESSAGES.GOOGLE_PLACES_NOT_CONFIGURED);
+        }
+
+        const placeId = await this.resolvePlaceId(apiKey);
+        const details = await this.fetchPlaceDetails(apiKey, placeId);
+
+        const payload: GooglePlaceReviewsPayload = {
+            placeName: details.displayName?.text?.trim() || 'Mineli Silva Tattoo',
+            placeRating: typeof details.rating === 'number' ? details.rating : null,
+            totalRatings: typeof details.userRatingCount === 'number' ? details.userRatingCount : null,
+            monthlyUsage: await this.getUsageSnapshot(),
+            reviews: this.mapReviews(details.reviews),
+        };
+        return payload;
+    }
+
+    private async resolvePlaceId(apiKey: string): Promise<string> {
+        const configured = config.googlePlaces.placeId;
+        if (configured) {
+            return configured;
+        }
+
+        if (this.resolvedPlaceId) {
+            return this.resolvedPlaceId;
+        }
+
+        const query = config.googlePlaces.textQuery;
+        const quotaAfterCall = await this.consumeQuota(1);
+        logger.info('Google Places text-search request consumed', {
+            month: quotaAfterCall.month,
+            used: quotaAfterCall.used,
+            limit: quotaAfterCall.limit,
+        });
+
+        const body = await this.fetchGooglePlacesJson<GooglePlacesSearchResponse>({
+            endpoint: 'https://places.googleapis.com/v1/places:searchText',
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Goog-Api-Key': apiKey,
+                'X-Goog-FieldMask': 'places.id,places.displayName',
+            },
+            body: JSON.stringify({
+                textQuery: query,
+                maxResultCount: 1,
+                languageCode: 'pt-BR',
+            }),
+            operationName: 'Google Places search',
+        });
+        const placeId = body.places?.[0]?.id;
+        if (!placeId) {
+            throw new AppError(
+                HTTP_STATUS.NOT_FOUND,
+                'Google Places could not find this place. Set GOOGLE_PLACES_PLACE_ID to avoid search ambiguity.',
+            );
+        }
+
+        this.resolvedPlaceId = placeId;
+        return placeId;
+    }
+
+    private async fetchPlaceDetails(apiKey: string, placeId: string): Promise<GooglePlaceDetailsResponse> {
+        const quotaAfterCall = await this.consumeQuota(1);
+        logger.info('Google Places details request consumed', {
+            month: quotaAfterCall.month,
+            used: quotaAfterCall.used,
+            limit: quotaAfterCall.limit,
+        });
+
+        return this.fetchGooglePlacesJson<GooglePlaceDetailsResponse>({
+            endpoint: `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`,
+            headers: {
+                'X-Goog-Api-Key': apiKey,
+                'X-Goog-FieldMask': 'displayName,rating,userRatingCount,reviews',
+            },
+            operationName: 'Google Place Details',
+        });
+    }
+
+    private mapReviews(reviewsRaw: unknown[] | undefined): GooglePlaceReview[] {
+        if (!Array.isArray(reviewsRaw)) {
+            return [];
+        }
+
+        const mapped: GooglePlaceReview[] = [];
+        for (const rawReview of reviewsRaw) {
+            if (typeof rawReview !== 'object' || rawReview === null) {
+                continue;
+            }
+
+            const record = rawReview as Record<string, unknown>;
+            const textObject =
+                typeof record.originalText === 'object' && record.originalText !== null
+                    ? (record.originalText as Record<string, unknown>)
+                    : typeof record.text === 'object' && record.text !== null
+                      ? (record.text as Record<string, unknown>)
+                      : null;
+
+            const comment = this.pickString([textObject?.text, record.text]);
+            const authorAttribution =
+                typeof record.authorAttribution === 'object' && record.authorAttribution !== null
+                    ? (record.authorAttribution as Record<string, unknown>)
+                    : null;
+            const authorName =
+                this.pickString([authorAttribution?.displayName]) ?? 'Cliente verificado';
+            const relativeTime =
+                this.pickString([record.relativePublishTimeDescription]) ?? 'Recentemente';
+
+            const rating = typeof record.rating === 'number' ? record.rating : null;
+            if (!comment || rating === null || rating < 1 || rating > 5) {
+                continue;
+            }
+
+            const publishTime =
+                typeof record.publishTime === 'string' && !Number.isNaN(Date.parse(record.publishTime))
+                    ? record.publishTime
+                    : null;
+
+            const commentImageUrl = this.pickString([
+                this.pickStringFromNestedArray(record, 'photos', ['googleMapsUri', 'name', 'url']),
+                this.pickStringFromNestedArray(record, 'images', ['url', 'src']),
+            ]);
+
+            mapped.push({
+                authorName,
+                rating,
+                comment,
+                relativeTimeDescription: relativeTime,
+                publishedAt: publishTime,
+                commentImageUrl: commentImageUrl && this.isHttpUrl(commentImageUrl) ? commentImageUrl : null,
+            });
+        }
+
+        return mapped;
+    }
+
+    private async getUsageSnapshot(): Promise<UsageSnapshot> {
+        const limit = Math.max(1, config.googlePlaces.monthlyLimit);
+        const month = this.currentMonthKey();
+        const usage = await this.usageStore.load();
+        const used = usage.month === month ? usage.count : 0;
+        return {
+            limit,
+            used,
+            remaining: Math.max(0, limit - used),
+            month,
+        };
+    }
+
+    private async consumeQuota(units: number): Promise<UsageSnapshot> {
+        const usage = await this.getUsageSnapshot();
+        if (usage.used + units > usage.limit) {
+            throw new AppError(HTTP_STATUS.TOO_MANY_REQUESTS, ERROR_MESSAGES.GOOGLE_PLACES_QUOTA_EXCEEDED);
+        }
+
+        const nextUsed = usage.used + units;
+        await this.usageStore.save({
+            month: usage.month,
+            count: nextUsed,
+            updatedAt: new Date().toISOString(),
+        });
+
+        return {
+            ...usage,
+            used: nextUsed,
+            remaining: Math.max(0, usage.limit - nextUsed),
+        };
+    }
+
+    private currentMonthKey(): string {
+        const now = new Date();
+        return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+    }
+
+    private pickString(values: Array<unknown>): string | null {
+        for (const value of values) {
+            if (typeof value !== 'string') {
+                continue;
+            }
+            const trimmed = value.trim();
+            if (trimmed.length > 0) {
+                return trimmed;
+            }
+        }
+        return null;
+    }
+
+    private pickStringFromNestedArray(
+        source: Record<string, unknown>,
+        key: string,
+        nestedKeys: readonly string[],
+    ): string | null {
+        const value = source[key];
+        if (!Array.isArray(value)) {
+            return null;
+        }
+
+        for (const item of value) {
+            if (typeof item !== 'object' || item === null) {
+                continue;
+            }
+            const record = item as Record<string, unknown>;
+            for (const nestedKey of nestedKeys) {
+                const nestedValue = record[nestedKey];
+                if (typeof nestedValue !== 'string') {
+                    continue;
+                }
+                const trimmed = nestedValue.trim();
+                if (trimmed) {
+                    return trimmed;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private isHttpUrl(value: string): boolean {
+        if (typeof URL.canParse === 'function') {
+            if (!URL.canParse(value)) {
+                return false;
+            }
+
+            const url = new URL(value);
+            return url.protocol === 'http:' || url.protocol === 'https:';
+        }
+
+        return /^https?:\/\/\S+$/i.test(value);
+    }
+
+    private async fetchGooglePlacesJson<T>(params: {
+        endpoint: string;
+        method?: 'GET' | 'POST';
+        headers: Record<string, string>;
+        body?: string;
+        operationName: string;
+    }): Promise<T> {
+        let response: Response;
+        try {
+            response = await fetch(params.endpoint, {
+                method: params.method,
+                headers: params.headers,
+                body: params.body,
+                signal: AbortSignal.timeout(GooglePlaceReviewsService.GOOGLE_PLACES_TIMEOUT_MS),
+            });
+        } catch (error) {
+            logger.error(`${params.operationName} request failed.`, {
+                endpoint: params.endpoint,
+                error,
+            });
+            throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, `${params.operationName} is unavailable.`);
+        }
+
+        if (!response.ok) {
+            const body = await response.text();
+            logger.warn(`${params.operationName} returned non-success status.`, {
+                endpoint: params.endpoint,
+                status: response.status,
+                body,
+            });
+            throw new AppError(
+                HTTP_STATUS.SERVICE_UNAVAILABLE,
+                `${params.operationName} is unavailable.`,
+            );
+        }
+
+        return (await response.json()) as T;
+    }
+}
+
+export const googlePlaceReviewsService = new GooglePlaceReviewsService();

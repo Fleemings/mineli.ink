@@ -1,0 +1,55 @@
+.submission-status
+  position: fixed
+  inset: 0
+  z-index: 2000
+  display: flex
+  align-items: center
+  justify-content: center
+  padding: 1.5rem
+  background: rgb(0 0 0 / 0.55)
+  backdrop-filter: blur(2px)
+  animation: submission-status-backdrop-enter 0.2s ease
+
+.submission-status__card
+  width: 100%
+  max-width: 28rem
+  padding: 1.5rem 1.75rem
+  border-radius: 0.85rem
+  text-align: center
+  background: var(--color-control-background)
+  border: 1px solid var(--color-border-muted)
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.35)
+  animation: submission-status-card-enter 0.2s ease
+
+.submission-status__card--success
+  border-color: var(--color-accent)
+
+.submission-status__card--error
+  border-color: var(--color-feedback-danger)
+
+.submission-status__title
+  margin: 0 0 0.5rem
+  font-size: 1.1rem
+  font-weight: 700
+  color: var(--color-text-primary)
+
+.submission-status__message
+  margin: 0
+  font-size: 0.9rem
+  line-height: 1.5
+  color: var(--color-text-secondary)
+  white-space: pre-line
+
+@keyframes submission-status-backdrop-enter
+  from
+    opacity: 0
+  to
+    opacity: 1
+
+@keyframes submission-status-card-enter
+  from
+    opacity: 0
+    transform: translateY(0.75rem) scale(0.98)
+  to
+    opacity: 1
+    transform: translateY(0) scale(1)

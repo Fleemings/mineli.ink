@@ -1,0 +1,88 @@
+<section class="reviews container-fluid">
+  <div class="container">
+    <h1
+      class="reviews__title"
+      [appScrambleTitle]="'reviews.title' | translate"
+      [attr.aria-label]="'reviews.title' | translate"
+    ></h1>
+    <p class="reviews__subtitle">{{ 'reviews.subtitle' | translate }}</p>
+
+    @if (isLoading()) {
+      <p class="reviews__status">{{ 'reviews.loading' | translate }}</p>
+    } @else if (reviews().length === 0) {
+      <p class="reviews__status">{{ 'reviews.empty' | translate }}</p>
+    } @else {
+      <div class="reviews__meta">
+        <p class="reviews__place">{{ placeName() }}</p>
+        @if (placeRating() !== null) {
+          <p class="reviews__rating">
+            {{ 'reviews.ratingSummary' | translate: { rating: placeRating() ?? 0, count: totalRatings() ?? 0 } }}
+          </p>
+        }
+      </div>
+
+      <div class="reviews__carousel">
+        <div class="reviews__track" [style.transform]="getTrackTransform()">
+          @for (slide of reviewSlides(); track $index) {
+            <div class="reviews__slide">
+              <div class="reviews__grid">
+                @for (review of slide; track review.authorName + review.publishedAt + review.comment) {
+                  <article class="reviews__card">
+                    <header class="reviews__card-header">
+                      <p class="reviews__author">{{ review.authorName }}</p>
+                      <p class="reviews__time">{{ review.relativeTimeDescription }}</p>
+                    </header>
+
+                    <div class="reviews__stars" [attr.aria-label]="'reviews.ratingAria' | translate: { rating: review.rating }">
+                      @for (_ of starArray(review.rating); track $index) {
+                        <span class="reviews__star" aria-hidden="true">★</span>
+                      }
+                    </div>
+
+                    <p class="reviews__comment">{{ review.comment }}</p>
+
+                    @if (review.commentImageUrl) {
+                      <img
+                        class="reviews__comment-image"
+                        [src]="review.commentImageUrl"
+                        [alt]="'reviews.commentImageAlt' | translate: { name: review.authorName }"
+                        loading="lazy"
+                      />
+                    }
+                  </article>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (totalSlides() > 1) {
+        <div class="reviews__controls">
+          <button
+            type="button"
+            class="reviews__arrow"
+            [disabled]="!canGoPrevious()"
+            (click)="onPrevious()"
+            [attr.aria-label]="'reviews.previousAriaLabel' | translate"
+          >
+            <svg viewBox="0 0 58 20" aria-hidden="true" focusable="false">
+              <path d="M57 10H6M6 10L15 2M6 10L15 18" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="reviews__arrow"
+            [disabled]="!canGoNext()"
+            (click)="onNext()"
+            [attr.aria-label]="'reviews.nextAriaLabel' | translate"
+          >
+            <svg viewBox="0 0 58 20" aria-hidden="true" focusable="false">
+              <path d="M1 10H52M52 10L43 2M52 10L43 18" />
+            </svg>
+          </button>
+        </div>
+      }
+    }
+  </div>
+</section>

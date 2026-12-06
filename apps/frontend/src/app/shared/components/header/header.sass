@@ -1,6 +1,5 @@
 .app-header
-  background-color: transparent
-  backdrop-filter: blur(0.2rem)
+  background-color: var(--color-page-background)
   border-bottom-left-radius: 1.3rem
   border-bottom-right-radius: 1.3rem
   box-shadow: 0 0.125rem 1rem 1px rgba(0, 0, 0, 0.1)
@@ -17,10 +16,16 @@
   gap: 0.6rem
   text-decoration: none
   color: var(--color-text-primary)
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
-.app-header__logo
+.app-header__logo-frame
+  position: relative
+  display: inline-block
   width: 7rem
   height: 7rem
+
+.app-header__logo
   object-fit: cover
   object-position: top
 
@@ -28,10 +33,10 @@
   display: none
 
 .app-header__top
-  margin-top: 0.5rem
+  margin-top: 1rem
+  margin-left: 0.5rem
   display: flex
   align-items: center
-  justify-content: space-between
   gap: 0.5rem
 
 .app-header__logo--centered
@@ -57,18 +62,16 @@
   font-size: 1.25rem
   cursor: pointer
   transition: background-color 0.2s ease
-
-.app-header__menu-toggle:hover,
-.app-header__menu-toggle:focus-visible
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent)
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
 .app-header__menu-toggle:focus-visible
   outline: 0.125rem solid var(--color-accent)
   outline-offset: 0.125rem
 
-// Burger -> close (X) transform, adapted from a 2-bar CSS burger pattern: the container
-// rotates a quarter turn while each bar independently rotates/slides into place, all on
-// the same easing curve so both motions read as a single, cohesive transform.
+.app-header__menu-toggle:active
+  background-color: color-mix(in srgb, var(--color-accent) 15%, transparent)
+
 .app-header__burger
   position: relative
   display: block
@@ -105,7 +108,7 @@
   display: flex
   justify-content: center
   width: 100%
-  margin-top: 3rem
+  margin-top: 2.5rem
 
 .app-header__nav
   display: flex
@@ -119,9 +122,6 @@
   display: inline-block
   padding: 0.5rem 0.5rem
 
-// The theme toggle only lives in the mobile dropdown once the nav collapses into the
-// hamburger menu - on desktop it's shown once already via `.app-header__controls-theme`,
-// so this duplicate stays hidden to avoid two visible toggles at once.
 .app-header__nav li.app-header__nav-item--theme
   display: none
 
@@ -133,8 +133,10 @@
   text-transform: uppercase
   font-weight: 600
   letter-spacing: 0.1em
-  padding-bottom: 0.5rem
+  padding-bottom: 0.2rem
   transition: color 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
 
 .app-header__link::after
   content: ''
@@ -152,62 +154,43 @@
 .app-header__link--active
   color: var(--color-accent)
 
-.app-header__link--active::after
-  transform: scaleX(1)
-
-.app-header__link:hover::after,
+.app-header__link--active::after,
 .app-header__link:focus-visible::after
   transform: scaleX(1)
+
+@media (hover: hover) and (pointer: fine)
+  .app-header__link:hover::after
+    transform: scaleX(1)
 
 .app-header__link:focus-visible
   outline: 0.125rem solid var(--color-accent)
   outline-offset: 0.2rem
   border-radius: 0.2rem
 
+.app-header__link:active
+  color: var(--color-accent)
+
 @media (max-width: 40rem)
   .app-header
     background: var(--color-page-background)
-    opacity: 0.90
+    opacity: 0.97
+    border-bottom: 0.5px solid var(--color-text-primary)
+
+  .app-header__top
+    justify-content: space-between
+    margin-top: 0
 
   .app-header__brand
     position: static
     transform: none
 
-  .app-header__brand-name
-    position: relative
-    display: inline-block
-    font-size: 1.4rem
-    font-weight: 700
-    //text-transform: uppercase
-    letter-spacing: 0.03em
-
-  //.app-header__brand-name:after
-  //  content: ''
-  //  position: absolute
-  //  left: 0
-  //  right: 0
-  //  bottom: 0
-  //  display: block
-  //  width: 100%
-  //  height: 0.125rem
-  //  background: var(--color-text-primary)
-  //
-  //.app-header__brand-name:before
-  //  content: ''
-  //  position: absolute
-  //  left: 0
-  //  right: 0
-  //  top: 0
-  //  display: block
-  //  width: 100%
-  //  height: 0.125rem
-  //  background: var(--color-text-primary)
-
-  .app-header__logo
+  .app-header__logo-frame
     width: 5rem
     height: 5rem
-    object-position: center
     margin-left: 1rem
+
+  .app-header__logo
+    object-position: center
 
   .app-header__controls-theme
     display: none
@@ -218,6 +201,8 @@
   .app-header__menu-toggle
     display: inline-flex
     transition: background-color 0.2s ease
+    width: 2.75rem
+    height: 2.75rem
 
   .app-header__bottom
     display: flex
@@ -243,11 +228,12 @@
     align-items: center
     width: 100%
     gap: 0.25rem
+    margin-bottom: 0.5rem
 
   .app-header__nav li
     width: 100%
     text-align: center
-    padding: 0.4rem 0.5rem
+    padding: 0.25rem 0.5rem
     opacity: 0
     transform: scale(1.15) translateY(-1.875rem)
     transition: transform 0.5s cubic-bezier(0.4, 0.01, 0.165, 0.99), opacity 0.6s cubic-bezier(0.4, 0.01, 0.165, 0.99)
@@ -264,3 +250,20 @@
   @for $i from 1 through $menu-items
     .app-header__bottom--open .app-header__nav li:nth-child(#{$i})
       transition-delay: #{0.07 * $i + 0.2}s
+
+  .app-header__link
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    min-height: 2.75rem
+    min-width: 7rem
+
+@media (prefers-reduced-motion: reduce)
+  .app-header__menu-toggle,
+  .app-header__burger,
+  .app-header__burger-bar,
+  .app-header__link,
+  .app-header__link::after,
+  .app-header__bottom,
+  .app-header__nav li
+    transition: none

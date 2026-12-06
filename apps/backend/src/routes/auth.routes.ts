@@ -1,5 +1,12 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import {apiSuccessResponseSchema, authPayloadSchema, HTTP_STATUS, registerSchema, loginSchema, googleLoginSchema} from '@shared';
+import {
+    apiSuccessResponseSchema,
+    authPayloadSchema,
+    HTTP_STATUS,
+    registerSchema,
+    loginSchema,
+    googleLoginSchema,
+} from '../contracts';
 import { AuthService } from '../services/auth/auth.service';
 import { validate } from '../middleware';
 

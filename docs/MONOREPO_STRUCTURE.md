@@ -5,24 +5,17 @@
 ```
 mineli-ink/
 ├── apps/
-│   ├── backend/       # Express + Mongoose API
-│   │   ├── server.js  # Entry point
+│   ├── backend/       # Express + Prisma API
+│   │   ├── src/server.ts  # Entry point
 │   │   ├── package.json
-│   │   ├── Dockerfile
-│   │   └── Dockerfile.dev
-│   └── frontend/      # Angular 22
+│   │   ├── Dockerfile    # Used by DigitalOcean App Platform
+│   │   └── src/openapi/spec.ts
+│   └── frontend/      # Angular 22 (deploys to Cloudflare Pages, no Dockerfile)
 │       ├── src/
 │       ├── package.json
-│       ├── angular.json
-│       ├── Dockerfile.dev
-│       └── Dockerfile.prod
-├── packages/
-│   └── shared/        # Tipos e constantes
-│       ├── index.ts
-│       ├── types.ts
-│       └── constants.ts
+│       └── angular.json
 ├── package.json       # Workspace root
-├── docker-compose.yml
+├── docker-compose.yml # Local-only: backend + SQLite (file-based)
 └── Makefile
 ```
 
@@ -30,7 +23,7 @@ mineli-ink/
 
 O root `package.json` define workspaces:
 ```json
-{ "workspaces": ["apps/*", "packages/*"] }
+{ "workspaces": ["apps/*"] }
 ```
 
 Comandos:
@@ -41,26 +34,19 @@ npm run dev -w apps/backend      # Roda em workspace específica
 npm run build --workspaces --if-present
 ```
 
-## Shared Package
+## OpenAPI Integration
 
-Importar tipos/constantes compartilhados:
+O contrato entre frontend e backend fica no endpoint `GET /api/openapi.json`, gerado pelo backend em `apps/backend/src/openapi/spec.ts`.
 
-```typescript
-import { User, ApiResponse } from '@mineli-ink/shared';
-import { HTTP_STATUS } from '@mineli-ink/shared';
-```
-
-## Adicionar Nova App
+## Adicionar Nova AppComponent
 
 1. Criar pasta em `apps/nova-app/`
 2. Criar `package.json` com nome `@mineli-ink/nova-app`
-3. Adicionar service no `docker-compose.yml`
+3. Adicionar service no `docker-compose.yml` (se necessário)
 4. Rodar `npm install` na raiz
 
 ## Comunicação
 
 ```
-Frontend (4200) → Backend API (3000) → MongoDB (27017)
-                       ↑
-              @mineli-ink/shared (tipos comuns)
+Frontend (4200) → Backend API (3000) → SQLite (local file / D1 in Cloudflare)
 ```

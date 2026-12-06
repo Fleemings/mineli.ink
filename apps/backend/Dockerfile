@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/backend/package.json ./apps/backend/package.json
 
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 COPY apps/backend ./apps/backend
 

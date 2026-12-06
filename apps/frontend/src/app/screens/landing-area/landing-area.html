@@ -1,0 +1,56 @@
+<div class="landing-area">
+  <section class="landing-area__intro-section">
+    <div
+      #unicornContainer
+      class="landing-area__unicorn"
+      data-us-project="JlqvGkADVTfpWN3tcYIj"
+      aria-hidden="true"
+    ></div>
+    <div class="landing-area__intro-content container py-0">
+      <h1
+        class="landing-area__title-line"
+        [appScrambleTitle]="'landingArea.branding.titleLineOne' | translate"
+        [attr.aria-label]="'landingArea.branding.titleLineOne' | translate"
+      ></h1>
+      <h1
+        class="landing-area__title-line"
+        [appScrambleTitle]="'landingArea.branding.titleLineTwo' | translate"
+        [appScrambleTitleDelay]="0.3"
+        [attr.aria-label]="'landingArea.branding.titleLineTwo' | translate"
+      ></h1>
+      <div class="landing-area__actions">
+        <button
+          class="landing-area__cta-button"
+          type="button"
+          (mouseenter)="ctaBorder.replay()"
+          (focus)="ctaBorder.replay()"
+          (click)="ctaBorder.replay(); scrollToSection($event, 'booking')"
+        >
+          <span>
+            <i class="bi bi-send-fill" aria-hidden="true"></i>
+            {{ 'landingArea.branding.cta' | translate }}
+          </span>
+          <svg
+            class="landing-area__cta-border"
+            viewBox="0 0 100 40"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <rect
+              appDrawBorder
+              #ctaBorder="appDrawBorder"
+              x="1"
+              y="1"
+              width="98"
+              height="38"
+              rx="6"
+              ry="6"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <app-landing-art-gallery />
+</div>

@@ -3,9 +3,19 @@
   border-radius: 2rem
   background: transparent
   color: var(--color-text-primary)
-  width: 2rem
-  height: 2rem
+  width: 2.5rem
+  height: 2.5rem
   display: inline-flex
   align-items: center
   justify-content: center
   cursor: pointer
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease
+
+.theme-mode__button:focus-visible
+  outline: 0.125rem solid var(--color-accent)
+  outline-offset: 0.125rem
+
+.theme-mode__button:active
+  transform: scale(0.96)

@@ -1,10 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "module": "Node26",
-    "lib": ["ES2024"],
-    "types": ["node"],
-    "rootDir": "../..",
+    "module": "node20",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node", "jest"],
+    "rootDir": "./src",
     "outDir": "./dist",
     "strict": true,
     "esModuleInterop": true,
@@ -14,12 +14,9 @@
     "skipLibCheck": true,
     "noEmitOnError": true,
     "sourceMap": true,
-    "paths": {
-      "@shared/*": ["../../shared/*"],
-      "@shared": ["../../shared/index.ts"]
-    }
+    "isolatedModules": true,
   },
-  "include": ["src/**/*.ts", "../../shared/**/*.ts"],
+  "include": ["src/**/*.ts"],
   "exclude": [
     "node_modules",
     "dist",

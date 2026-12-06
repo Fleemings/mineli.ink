@@ -1,0 +1,72 @@
+<section class="flashes container-fluid">
+  <div class="container py-0">
+    <h1
+      class="flashes__title"
+      [appScrambleTitle]="'flashes.title' | translate"
+      [attr.aria-label]="'flashes.title' | translate"
+    ></h1>
+    <p class="flashes__subtitle flashes__subtitle--desktop">{{ 'flashes.subtitle' | translate }}</p>
+    <p class="flashes__subtitle flashes__subtitle--mobile">
+      Desenhos prontos para tatuar. Solicite os que mais gostar preenchendo o formulário - Quero
+      esse.
+    </p>
+
+    <app-design-theme-selector
+      [options]="themeOptions"
+      [selectedTheme]="selectedTheme()"
+      (themeSelected)="onThemeSelected($event)"
+    />
+
+    <button
+      type="button"
+      class="flashes__current-filter"
+      [class.flashes__current-filter--default]="selectedTheme() === null"
+      (click)="onThemeSelected(null)"
+      [attr.aria-label]="'flashes.themeSelector.all' | translate"
+    >
+      <strong>{{ 'flashes.themeSelector.all' | translate }}</strong>
+    </button>
+
+    @if (isLoading()) {
+      <p class="flashes__status">{{ 'flashes.loading' | translate }}</p>
+    } @else if (allFlashes().length === 0) {
+      <p class="flashes__status">{{ 'flashes.empty' | translate }}</p>
+    } @else {
+      <div class="flashes__catalog">
+        <div class="flashes__grid">
+          @for (flash of displayedFlashes(); track flash.id) {
+            <app-flash-card
+              [flash]="flash"
+              (imageSelected)="onImageSelected($event)"
+              (requestSelected)="onRequestSelected($event)"
+            />
+          }
+        </div>
+      </div>
+
+      @if (hasMoreFlashes()) {
+        <button type="button" class="flashes__load-more" (click)="onShowMore()">
+          {{ 'flashes.loadMore' | translate }}
+        </button>
+      }
+    }
+  </div>
+</section>
+
+@if (lightboxFlash(); as selectedFlash) {
+  <app-flash-lightbox
+    [flash]="selectedFlash"
+    (closed)="onLightboxClosed()"
+    (requestSelected)="onRequestSelected($event)"
+  />
+}
+
+@if (requestFlashTarget(); as flashTarget) {
+  <app-flash-request-modal
+    [flash]="flashTarget"
+    [submitting]="submitting()"
+    [submitError]="submitError()"
+    (closed)="onRequestModalClosed()"
+    (submitted)="onRequestSubmitted($event)"
+  />
+}

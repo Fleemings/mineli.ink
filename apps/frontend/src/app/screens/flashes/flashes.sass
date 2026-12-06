@@ -1,0 +1,102 @@
+.flashes
+  min-height: 100%
+  width: 100%
+  color: var(--color-text-primary)
+  padding: 2rem 0 2rem 0
+
+.flashes__title
+  text-align: center
+  margin: 0 0 4.1rem
+  font-size: clamp(1.5rem, 3.8vw, 3rem)
+  letter-spacing: 0.12em
+  font-weight: 600
+  text-transform: uppercase
+  color: var(--color-text-primary)
+
+.flashes__subtitle
+  text-align: center
+  margin: 0 0 2rem
+  color: var(--color-text-secondary)
+
+.flashes__subtitle--mobile
+  display: none
+
+.flashes__status
+  text-align: center
+  padding: 2rem 0
+  color: var(--color-text-secondary)
+
+.flashes__current-filter
+  margin: 0.6rem 0 1.4rem
+  width: 100%
+  border: 0
+  padding: 0
+  background: transparent
+  cursor: pointer
+  text-align: center
+  color: var(--color-text-primary)
+  font-size: 1.05rem
+  letter-spacing: 0.03em
+
+.flashes__current-filter--default
+  color: var(--color-accent)
+  font-size: 1.15rem
+
+  strong
+    text-decoration: underline
+    text-decoration-thickness: 2px
+    text-underline-offset: 0.2em
+
+.flashes__grid
+  display: grid
+  grid-template-columns: repeat(5, minmax(0, 1fr))
+  gap: 1.25rem
+  padding-bottom: 2rem
+
+@media (max-width: 1200px)
+  .flashes__grid
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+
+@media (max-width: 992px)
+  .flashes__grid
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+
+@media (max-width: 820px)
+  .flashes__grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+
+.flashes__catalog
+  position: relative
+
+.flashes__load-more
+  display: block
+  margin: 0 auto 1.2rem
+  border: 0
+  background: transparent
+  color: var(--color-accent)
+  font: inherit
+  font-weight: 600
+  letter-spacing: 0.08em
+  text-transform: uppercase
+  cursor: pointer
+  transition: color 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
+
+  &:focus-visible,
+  &:active
+    color: var(--color-text-primary)
+
+@media (max-width: 768px)
+  .flashes__subtitle--desktop
+    display: none
+
+  .flashes__subtitle--mobile
+    display: block
+
+  .flashes__grid
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr))
+    gap: 1rem
+
+  .flashes__title
+    margin: 1.5rem 0 1rem

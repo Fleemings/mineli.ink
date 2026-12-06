@@ -2,8 +2,8 @@
 
 ## Pré-requisitos
 
-- **Node.js** 20+ (desenvolvimento local)
-- **Docker** + **Docker Compose** (deploy no Raspberry Pi)
+- **Node.js** 22+ (desenvolvimento local)
+- **Docker** + **Docker Compose** (opcional: backend local com SQLite)
 
 ## Desenvolvimento Local
 
@@ -11,7 +11,7 @@
 # Instalar dependências
 npm install
 
-# Backend (porta 3000) — precisa de MongoDB local ou remoto
+# Backend (porta 3000)
 cd apps/backend && npm run dev
 
 # Frontend (porta 4200)
@@ -20,32 +20,28 @@ cd apps/frontend && npm start
 
 O frontend faz requests para `http://localhost:3000/api` em dev.
 
-## Deploy no Raspberry Pi
+## Rodando backend com Docker (local, SQLite)
 
 ```bash
 # 1. Criar .env na raiz
 cat > .env << EOF
-MONGO_USER=admin
-MONGO_PASSWORD=sua_senha_segura
 JWT_SECRET=seu_jwt_secret_seguro
 EOF
 
-# 2. Build e deploy
-make deploy
+# 2. Subir backend
+make up
 ```
 
-A aplicação fica disponível na porta 80 do Pi.
+O `docker-compose.yml` da raiz sobe apenas `backend` (porta 3000) com SQLite local
+(`DATABASE_URL=file:./dev.db`) — é uma ferramenta local, não é usada em nenhum deploy real. Continue usando `cd apps/frontend
+&& npm start` para o frontend; ele não tem Dockerfile.
 
-### Arquitetura no Pi
+### Deploy real
 
-```
-Browser → Nginx (porta 80)
-              ├── /        → Static files (Angular build)
-              └── /api/*   → Proxy para Backend (porta 3000)
-                                └── MongoDB (porta 27017, interno)
-```
-
-MongoDB e Backend não são expostos externamente — apenas o Nginx na porta 80.
+- **Frontend**: Cloudflare Pages (build estático via `ng build`, sem container).
+- **Backend**: DigitalOcean App Platform (builda `apps/backend/Dockerfile`
+  diretamente; ver `.do/app.dev.yaml` / `.do/app.prod.yaml` e
+  `.github/workflows/deploy.yml`).
 
 ## Variáveis de Ambiente
 
@@ -53,9 +49,12 @@ Criar `.env` na raiz do projeto:
 
 | Variável | Descrição | Default |
 |----------|-----------|---------|
-| `MONGO_USER` | Usuário MongoDB | admin |
-| `MONGO_PASSWORD` | Senha MongoDB | changeme |
+| `DATABASE_URL` | URL do banco local SQLite | `file:./dev.db` |
 | `JWT_SECRET` | Segredo JWT | change_this_secret |
+| `JWT_EXPIRATION` | Expiração do token JWT | 7d |
+| `GOOGLE_CLIENT_ID` | Client ID OAuth Google | obrigatório para login Google |
+| `BCRYPT_ROUNDS` | Custo do hash da senha | 10 |
+| `R2_BASE_URL` | URL pública base do bucket R2 das imagens de flashes (ex.: `https://pub-xxx.r2.dev`) | vazio |
 
 ## Lint e Formatação (Frontend)
 
@@ -66,16 +65,14 @@ npm run lint        # Apenas verificar
 npm run format      # Apenas formatar
 ```
 
-## Shared Package
+## OpenAPI
 
-```typescript
-import { User, ApiResponse } from '@mineli-ink/shared';
-import { HTTP_STATUS } from '@mineli-ink/shared';
-```
+- Especificação disponível em `GET /api/openapi.json`
+- Tipos frontend alinhados ao contrato em `src/app/core/api/openapi.types.ts`
 
 ## Troubleshooting
 
-**Ver logs no Pi:**
+**Ver logs do backend (docker local):**
 ```bash
 make logs
 docker compose logs backend
@@ -84,8 +81,8 @@ docker compose logs backend
 **Rebuild total:**
 ```bash
 make clean-all
-make deploy
+make up
 ```
 
-**MongoDB não inicia no Pi (ARM):**
-Use `mongo:7` (não `mongo:7-alpine`) — melhor suporte ARM64.
+**Erro de banco local:**
+Verifique se `DATABASE_URL` está no formato SQLite (`file:./dev.db`).

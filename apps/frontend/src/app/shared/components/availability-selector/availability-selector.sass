@@ -1,0 +1,156 @@
+.availability-selector
+  width: 100%
+
+.availability-selector__grid
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 1rem
+
+.availability-selector__label
+  display: inline-flex
+  align-items: center
+  gap: 0.25rem
+  margin-bottom: 0.4rem
+  font-size: 0.82rem
+  font-weight: 600
+  letter-spacing: 0.08em
+  text-transform: uppercase
+  color: var(--color-text-primary)
+
+.availability-selector__required-mark
+  color: var(--color-feedback-danger)
+
+.availability-selector__multi-select
+  position: relative
+
+.availability-selector__control
+  width: 100%
+  border: 1px solid var(--color-border-muted)
+  background: var(--color-control-background)
+  color: var(--color-text-primary)
+  border-radius: 0
+  min-height: 2.7rem
+  padding: 0.3rem 4.2rem 0.3rem 0.8rem
+  text-align: left
+  transition: border-color 0.15s ease, box-shadow 0.15s ease
+
+:root[data-theme='light'] .availability-selector__control
+  border-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent)
+
+.availability-selector__control--multiselect
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 0.5rem
+  border-radius: 0.5rem
+
+.availability-selector__multi-value
+  min-width: 0
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 0.35rem
+
+.availability-selector__chip
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  font-size: 0.80rem
+  font-weight: 600
+  letter-spacing: 0.03em
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent)
+  color: var(--color-text-primary)
+
+.availability-selector__multi-caret
+  width: 1.05rem
+  height: 1.05rem
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  flex-shrink: 0
+
+.availability-selector__multi-caret svg
+  width: 100%
+  height: 100%
+  stroke: var(--color-text-primary)
+  stroke-width: 1.9
+  fill: none
+  stroke-linecap: round
+  stroke-linejoin: round
+
+.availability-selector__multi-actions
+  position: absolute
+  top: 50%
+  right: 0.55rem
+  transform: translateY(-50%)
+  display: inline-flex
+  align-items: center
+  gap: 0.35rem
+  pointer-events: none
+
+.availability-selector__multi-clear
+  border: 0
+  background: transparent
+  color: var(--color-accent)
+  width: 1.05rem
+  height: 1.05rem
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  cursor: pointer
+  padding: 0
+  pointer-events: auto
+
+.availability-selector__multi-clear svg
+  width: 100%
+  height: 100%
+  stroke: currentColor
+  stroke-width: 1.9
+  fill: none
+  stroke-linecap: round
+
+.availability-selector__multi-options
+  position: absolute
+  top: calc(100% + 0.35rem)
+  left: 0
+  width: 100%
+  z-index: 6
+  background: var(--color-control-background)
+  max-height: 13rem
+  overflow: auto
+  box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, #000 22%, transparent)
+  border-radius: 0.5rem
+
+.availability-selector__multi-select-all,
+.availability-selector__multi-option
+  display: flex
+  align-items: center
+  gap: 0.6rem
+  padding: 0.48rem 0.6rem
+  font-size: 0.8rem
+  color: var(--color-text-primary)
+
+.availability-selector__multi-select-all
+  font-weight: 600
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent)
+
+.availability-selector__multi-option:hover
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent)
+
+.availability-selector__multi-option input,
+.availability-selector__multi-select-all input
+  accent-color: var(--color-text-primary)
+
+.availability-selector__error
+  margin: 0.4rem 0 0
+  color: var(--color-feedback-danger)
+  font-size: 0.78rem
+
+.availability-selector__hint
+  margin: 0.35rem 0 0
+  color: var(--color-text-secondary)
+  font-size: 0.75rem
+
+@media (max-width: 768px)
+  .availability-selector__grid
+    grid-template-columns: 1fr

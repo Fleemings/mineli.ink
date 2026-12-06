@@ -1,0 +1,147 @@
+.flash-request-modal
+  border: none
+  border-radius: 1rem
+  padding: 0
+  max-width: min(28rem, calc(100vw - 2rem))
+  width: 100%
+  max-height: calc(100vh - 3rem)
+  background: var(--color-surface-background)
+  color: var(--color-text-primary)
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35)
+
+  &::backdrop
+    background: rgb(0 0 0 / 0.55)
+    backdrop-filter: blur(2px)
+
+  &:not([open])
+    display: none
+
+.flash-request-modal__panel
+  position: relative
+  display: grid
+  gap: 1rem
+  padding: 1.75rem 1.5rem
+  max-height: calc(100vh - 3rem)
+  overflow: auto
+
+.flash-request-modal__dismiss
+  position: absolute
+  top: 0.75rem
+  right: 0.75rem
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  width: 2rem
+  height: 2rem
+  border-radius: 50%
+  background: transparent
+  color: var(--color-text-primary)
+  cursor: pointer
+  outline: none
+  border: none
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease
+
+  &:hover,
+  &:focus-visible
+    transform: rotate(45deg)
+
+
+.flash-request-modal__title
+  margin: 0
+  padding-right: 2rem
+  font-size: 1.15rem
+  font-weight: 600
+
+.flash-request-modal__form
+  display: grid
+  gap: 0.9rem
+
+.flash-request-modal__field
+  display: grid
+  gap: 0.3rem
+
+.flash-request-modal__field--availability
+  gap: 0.5rem
+
+.flash-request-modal__label
+  font-size: 0.9rem
+  font-weight: 600
+
+.flash-request-modal__required-mark
+  color: var(--color-feedback-danger)
+  margin-left: 0.15rem
+
+.flash-request-modal__control
+  min-height: 2.375rem
+  padding: 0.5rem 0.75rem
+  border-radius: 0.5rem
+  border: 1px solid var(--color-border-muted)
+  background: var(--color-control-background)
+  color: var(--color-text-primary)
+  font: inherit
+
+  &::placeholder
+    color: var(--color-text-secondary)
+
+  &:focus-visible
+    outline: none
+    border-color: var(--color-accent)
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 30%, transparent)
+
+.flash-request-modal__error
+  margin: 0
+  font-size: 0.8rem
+  font-weight: 700
+  color: var(--color-feedback-danger)
+
+.flash-request-modal__actions
+  display: flex
+  justify-content: flex-end
+  margin-top: 0.25rem
+
+.flash-request-modal__submit
+  min-width: 8rem
+  min-height: 2.375rem
+  border-radius: 0.5rem
+  border: 1px solid color-mix(in srgb, var(--color-accent) 78%, black)
+  background: color-mix(in srgb, var(--color-accent) 78%, black)
+  color: var(--color-text-on-accent)
+  font: inherit
+  font-weight: 500
+  cursor: pointer
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled)
+    background: transparent
+    color: color-mix(in srgb, var(--color-accent) 78%, black)
+    outline: none
+
+  &:disabled
+    opacity: 0.65
+    cursor: not-allowed
+
+@media (max-width: 30rem)
+  .flash-request-modal
+    max-width: calc(100vw - 1.5rem)
+
+  .flash-request-modal__panel
+    padding: 1.5rem 1.25rem
+
+:root:not([data-theme='light']) .flash-request-modal
+  background: var(--color-alt-page-background)
+  color: #312D2A
+
+:root:not([data-theme='light']) .flash-request-modal__title,
+:root:not([data-theme='light']) .flash-request-modal__label,
+:root:not([data-theme='light']) .flash-request-modal__control
+  color: #312D2A
+
+:root:not([data-theme='light']) .flash-request-modal__control
+  background: #FFFCFC
+  border-color: color-mix(in srgb, var(--color-accent) 25%, #312D2A)
+
+:root:not([data-theme='light']) .flash-request-modal__dismiss
+  background: #312D2A
+  border-color: #312D2A
+  color: #FFFCFC

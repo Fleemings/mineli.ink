@@ -1,0 +1,100 @@
+.design-theme-selector
+  display: block
+  margin: 0 0 1.5rem
+
+.design-theme-selector__themes
+  display: grid
+  grid-template-columns: repeat(4, minmax(0, 1fr))
+  gap: 1rem
+
+.design-theme-selector__theme
+  border: 0
+  background: transparent
+  color: var(--color-text-primary)
+  font: inherit
+  cursor: pointer
+  padding: 0.35rem 0.25rem 0.1rem
+  letter-spacing: 0.04em
+  text-transform: uppercase
+  display: grid
+  justify-items: center
+  gap: 0.7rem
+  transition: color 0.2s ease, transform 0.2s ease
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
+
+  &:focus-visible,
+  &:active
+    color: var(--color-accent)
+    transform: translateY(-2px)
+
+.design-theme-selector__theme--active
+  color: var(--color-accent)
+  font-weight: 600
+
+.design-theme-selector__icon-wrapper
+  inline-size: clamp(4.2rem, 9vw, 5.2rem)
+  block-size: clamp(4.2rem, 9vw, 5.2rem)
+  display: inline-grid
+  place-items: center
+
+.design-theme-selector__icon
+  width: 100%
+  height: 100%
+
+.design-theme-selector__label
+  font-size: clamp(1rem, 2vw, 1.15rem)
+  font-weight: 600
+  letter-spacing: 0.18em
+  text-align: center
+
+.design-theme-selector__stroke
+  fill: none
+  stroke: currentColor
+  stroke-width: 1.6
+  stroke-linecap: round
+  stroke-linejoin: round
+
+.design-theme-selector__icon--botanica
+  transform-origin: center
+
+.design-theme-selector__icon--borboletas .design-theme-selector__stroke
+  stroke-width: 10
+
+.design-theme-selector__petal
+  fill: currentColor
+  stroke: none
+
+.design-theme-selector__fill
+  fill: color-mix(in srgb, currentColor 32%, transparent)
+  stroke: currentColor
+  stroke-width: 1.2
+  stroke-linejoin: round
+
+@media (hover: hover) and (pointer: fine)
+  .design-theme-selector__theme:hover
+    color: var(--color-accent)
+    transform: translateY(-2px)
+
+@media (max-width: 900px)
+  .design-theme-selector__themes
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+
+@media (prefers-reduced-motion: reduce)
+  .design-theme-selector__theme
+    transition: color 0.2s ease
+
+  .design-theme-selector__theme:hover,
+  .design-theme-selector__theme:focus-visible,
+  .design-theme-selector__theme:active
+    transform: none
+
+@media (prefers-reduced-motion: no-preference)
+  .design-theme-selector__icon
+    animation: design-theme-selector-float 5.2s ease-in-out infinite
+
+@keyframes design-theme-selector-float
+  0%, 100%
+    transform: translateY(0)
+  50%
+    transform: translateY(-3px)

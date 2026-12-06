@@ -1,0 +1,36 @@
+<article class="flash-card" [class.flash-card--unavailable]="!isAvailable()">
+  <button
+    type="button"
+    class="flash-card__image-trigger"
+    [attr.aria-label]="'flashes.card.viewImageAriaLabel' | translate: { name: flash().name }"
+    (click)="onImageActivated()"
+    (keydown)="onImageKeydown($event)"
+  >
+    <img class="flash-card__image" [src]="flash().imageUrl" [alt]="flash().name" loading="lazy" />
+    @if (!isAvailable()) {
+      <span class="flash-card__status-badge">{{
+        'flashes.card.status.' + flash().status | translate
+      }}</span>
+    }
+  </button>
+
+  <div class="flash-card__body">
+    <div class="flash-card__header">
+      <h3 class="flash-card__name">{{ flash().name }}</h3>
+      <app-request-cta-button
+        class="flash-card__cta"
+        [disabled]="!isAvailable()"
+        (pressed)="onRequestClicked()"
+      />
+    </div>
+
+    @if (flash().description) {
+      <p class="flash-card__description">{{ flash().description }}</p>
+    }
+    <p class="flash-card__size">
+      <span class="flash-card__size-label">{{ 'flashes.card.sizeLabel' | translate }}:</span>
+      <span>{{ flash().size }}</span>
+    </p>
+    <p class="flash-card__price">{{ flash().price | currency: 'BRL' }}</p>
+  </div>
+</article>

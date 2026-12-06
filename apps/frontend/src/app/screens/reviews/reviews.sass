@@ -1,0 +1,155 @@
+.reviews
+  width: 100%
+  padding: clamp(2.9rem, 5vw, 4.3rem) 0
+  overflow: hidden
+
+.reviews .container
+  width: min(74rem, 100%)
+
+.reviews__title
+  text-align: center
+  margin: 0 0 3rem
+  font-size: clamp(1.6rem, 3.8vw, 3rem)
+  letter-spacing: 0.12em
+  font-weight: 700
+  text-transform: uppercase
+  color: var(--color-text-primary)
+
+.reviews__subtitle
+  margin: -1.7rem 0 2.1rem
+  text-align: center
+  color: var(--color-text-secondary)
+  font-size: clamp(0.96rem, 2vw, 1.08rem)
+
+.reviews__status
+  text-align: center
+  color: var(--color-text-secondary)
+
+.reviews__meta
+  display: grid
+  justify-items: center
+  gap: 0.25rem
+  margin-bottom: 1.1rem
+
+.reviews__place
+  margin: 0
+  font-weight: 600
+  color: var(--color-text-primary)
+  letter-spacing: 0.04em
+
+.reviews__rating
+  margin: 0
+  color: var(--color-accent)
+  font-size: 0.96rem
+
+.reviews__carousel
+  overflow: hidden
+
+.reviews__track
+  display: flex
+  transition: transform 320ms ease
+  will-change: transform
+
+.reviews__slide
+  min-width: 100%
+  width: 100%
+
+.reviews__grid
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: clamp(0.65rem, 1.5vw, 1rem)
+
+.reviews__card
+  border-radius: 0.95rem
+  padding: 1rem
+  background: linear-gradient(180deg, #1d1b19, #141311)
+  box-shadow: 0 14px 28px rgb(0 0 0 / 22%), inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 24%, transparent)
+  min-height: 12.5rem
+  display: grid
+  align-content: start
+  gap: 0.5rem
+
+.reviews__card-header
+  display: flex
+  justify-content: space-between
+  align-items: baseline
+  gap: 0.65rem
+
+.reviews__author
+  margin: 0
+  font-size: 0.95rem
+  font-weight: 600
+  color: var(--color-text-primary)
+
+.reviews__time
+  margin: 0
+  font-size: 0.82rem
+  color: var(--color-text-secondary)
+
+.reviews__stars
+  display: inline-flex
+  align-items: center
+  gap: 0.14rem
+
+.reviews__star
+  color: var(--color-accent)
+  font-size: 0.9rem
+  line-height: 1
+
+.reviews__comment
+  margin: 0
+  color: var(--color-text-primary)
+  line-height: 1.5
+  font-size: 0.92rem
+
+.reviews__comment-image
+  width: 100%
+  max-height: 7.5rem
+  object-fit: cover
+  border-radius: 0.6rem
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent)
+
+.reviews__controls
+  margin-top: 1rem
+  display: flex
+  justify-content: center
+  gap: 0.75rem
+
+.reviews__arrow
+  width: 3.8rem
+  height: 2.1rem
+  border: 0
+  background: transparent
+  color: var(--color-accent)
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  cursor: pointer
+
+.reviews__arrow svg
+  width: 100%
+  height: 100%
+  stroke: currentColor
+  stroke-width: 1.8
+  fill: none
+  stroke-linecap: round
+  stroke-linejoin: round
+
+.reviews__arrow:disabled
+  opacity: 0.35
+  cursor: not-allowed
+
+:root[data-theme='light'] .reviews__card
+  background: linear-gradient(180deg, #ffffff, #f8f6f1)
+  box-shadow: 0 12px 26px rgb(55 44 31 / 14%), inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent)
+
+@media (max-width: 980px)
+  .reviews__grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+
+@media (max-width: 640px)
+  .reviews__grid
+    grid-template-columns: 1fr
+
+  .reviews__card
+    min-height: 0

@@ -5,8 +5,9 @@
       href="#landing"
       (click)="scrollToSection($event, 'landing')"
     >
-      <img class="app-header__logo" [src]="logoSrc()" [attr.alt]="'header.logoAlt' | translate" />
-      <span class="app-header__brand-name">{{ 'header.brandName' | translate }}</span>
+      <span class="app-header__logo-frame">
+        <img class="app-header__logo" [ngSrc]="logoSrc()" fill="true" priority [attr.alt]="'header.logoAlt' | translate"/>
+      </span>
     </a>
     <div class="app-header__controls">
       <app-theme-mode class="app-header__controls-theme" />
