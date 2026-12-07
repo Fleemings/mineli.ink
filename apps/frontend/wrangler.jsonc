@@ -28,6 +28,20 @@
 			"bucket_name": "mineli"
 		}
 	],
+	"secrets_store_secrets": [
+		{
+			"binding": "GOOGLE_PLACES_API_KEY",
+			// Replaced automatically in CI from CLOUDFLARE_SECRET_STORE_ID.
+			"store_id": "REPLACE_WITH_CLOUDFLARE_SECRET_STORE_ID",
+			"secret_name": "GOOGLE_PLACES_API_KEY"
+		},
+		{
+			"binding": "GOOGLE_PLACES_PLACE_ID",
+			// Replaced automatically in CI from CLOUDFLARE_SECRET_STORE_ID.
+			"store_id": "REPLACE_WITH_CLOUDFLARE_SECRET_STORE_ID",
+			"secret_name": "GOOGLE_PLACES_PLACE_ID"
+		}
+	],
 	"vars": {
 		// Non-sensitive runtime variables. Keep sensitive values as Cloudflare Secrets.
 		"JWT_EXPIRATION": "7d",
