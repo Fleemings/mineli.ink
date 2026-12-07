@@ -33,6 +33,20 @@
       <p class="flashes__status">{{ 'flashes.empty' | translate }}</p>
     } @else {
       <div class="flashes__catalog">
+        <button
+          type="button"
+          class="flashes__back-to-top"
+          [class.flashes__back-to-top--visible]="showBackToTopArrow()"
+          (click)="onBackToTopClicked()"
+          aria-label="Voltar ao topo de flashes"
+        >
+          <svg viewBox="0 0 32 32" focusable="false" aria-hidden="true">
+            <path d="M16 25V7" />
+            <path d="M9 14L16 7L23 14" />
+            <path d="M12 23L16 19L20 23" />
+          </svg>
+        </button>
+
         <div class="flashes__grid">
           @for (flash of displayedFlashes(); track flash.id) {
             <app-flash-card

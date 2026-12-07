@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   HostListener,
   OnInit,
   PLATFORM_ID,
@@ -23,6 +24,7 @@ import {
   FlashTheme,
   ThemeOption
 } from './design-theme-selector/design-theme-selector';
+import { SectionNavigationService } from '../../core/services/navigation/section-navigation.service';
 
 @Component({
   selector: 'app-flashes',
@@ -41,6 +43,7 @@ import {
 })
 export class Flashes implements OnInit {
   private static readonly PAGE_SIZE = 4;
+  private backToTopTriggerY: number | null = null;
 
   protected readonly themeOptions: readonly ThemeOption[] = [
     { value: 'Botanica', labelKey: 'flashes.themeSelector.themes.Botanica' },
@@ -51,6 +54,8 @@ export class Flashes implements OnInit {
 
   private readonly flashCatalogService: FlashCatalogService = inject(FlashCatalogService);
   private readonly flashRequestService: FlashRequestService = inject(FlashRequestService);
+  private readonly sectionNavigation = inject(SectionNavigationService);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly logger = inject(LoggerService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
@@ -60,6 +65,7 @@ export class Flashes implements OnInit {
   protected readonly visibleCount = signal(Flashes.PAGE_SIZE);
   protected readonly isLoading = signal(true);
   protected readonly isMobileViewport = signal(false);
+  protected readonly showBackToTopArrow = signal(false);
   protected readonly displayedFlashes = computed(() =>
     this.allFlashes().slice(0, this.visibleCount())
   );
@@ -71,7 +77,6 @@ export class Flashes implements OnInit {
   protected readonly requestFlashTarget = signal<Flash | null>(null);
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
-  protected readonly requestSucceeded = signal(false);
 
   ngOnInit(): void {
     this.updateViewportMode();
@@ -112,17 +117,12 @@ export class Flashes implements OnInit {
     try {
       await this.flashRequestService.request(flash.id, payload);
       this.requestFlashTarget.set(null);
-      this.requestSucceeded.set(true);
     } catch (error) {
       this.submitError.set('flashes.requestModal.errors.submitFailed');
       this.logger.error('Failed to submit flash request.', error);
     } finally {
       this.submitting.set(false);
     }
-  }
-
-  protected onSuccessModalClosed(): void {
-    this.requestSucceeded.set(false);
   }
 
   protected onThemeSelected(theme: FlashTheme | null): void {
@@ -133,11 +133,22 @@ export class Flashes implements OnInit {
 
   protected onShowMore(): void {
     this.visibleCount.update((current) => current + Flashes.PAGE_SIZE);
+    this.scheduleBackToTopRefresh();
+  }
+
+  protected onBackToTopClicked(): void {
+    this.sectionNavigation.requestSection('flashes');
   }
 
   @HostListener('window:resize')
   protected onViewportResize(): void {
     this.updateViewportMode();
+    this.scheduleBackToTopRefresh();
+  }
+
+  @HostListener('window:scroll')
+  protected onWindowScroll(): void {
+    this.updateBackToTopVisibility();
   }
 
   private updateViewportMode(): void {
@@ -151,6 +162,10 @@ export class Flashes implements OnInit {
         ? globalThis.matchMedia('(max-width: 768px)').matches
         : globalThis.innerWidth <= 768;
     this.isMobileViewport.set(isMobile);
+    if (!isMobile) {
+      this.backToTopTriggerY = null;
+      this.showBackToTopArrow.set(false);
+    }
   }
 
   private async loadFlashes(theme: FlashTheme | null): Promise<void> {
@@ -160,6 +175,56 @@ export class Flashes implements OnInit {
     this.allFlashes.set(orderedFlashes);
     this.visibleCount.set(Flashes.PAGE_SIZE);
     this.isLoading.set(false);
+    this.scheduleBackToTopRefresh();
+  }
+
+  private scheduleBackToTopRefresh(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+
+    globalThis.requestAnimationFrame(() => {
+      this.computeBackToTopTrigger();
+      this.updateBackToTopVisibility();
+    });
+  }
+
+  private computeBackToTopTrigger(): void {
+    if (!this.isBrowser || !this.isMobileViewport() || this.displayedFlashes().length < 2) {
+      this.backToTopTriggerY = null;
+      this.showBackToTopArrow.set(false);
+      return;
+    }
+
+    const secondCard = this.hostRef.nativeElement.querySelector(
+      '.flashes__grid app-flash-card:nth-child(2)'
+    ) as HTMLElement | null;
+    if (!secondCard) {
+      this.backToTopTriggerY = null;
+      this.showBackToTopArrow.set(false);
+      return;
+    }
+
+    this.backToTopTriggerY =
+      secondCard.getBoundingClientRect().top + this.getScrollTop() - this.getHeaderHeight();
+  }
+
+  private updateBackToTopVisibility(): void {
+    if (!this.isBrowser || !this.isMobileViewport() || this.backToTopTriggerY === null) {
+      this.showBackToTopArrow.set(false);
+      return;
+    }
+
+    const currentTop = this.getScrollTop() + this.getHeaderHeight();
+    this.showBackToTopArrow.set(currentTop >= this.backToTopTriggerY);
+  }
+
+  private getHeaderHeight(): number {
+    return document.querySelector<HTMLElement>('.app-header')?.getBoundingClientRect().height ?? 0;
+  }
+
+  private getScrollTop(): number {
+    return globalThis.scrollY ?? globalThis.pageYOffset ?? document.documentElement.scrollTop ?? 0;
   }
 
   private shuffleFlashes(flashes: readonly Flash[]): Flash[] {
