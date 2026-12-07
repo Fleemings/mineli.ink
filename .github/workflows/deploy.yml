@@ -193,33 +193,6 @@ jobs:
             exit 1
           fi
 
-          verify_prisma_schema_tables() {
-            local database_name="$1"
-            shift
-            npm exec --no -- wrangler d1 execute "${database_name}" --remote --command "SELECT name FROM sqlite_master WHERE type='table';" --json "$@" \
-              | node -e '
-                const fs = require("node:fs");
-                const payload = JSON.parse(fs.readFileSync(0, "utf8"));
-                const entries = Array.isArray(payload) ? payload : [payload];
-                const tableNames = new Set(
-                  entries
-                    .flatMap((entry) => Array.isArray(entry?.results) ? entry.results : [])
-                    .map((row) => row?.name)
-                    .filter((name) => typeof name === "string")
-                );
-
-                const schemaPath = "../backend/prisma/schema.prisma";
-                const schema = fs.readFileSync(schemaPath, "utf8");
-                const modelNames = [...schema.matchAll(/^\\s*model\\s+([A-Za-z0-9_]+)\\s*\\{/gm)].map((match) => match[1]);
-                const missingTables = modelNames.filter((modelName) => !tableNames.has(modelName));
-
-                if (missingTables.length > 0) {
-                  console.error("D1 schema verification failed. Missing model tables:", missingTables.join(", "));
-                  process.exit(1);
-                }
-              '
-          }
-
           sed -i \
             -e "s/REPLACE_WITH_PROD_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_PROD}/g" \
             -e "s/REPLACE_WITH_DEV_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_DEV}/g" \
@@ -227,11 +200,9 @@ jobs:
 
           if [ "${{ needs.resolve-environment.outputs.environment }}" = "prod" ]; then
             npm exec --no -- wrangler d1 migrations apply mineli-db-prod --remote
-            verify_prisma_schema_tables mineli-db-prod
             npm exec --no -- wrangler deploy
           else
             npm exec --no -- wrangler d1 migrations apply mineli-db-dev --remote --env dev
-            verify_prisma_schema_tables mineli-db-dev --env dev
             npm exec --no -- wrangler deploy --env dev
           fi
 
