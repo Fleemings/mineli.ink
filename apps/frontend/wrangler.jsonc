@@ -15,8 +15,7 @@
 		{
 			"binding": "MINELI_DB",
 			"database_name": "mineli-db-prod",
-			// Replaced automatically in CI from CLOUDFLARE_D1_DATABASE_ID_PROD.
-			"database_id": "REPLACE_WITH_PROD_D1_DATABASE_ID",
+			"database_id": "f52c25d4-755d-4229-9fab-1b1a8140199c",
 			"migrations_dir": "../backend/prisma/migrations",
 			"migrations_table": "d1_migrations",
 			"migrations_pattern": "../backend/prisma/migrations/*/migration.sql"
@@ -58,8 +57,7 @@
 				{
 					"binding": "MINELI_DB",
 					"database_name": "mineli-db-dev",
-					// Replaced automatically in CI from CLOUDFLARE_D1_DATABASE_ID_DEV.
-					"database_id": "REPLACE_WITH_DEV_D1_DATABASE_ID",
+					"database_id": "5e733c2f-c027-474c-8e91-1ea55928ac44",
 					"migrations_dir": "../backend/prisma/migrations",
 					"migrations_table": "d1_migrations",
 					"migrations_pattern": "../backend/prisma/migrations/*/migration.sql"
