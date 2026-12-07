@@ -95,10 +95,14 @@
 
 @media (prefers-reduced-motion: no-preference)
   .design-theme-selector__icon
-    animation: design-theme-selector-float 5.2s ease-in-out infinite
+    animation: design-theme-selector-bounce 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite
 
-@keyframes design-theme-selector-float
+@keyframes design-theme-selector-bounce
   0%, 100%
     transform: translateY(0)
-  50%
-    transform: translateY(-3px)
+  35%
+    transform: translateY(-6px)
+  55%
+    transform: translateY(0)
+  72%
+    transform: translateY(-2px)

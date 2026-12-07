@@ -160,7 +160,7 @@ describe('Flashes', () => {
     expect(dialog.open).toBe(true);
   });
 
-  it('submits the request, shows the success modal and resets state', async () => {
+  it('submits the request and resets modal state', async () => {
     const requestService = TestBed.inject(FlashRequestService);
     const requestSpy = vi.spyOn(requestService, 'request').mockResolvedValue();
 
@@ -172,8 +172,7 @@ describe('Flashes', () => {
 
     expect(requestSpy).toHaveBeenCalledWith('flash-1', REQUEST_PAYLOAD);
     expect((component as any).requestFlashTarget()).toBeNull();
-
-    expect((component as any).requestSucceeded()).toBe(true);
+    expect((component as any).submitError()).toBeNull();
   });
 
   it('sets a submit error and keeps the request modal open on an HTTP error', async () => {
@@ -190,7 +189,6 @@ describe('Flashes', () => {
     expect((component as any).submitError()).toBe('flashes.requestModal.errors.submitFailed');
     expect((component as any).requestFlashTarget()).toEqual(CATALOG[0]);
 
-    expect((component as any).requestSucceeded()).toBe(false);
   });
 
   it('ignores a second submit attempt while the first one is still pending (double submit guard)', async () => {

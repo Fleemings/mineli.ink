@@ -4,6 +4,7 @@ export type AppRuntimeEnv = Partial<{
     JWT_SECRET: string;
     JWT_EXPIRATION: string;
     GOOGLE_CLIENT_ID: string;
+    ADMIN_API_TOKEN: string;
     CORS_ORIGIN: string;
     BCRYPT_ROUNDS: string;
     RESEND_API_KEY: string;
@@ -76,6 +77,11 @@ export const config = {
     google: {
         get clientId() {
             return getEnv('GOOGLE_CLIENT_ID');
+        },
+    },
+    admin: {
+        get apiToken() {
+            return readEnv('ADMIN_API_TOKEN');
         },
     },
     cors: {

@@ -7,7 +7,8 @@ import {
 } from './instagram-gallery-cache.store';
 import { InstagramGalleryMediaStorageService } from './instagram-gallery-media-storage.service';
 
-const WEEKLY_SYNC_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+const PERIODIC_SYNC_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000;
+const CACHE_STALE_AFTER_MS = PERIODIC_SYNC_INTERVAL_MS;
 const MAX_CACHED_POSTS = 300;
 const INSTAGRAM_FETCH_LIMIT = 30;
 const DEFAULT_BRIGHT_DATA_DATASET_ID = 'gd_lk5ns7kz21pck8jpis';
@@ -48,6 +49,47 @@ export class InstagramGalleryService {
             return;
         }
 
+        async importSnapshot(snapshotId: string): Promise<{
+            snapshotId: string;
+            fetched: number;
+            normalized: number;
+            inserted: number;
+            cached: number;
+        }> {
+            const apiKey = config.photoGallery.apiKey;
+            if (!apiKey) {
+                throw new Error(ERROR_MESSAGES.PHOTO_GALLERY_NOT_CONFIGURED);
+            }
+
+            await this.loadCacheIfNeeded();
+
+            const rawRecords = await this.fetchSnapshotRecordsWithFallback(apiKey, snapshotId);
+            const normalizedPosts = this.normalizeRecords(rawRecords);
+            const postsWithStableMedia = await this.mediaStorage.persistMany(normalizedPosts);
+            const inserted = this.mergeNewPosts(postsWithStableMedia);
+
+            this.lastSuccessfulSyncAt = new Date().toISOString();
+            this.lastSyncStatus = 'success';
+            this.lastSyncError = null;
+            await this.persistCache();
+
+            logger.info('Instagram gallery snapshot imported by admin endpoint', {
+                snapshotId,
+                fetched: rawRecords.length,
+                normalized: normalizedPosts.length,
+                inserted,
+                cached: this.posts.length,
+            });
+
+            return {
+                snapshotId,
+                fetched: rawRecords.length,
+                normalized: normalizedPosts.length,
+                inserted,
+                cached: this.posts.length,
+            };
+        }
+
         if (this.isCacheStaleForCurrentWeek()) {
             this.maybeStartSync('weekly');
         }
@@ -60,7 +102,7 @@ export class InstagramGalleryService {
 
         this.weeklySyncTimer = setInterval(() => {
             this.maybeStartSync('weekly');
-        }, WEEKLY_SYNC_INTERVAL_MS);
+        }, PERIODIC_SYNC_INTERVAL_MS);
     }
 
     stopWeeklySyncJob(): void {
@@ -558,20 +600,12 @@ export class InstagramGalleryService {
             return true;
         }
 
-        return this.toWeekKey(this.lastSuccessfulSyncAt) !== this.toWeekKey(new Date().toISOString());
-    }
-
-    private toWeekKey(value: string): string {
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) {
-            return '';
+        const lastSyncTime = new Date(this.lastSuccessfulSyncAt).getTime();
+        if (Number.isNaN(lastSyncTime)) {
+            return true;
         }
 
-        const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
-        const currentDay = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-        const dayOffset = Math.floor((currentDay - startOfYear) / (24 * 60 * 60 * 1000));
-        const weekNumber = Math.floor(dayOffset / 7) + 1;
-        return `${date.getUTCFullYear()}-W${String(weekNumber).padStart(2, '0')}`;
+        return Date.now() - lastSyncTime >= CACHE_STALE_AFTER_MS;
     }
 
     private postKey(post: InstagramGalleryPost): string {

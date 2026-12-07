@@ -68,6 +68,8 @@
 
 .flashes__catalog
   position: relative
+  display: flex
+  flex-direction: column
 
 .flashes__load-more
   display: block
@@ -88,6 +90,9 @@
   &:active
     color: var(--color-text-primary)
 
+.flashes__back-to-top
+  display: none
+
 @media (max-width: 768px)
   .flashes__subtitle--desktop
     display: none
@@ -101,3 +106,48 @@
 
   .flashes__title
     margin: 1.5rem 0 1rem
+
+  .flashes__back-to-top
+    position: sticky
+    top: 50dvh
+    transform: translateY(-50%) translateX(0.35rem)
+    align-self: flex-end
+    margin-right: 0.6rem
+    margin-bottom: 0.6rem
+    z-index: 30
+    width: 3rem
+    height: 3rem
+    border: 0
+    border-radius: 999px
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    color: var(--color-text-on-accent)
+    background: color-mix(in srgb, var(--color-accent) 90%, black)
+    box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.35)
+    cursor: pointer
+    opacity: 0
+    visibility: hidden
+    pointer-events: none
+    transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease
+    -webkit-tap-highlight-color: transparent
+    touch-action: manipulation
+
+  .flashes__back-to-top--visible
+    opacity: 1
+    visibility: visible
+    pointer-events: auto
+    transform: translateY(-50%) translateX(0)
+
+  .flashes__back-to-top
+    svg
+      width: 1.5rem
+      height: 1.5rem
+      stroke: currentColor
+      stroke-width: 2.2
+      fill: none
+      stroke-linecap: round
+      stroke-linejoin: round
+
+    &:active
+      transform: translateY(calc(-50% + 1px)) translateX(0)

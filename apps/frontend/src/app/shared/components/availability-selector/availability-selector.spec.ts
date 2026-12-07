@@ -82,4 +82,15 @@ describe('AvailabilitySelector', () => {
 
     expect(host.value().availabilityMonths).toEqual([]);
   });
+
+  it('shows placeholder in all selectors when there is no selection', () => {
+    const placeholders = fixture.nativeElement.querySelectorAll(
+      '.availability-selector__placeholder'
+    ) as NodeListOf<HTMLElement>;
+
+    expect(placeholders.length).toBe(3);
+    for (const placeholder of placeholders) {
+      expect(placeholder.textContent?.trim().length).toBeGreaterThan(0);
+    }
+  });
 });

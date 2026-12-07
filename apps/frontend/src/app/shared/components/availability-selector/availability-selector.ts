@@ -43,6 +43,7 @@ export class AvailabilitySelector {
   readonly value = input.required<AvailabilitySelection>();
   readonly labels = input<AvailabilityFieldLabelKeys>(DEFAULT_LABEL_KEYS);
   readonly hintKey = input('booking.form.hints.availabilityMultiSelect');
+  readonly placeholderKey = input('shared.availabilitySelector.placeholder');
   readonly selectAllLabelKey = input('booking.form.options.selectAll');
   readonly errorsPrefix = input('booking.form.errors.availability');
   readonly today = input(new Date());

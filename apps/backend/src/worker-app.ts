@@ -12,9 +12,13 @@ import {
     googleLoginSchema,
     googlePlaceReviewsPayloadSchema,
     HTTP_STATUS,
+    ERROR_MESSAGES,
     instagramGalleryListSchema,
+    instagramGalleryImportSnapshotRequestSchema,
+    instagramGalleryImportSnapshotResponseSchema,
     loginSchema,
     registerSchema,
+    UnauthorizedError,
     ValidationFailedError,
     type ValidationError,
 } from './contracts';
@@ -26,7 +30,7 @@ import { FlashService } from './services/flash/flash.service';
 import { googlePlaceReviewsService } from './services/google-place-reviews/google-place-reviews.service';
 import { instagramGalleryService } from './services/instagram-gallery/instagram-gallery.service';
 import { createPrismaClientForD1, getPrismaClient, setPrismaClient } from './database/prisma';
-import { setRuntimeEnv, type AppRuntimeEnv } from './config';
+import { config, setRuntimeEnv, type AppRuntimeEnv } from './config';
 import {
     setInstagramGalleryMediaBucket,
     type R2BucketLike,
@@ -191,6 +195,19 @@ function parsePath(url: URL): string {
     return url.pathname.replace(/\/+$/, '') || '/';
 }
 
+function assertAdminToken(request: Request): void {
+    const configuredToken = config.admin.apiToken;
+    if (!configuredToken) {
+        throw new UnauthorizedError('Admin API token is not configured.');
+    }
+
+    const authorization = request.headers.get('authorization') ?? '';
+    const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+    if (!token || token !== configuredToken) {
+        throw new UnauthorizedError(ERROR_MESSAGES.TOKEN_INVALID_OR_EXPIRED);
+    }
+}
+
 async function mediaResponseFromR2Object(object: R2ObjectLike): Promise<Response | null> {
     const body = object.body ?? null;
     if (body) {
@@ -324,6 +341,22 @@ export async function handleApiRequest(request: Request, env: WorkerEnv): Promis
             const response = apiSuccessResponseSchema(instagramGalleryListSchema).parse({
                 success: true,
                 data: instagramGalleryService.list(),
+            });
+            return json(response);
+        }
+
+        if (method === 'POST' && path === '/api/instagram-gallery/admin/import-snapshot') {
+            assertAdminToken(request);
+
+            const parsed = instagramGalleryImportSnapshotRequestSchema.safeParse(await parseJsonBody(request));
+            if (!parsed.success) {
+                return validationErrorResponse(toValidationIssues(parsed.error));
+            }
+
+            const importResult = await instagramGalleryService.importSnapshot(parsed.data.snapshotId);
+            const response = apiSuccessResponseSchema(instagramGalleryImportSnapshotResponseSchema).parse({
+                success: true,
+                data: importResult,
             });
             return json(response);
         }

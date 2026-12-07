@@ -20,6 +20,9 @@ gsap.registerPlugin(ScrollTrigger);
   standalone: true
 })
 export class SectionScrollNavigationDirective {
+  private static readonly SCROLL_DURATION_MS = 620;
+  private static readonly HEADER_GAP_PX = 0;
+
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
@@ -31,6 +34,7 @@ export class SectionScrollNavigationDirective {
   private sectionRequestSubscription?: Subscription;
   private sectionObserver?: IntersectionObserver;
   private gsapContext?: gsap.Context;
+  private activeScrollAnimationFrameId: number | null = null;
   private initialized = false;
 
   constructor() {
@@ -47,6 +51,7 @@ export class SectionScrollNavigationDirective {
       this.sectionRequestSubscription?.unsubscribe();
       this.sectionObserver?.disconnect();
       this.gsapContext?.revert();
+      this.cancelActiveScrollAnimation();
       ScrollTrigger.refresh();
     });
   }
@@ -60,7 +65,11 @@ export class SectionScrollNavigationDirective {
     this.sectionRequestSubscription = this.sectionNavigation.sectionRequests$.subscribe(
       (sectionId) => {
         const section = this.sectionById.get(sectionId);
-        section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!section) {
+          return;
+        }
+
+        this.scrollToSection(section, false);
       }
     );
 
@@ -68,7 +77,10 @@ export class SectionScrollNavigationDirective {
     const firstSectionId = this.sectionIds[0];
     this.sectionNavigation.setActiveSection(hashSectionId ?? firstSectionId);
     if (hashSectionId) {
-      this.sectionById.get(hashSectionId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      const section = this.sectionById.get(hashSectionId);
+      if (section) {
+        this.scrollToSection(section, true);
+      }
     }
 
     if (typeof IntersectionObserver !== 'undefined') {
@@ -166,5 +178,99 @@ export class SectionScrollNavigationDirective {
     }, this.hostRef.nativeElement);
 
     ScrollTrigger.refresh();
+  }
+
+  private scrollToSection(section: HTMLElement, immediate: boolean): void {
+    const headerOffset = this.getHeaderOffset();
+    const anchorElement = this.getSectionAnchorElement(section);
+    const startTop =
+      globalThis.scrollY ??
+      globalThis.pageYOffset ??
+      document.documentElement.scrollTop ??
+      0;
+    const targetTop = Math.max(0, this.getAnchorTop(section, anchorElement, startTop) - headerOffset);
+
+    if (immediate || this.shouldReduceMotion()) {
+      globalThis.scrollTo(0, targetTop);
+      return;
+    }
+
+    this.cancelActiveScrollAnimation();
+    const distance = targetTop - startTop;
+    if (Math.abs(distance) < 1) {
+      return;
+    }
+
+    const startTime = globalThis.performance.now();
+    const duration = SectionScrollNavigationDirective.SCROLL_DURATION_MS;
+
+    const step = (now: number): void => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const easedProgress = this.easeInOutCubic(progress);
+      globalThis.scrollTo(0, startTop + distance * easedProgress);
+
+      if (progress < 1) {
+        this.activeScrollAnimationFrameId = globalThis.requestAnimationFrame(step);
+      } else {
+        this.activeScrollAnimationFrameId = null;
+      }
+    };
+
+    this.activeScrollAnimationFrameId = globalThis.requestAnimationFrame(step);
+  }
+
+  private getHeaderOffset(): number {
+    const header = document.querySelector<HTMLElement>('.app-header');
+    const headerHeight = header?.getBoundingClientRect().height ?? 0;
+    return Math.max(0, headerHeight + SectionScrollNavigationDirective.HEADER_GAP_PX);
+  }
+
+  private getSectionAnchorElement(section: HTMLElement): HTMLElement {
+    const heading = section.querySelector<HTMLElement>('h1, h2, [data-scroll-anchor]');
+    return heading ?? section;
+  }
+
+  private getAnchorTop(section: HTMLElement, anchor: HTMLElement, pageTop: number): number {
+    const sectionTop = section.getBoundingClientRect().top + pageTop;
+    if (anchor === section) {
+      return sectionTop;
+    }
+
+    return sectionTop + this.getOffsetWithinAncestor(anchor, section);
+  }
+
+  private getOffsetWithinAncestor(element: HTMLElement, ancestor: HTMLElement): number {
+    let offset = 0;
+    let current: HTMLElement | null = element;
+
+    while (current && current !== ancestor) {
+      offset += current.offsetTop;
+      const offsetParent: Element | null = current.offsetParent;
+      current = offsetParent instanceof HTMLElement ? offsetParent : current.parentElement;
+    }
+
+    return offset;
+  }
+
+  private cancelActiveScrollAnimation(): void {
+    if (this.activeScrollAnimationFrameId === null) {
+      return;
+    }
+
+    globalThis.cancelAnimationFrame(this.activeScrollAnimationFrameId);
+    this.activeScrollAnimationFrameId = null;
+  }
+
+  private shouldReduceMotion(): boolean {
+    return typeof globalThis.matchMedia === 'function'
+      ? globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false;
+  }
+
+  private easeInOutCubic(progress: number): number {
+    return progress < 0.5
+      ? 4 * progress * progress * progress
+      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
   }
 }
