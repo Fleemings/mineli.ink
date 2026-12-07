@@ -48,6 +48,47 @@ export class InstagramGalleryService {
             return;
         }
 
+        async importSnapshot(snapshotId: string): Promise<{
+            snapshotId: string;
+            fetched: number;
+            normalized: number;
+            inserted: number;
+            cached: number;
+        }> {
+            const apiKey = config.photoGallery.apiKey;
+            if (!apiKey) {
+                throw new Error(ERROR_MESSAGES.PHOTO_GALLERY_NOT_CONFIGURED);
+            }
+
+            await this.loadCacheIfNeeded();
+
+            const rawRecords = await this.fetchSnapshotRecordsWithFallback(apiKey, snapshotId);
+            const normalizedPosts = this.normalizeRecords(rawRecords);
+            const postsWithStableMedia = await this.mediaStorage.persistMany(normalizedPosts);
+            const inserted = this.mergeNewPosts(postsWithStableMedia);
+
+            this.lastSuccessfulSyncAt = new Date().toISOString();
+            this.lastSyncStatus = 'success';
+            this.lastSyncError = null;
+            await this.persistCache();
+
+            logger.info('Instagram gallery snapshot imported by admin endpoint', {
+                snapshotId,
+                fetched: rawRecords.length,
+                normalized: normalizedPosts.length,
+                inserted,
+                cached: this.posts.length,
+            });
+
+            return {
+                snapshotId,
+                fetched: rawRecords.length,
+                normalized: normalizedPosts.length,
+                inserted,
+                cached: this.posts.length,
+            };
+        }
+
         if (this.isCacheStaleForCurrentWeek()) {
             this.maybeStartSync('weekly');
         }
