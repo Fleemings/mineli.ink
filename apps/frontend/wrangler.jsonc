@@ -33,7 +33,7 @@
 		"BCRYPT_ROUNDS": "10",
 		"CORS_ORIGIN": "https://minelisilva.com",
 		"RESEND_FROM_EMAIL": "ilustraminelli@gmail.com",
-		"R2_BASE_URL": "/api/media",
+		"R2_BASE_URL": "https://pub-6305033c1b9c41a084cbdf57c1e3835f.r2.dev",
 		"PHOTO_GALLERY_DATASET_ID": "gd_lk5ns7kz21pck8jpis",
 		"PHOTO_GALLERY_INSTAGRAM_URL": "https://www.instagram.com/mineli.ink"
 	},
@@ -75,7 +75,7 @@
 				"BCRYPT_ROUNDS": "10",
 				"CORS_ORIGIN": "https://minelisilva.contatomilenafleming.workers.dev",
 				"RESEND_FROM_EMAIL": "ilustraminelli@gmail.com",
-				"R2_BASE_URL": "/api/media",
+				"R2_BASE_URL": "https://pub-6305033c1b9c41a084cbdf57c1e3835f.r2.dev",
 				"PHOTO_GALLERY_DATASET_ID": "gd_lk5ns7kz21pck8jpis",
 				"PHOTO_GALLERY_INSTAGRAM_URL": "https://www.instagram.com/mineli.ink"
 			}
