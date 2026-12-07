@@ -40,7 +40,6 @@ jobs:
 
     outputs:
       environment: ${{ steps.resolve.outputs.environment }}
-      gh_environment: ${{ steps.resolve.outputs.gh_environment }}
       angular_configuration: ${{ steps.resolve.outputs.angular_configuration }}
       cloudflare_environment: ${{ steps.resolve.outputs.cloudflare_environment }}
 
@@ -59,11 +58,9 @@ jobs:
           fi
 
           if [ "$ENVIRONMENT" = "prod" ]; then
-            echo "gh_environment=production" >> "$GITHUB_OUTPUT"
             echo "angular_configuration=production" >> "$GITHUB_OUTPUT"
             echo "cloudflare_environment=" >> "$GITHUB_OUTPUT"
           else
-            echo "gh_environment=development" >> "$GITHUB_OUTPUT"
             echo "angular_configuration=staging" >> "$GITHUB_OUTPUT"
             echo "cloudflare_environment=dev" >> "$GITHUB_OUTPUT"
           fi
@@ -148,9 +145,6 @@ jobs:
       - test-frontend
 
     runs-on: ubuntu-latest
-
-    environment:
-      name: ${{ needs.resolve-environment.outputs.gh_environment }}
 
     steps:
       - name: Checkout
