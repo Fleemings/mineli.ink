@@ -193,6 +193,18 @@ jobs:
             exit 1
           fi
 
+          verify_product_table() {
+            local database_name="$1"
+            shift
+            local result
+            result="$(npm exec --no -- wrangler d1 execute "${database_name}" --command "SELECT name FROM sqlite_master WHERE type='table' AND name='Product';" "$@")"
+            if ! grep -q "Product" <<<"${result}"; then
+              echo "Product table was not found in D1 database ${database_name} after migration."
+              echo "${result}"
+              exit 1
+            fi
+          }
+
           sed -i \
             -e "s/REPLACE_WITH_PROD_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_PROD}/g" \
             -e "s/REPLACE_WITH_DEV_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_DEV}/g" \
@@ -200,9 +212,11 @@ jobs:
 
           if [ "${{ needs.resolve-environment.outputs.environment }}" = "prod" ]; then
             npm exec --no -- wrangler d1 migrations apply mineli-db-prod
+            verify_product_table mineli-db-prod
             npm exec --no -- wrangler deploy
           else
             npm exec --no -- wrangler d1 migrations apply mineli-db-dev --env dev
+            verify_product_table mineli-db-dev --env dev
             npm exec --no -- wrangler deploy --env dev
           fi
 
