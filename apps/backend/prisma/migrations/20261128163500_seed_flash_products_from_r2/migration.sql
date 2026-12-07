@@ -1,3 +1,34 @@
+-- Cloudflare D1 compatibility for already-provisioned dev/prod databases:
+-- rebuild Product table before seed to remove legacy UUID GLOB CHECK constraints.
+PRAGMA foreign_keys=OFF;
+
+CREATE TABLE "__Product_no_uuid_glob" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "description" TEXT,
+    "imagePath" TEXT NOT NULL,
+    "size" TEXT NOT NULL,
+    "price" REAL NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'available',
+    "category" TEXT NOT NULL DEFAULT 'FLASH',
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "Product_status_check" CHECK ("status" IN ('available', 'reserved', 'sold')),
+    CONSTRAINT "Product_category_check" CHECK ("category" IN ('FLASH', 'PRINT', 'BANDEIRA', 'MADEIRA'))
+);
+
+INSERT INTO "__Product_no_uuid_glob" (
+    "id", "name", "description", "imagePath", "size", "price", "status", "category", "createdAt", "updatedAt"
+)
+SELECT
+    "id", "name", "description", "imagePath", "size", "price", "status", "category", "createdAt", "updatedAt"
+FROM "Product";
+
+DROP TABLE "Product";
+ALTER TABLE "__Product_no_uuid_glob" RENAME TO "Product";
+
+PRAGMA foreign_keys=ON;
+
 -- Seed initial flash products from R2 object keys
 INSERT INTO "Product" (
     "id",
