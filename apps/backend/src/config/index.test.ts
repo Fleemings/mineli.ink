@@ -38,6 +38,16 @@ describe('config', () => {
         expect(config.googlePlaces.textQuery).toBe('Mineli Silva Tattoo Lisboa');
     });
 
+    it('supports Google Places legacy env aliases', () => {
+        setRuntimeEnv({
+            GOOGLE_API_KEY: ' legacy-key ',
+            GOOGLE_PLACE_ID: ' legacy-place-id ',
+        });
+
+        expect(config.googlePlaces.apiKey).toBe('legacy-key');
+        expect(config.googlePlaces.placeId).toBe('legacy-place-id');
+    });
+
     it('falls back to integer default for invalid numeric values', () => {
         setRuntimeEnv({
             PORT: 'abc',

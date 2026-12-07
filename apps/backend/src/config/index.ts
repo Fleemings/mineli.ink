@@ -15,7 +15,9 @@ export type AppRuntimeEnv = Partial<{
     PHOTO_GALLERY_INSTAGRAM_URL: string;
     PHOTO_GALLERY_CACHE_FILE_PATH: string;
     GOOGLE_PLACES_API_KEY: string;
+    GOOGLE_API_KEY: string;
     GOOGLE_PLACES_PLACE_ID: string;
+    GOOGLE_PLACE_ID: string;
     GOOGLE_PLACES_TEXT_QUERY: string;
     GOOGLE_PLACES_MONTHLY_LIMIT: string;
     GOOGLE_PLACES_USAGE_FILE_PATH: string;
@@ -123,10 +125,10 @@ export const config = {
     },
     googlePlaces: {
         get apiKey() {
-            return readEnv('GOOGLE_PLACES_API_KEY');
+            return readEnv('GOOGLE_PLACES_API_KEY') ?? readEnv('GOOGLE_API_KEY');
         },
         get placeId() {
-            return readEnv('GOOGLE_PLACES_PLACE_ID');
+            return readEnv('GOOGLE_PLACES_PLACE_ID') ?? readEnv('GOOGLE_PLACE_ID');
         },
         get textQuery() {
             return readEnv('GOOGLE_PLACES_TEXT_QUERY') ?? DEFAULT_GOOGLE_PLACES_TEXT_QUERY;

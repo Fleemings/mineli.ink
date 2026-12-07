@@ -33,7 +33,8 @@ export const ERROR_MESSAGES = {
     FLASH_REQUEST_DUPLICATE: 'A request for this flash was already submitted moments ago. Please wait before trying again.',
     EMAIL_SERVICE_NOT_CONFIGURED: 'Email service is not configured. Set RESEND_API_KEY and the relevant recipient email.',
     PHOTO_GALLERY_NOT_CONFIGURED: 'Photo gallery integration is not configured. Set PHOTO_GALLERY_API_KEY.',
-    GOOGLE_PLACES_NOT_CONFIGURED: 'Google Places integration is not configured. Set GOOGLE_PLACES_API_KEY and GOOGLE_PLACES_PLACE_ID.',
+    GOOGLE_PLACES_NOT_CONFIGURED:
+        'Google Places integration is not configured. Set GOOGLE_PLACES_API_KEY (or GOOGLE_API_KEY) and GOOGLE_PLACES_PLACE_ID (or GOOGLE_PLACE_ID).',
     GOOGLE_PLACES_QUOTA_EXCEEDED:
         'Google Places monthly request limit reached. Try again next month or increase GOOGLE_PLACES_MONTHLY_LIMIT.',
 } as const;
