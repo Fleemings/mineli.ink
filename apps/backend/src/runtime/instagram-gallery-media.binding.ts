@@ -1,9 +1,15 @@
 export type R2ObjectLike = {
     key: string;
+    body?: ReadableStream | null;
+    arrayBuffer?: () => Promise<ArrayBuffer>;
+    httpMetadata?: {
+        contentType?: string;
+    };
 };
 
 export type R2BucketLike = {
     head: (key: string) => Promise<R2ObjectLike | null>;
+    get: (key: string) => Promise<R2ObjectLike | null>;
     put: (
         key: string,
         value: ReadableStream | ArrayBuffer | ArrayBufferView | string | Blob | null,

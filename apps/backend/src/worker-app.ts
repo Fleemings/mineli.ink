@@ -7,6 +7,7 @@ import {
     BOOKING_MAX_REFERENCE_IMAGES,
     BOOKING_MIN_REFERENCE_IMAGES,
     flashListSchema,
+    flashListQuerySchema,
     flashRequestSchema,
     googleLoginSchema,
     googlePlaceReviewsPayloadSchema,
@@ -29,6 +30,7 @@ import { setRuntimeEnv, type AppRuntimeEnv } from './config';
 import {
     setInstagramGalleryMediaBucket,
     type R2BucketLike,
+    type R2ObjectLike,
 } from './runtime/instagram-gallery-media.binding';
 import { z } from 'zod';
 
@@ -189,6 +191,31 @@ function parsePath(url: URL): string {
     return url.pathname.replace(/\/+$/, '') || '/';
 }
 
+async function mediaResponseFromR2Object(object: R2ObjectLike): Promise<Response | null> {
+    const body = object.body ?? null;
+    if (body) {
+        return new Response(body, {
+            status: HTTP_STATUS.OK,
+            headers: {
+                'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+                'cache-control': 'public, max-age=31536000, immutable',
+            },
+        });
+    }
+
+    if (typeof object.arrayBuffer === 'function') {
+        return new Response(await object.arrayBuffer(), {
+            status: HTTP_STATUS.OK,
+            headers: {
+                'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+                'cache-control': 'public, max-age=31536000, immutable',
+            },
+        });
+    }
+
+    return null;
+}
+
 export async function handleApiRequest(request: Request, env: WorkerEnv): Promise<Response> {
     initializeRuntime(env);
 
@@ -242,12 +269,38 @@ export async function handleApiRequest(request: Request, env: WorkerEnv): Promis
         }
 
         if (method === 'GET' && path === '/api/flashes') {
-            const flashes = await flashService.list();
+            const query = flashListQuerySchema.safeParse({
+                theme: url.searchParams.get('theme') ?? undefined,
+            });
+            if (!query.success) {
+                return validationErrorResponse(toValidationIssues(query.error));
+            }
+
+            const flashes = await flashService.list(query.data.theme);
             const response = apiSuccessResponseSchema(flashListSchema).parse({
                 success: true,
                 data: flashes,
             });
             return json(response);
+        }
+
+        const mediaMatch = path.match(/^\/api\/media\/(.+)$/);
+        if (method === 'GET' && mediaMatch) {
+            const mediaKey = decodeURIComponent(mediaMatch[1]);
+            if (!env.MINELI_MEDIA || !mediaKey) {
+                return json({ success: false, error: 'Media not found' }, HTTP_STATUS.NOT_FOUND);
+            }
+
+            const object = await env.MINELI_MEDIA.get(mediaKey);
+            if (!object) {
+                return json({ success: false, error: 'Media not found' }, HTTP_STATUS.NOT_FOUND);
+            }
+
+            const response = await mediaResponseFromR2Object(object);
+            if (!response) {
+                return json({ success: false, error: 'Media not found' }, HTTP_STATUS.NOT_FOUND);
+            }
+            return response;
         }
 
         const flashRequestMatch = path.match(/^\/api\/flashes\/([^/]+)\/request$/);
