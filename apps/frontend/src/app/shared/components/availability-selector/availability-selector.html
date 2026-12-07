@@ -12,8 +12,12 @@
           (click)="toggleDropdown('months')"
         >
           <span class="availability-selector__multi-value">
-            @for (labelKey of selectedMonthLabelKeys(); track labelKey) {
-              <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+            @if (selectedMonthLabelKeys().length === 0) {
+              <span class="availability-selector__placeholder">{{ placeholderKey() | translate }}</span>
+            } @else {
+              @for (labelKey of selectedMonthLabelKeys(); track labelKey) {
+                <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+              }
             }
           </span>
         </button>
@@ -72,8 +76,12 @@
           (click)="toggleDropdown('weekdays')"
         >
           <span class="availability-selector__multi-value">
-            @for (labelKey of selectedWeekdayLabelKeys(); track labelKey) {
-              <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+            @if (selectedWeekdayLabelKeys().length === 0) {
+              <span class="availability-selector__placeholder">{{ placeholderKey() | translate }}</span>
+            } @else {
+              @for (labelKey of selectedWeekdayLabelKeys(); track labelKey) {
+                <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+              }
             }
           </span>
         </button>
@@ -136,8 +144,12 @@
           (click)="toggleDropdown('dayPeriods')"
         >
           <span class="availability-selector__multi-value">
-            @for (labelKey of selectedDayPeriodLabelKeys(); track labelKey) {
-              <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+            @if (selectedDayPeriodLabelKeys().length === 0) {
+              <span class="availability-selector__placeholder">{{ placeholderKey() | translate }}</span>
+            } @else {
+              @for (labelKey of selectedDayPeriodLabelKeys(); track labelKey) {
+                <span class="badge availability-selector__chip">{{ labelKey | translate }}</span>
+              }
             }
           </span>
         </button>

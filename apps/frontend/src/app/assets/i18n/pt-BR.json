@@ -258,6 +258,9 @@
     }
   },
   "shared": {
+    "availabilitySelector": {
+      "placeholder": "O que fica melhor pra você?"
+    },
     "fileUpload": {
       "errors": {
         "invalidFiles": "Arquivo(s) não aceito(s): {fileNames}. Use imagens de até {maxSizeMb}MB.",
