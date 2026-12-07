@@ -12,6 +12,7 @@ describe('instagram-gallery-media.binding', () => {
     it('sets and gets the same bucket instance', () => {
         const bucket = {
             head: async () => null,
+            get: async () => null,
             put: async () => undefined,
         } satisfies R2BucketLike;
 
