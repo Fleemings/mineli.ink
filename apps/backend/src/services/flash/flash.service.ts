@@ -1,5 +1,13 @@
 import { ERROR_MESSAGES } from '../../constants';
-import { ConflictError, Flash, FlashRequestPayload, FlashTheme, NotFoundError } from '../../contracts';
+import {
+    AppError,
+    ConflictError,
+    Flash,
+    FlashRequestPayload,
+    FlashTheme,
+    HTTP_STATUS,
+    NotFoundError,
+} from '../../contracts';
 import { config } from '../../config';
 import { getPrismaClient } from '../../database/prisma';
 import { IFlashRepository, PrismaFlashRepository } from '../../repositories/flash.repository';
@@ -65,11 +73,11 @@ export class FlashService {
                 html: this.buildEmailHtml(flash, payload),
                 replyTo: payload.email,
             });
-        } catch (error) {
+        } catch {
             // Allow a genuine retry after a delivery failure instead of silently
             // blocking the customer for the rest of the dedupe window.
             this.recentRequests.delete(dedupeKey);
-            throw error;
+            throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, 'Email service is unavailable.');
         }
     }
 
