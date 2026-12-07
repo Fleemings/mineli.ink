@@ -176,10 +176,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_ENV: ${{ needs.resolve-environment.outputs.cloudflare_environment }}
           CLOUDFLARE_D1_DATABASE_ID_PROD: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID_PROD }}
           CLOUDFLARE_D1_DATABASE_ID_DEV: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID_DEV }}
           CLOUDFLARE_SECRET_STORE_ID: ${{ secrets.CLOUDFLARE_SECRET_STORE_ID }}
+          CLOUDFLARE_APPLY_D1_MIGRATIONS: ${{ vars.CLOUDFLARE_APPLY_D1_MIGRATIONS }}
 
         run: |
           set -euo pipefail
@@ -195,10 +195,20 @@ jobs:
             -e "s/REPLACE_WITH_CLOUDFLARE_SECRET_STORE_ID/${CLOUDFLARE_SECRET_STORE_ID}/g" \
             wrangler.jsonc
 
+          APPLY_MIGRATIONS="${CLOUDFLARE_APPLY_D1_MIGRATIONS:-false}"
+
           if [ "${{ needs.resolve-environment.outputs.environment }}" = "prod" ]; then
-            npm exec --no -- wrangler d1 migrations apply mineli-db-prod --remote
+            if [ "$APPLY_MIGRATIONS" = "true" ]; then
+              npm exec --no -- wrangler d1 migrations apply mineli-db-prod --remote
+            else
+              echo "Skipping D1 migrations (CLOUDFLARE_APPLY_D1_MIGRATIONS=${APPLY_MIGRATIONS})."
+            fi
             npm exec --no -- wrangler deploy
           else
-            npm exec --no -- wrangler d1 migrations apply mineli-db-dev --remote --env dev
+            if [ "$APPLY_MIGRATIONS" = "true" ]; then
+              npm exec --no -- wrangler d1 migrations apply mineli-db-dev --remote --env dev
+            else
+              echo "Skipping D1 migrations (CLOUDFLARE_APPLY_D1_MIGRATIONS=${APPLY_MIGRATIONS})."
+            fi
             npm exec --no -- wrangler deploy --env dev
           fi
