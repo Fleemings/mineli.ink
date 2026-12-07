@@ -9,6 +9,7 @@ import {
     flashListSchema,
     flashRequestSchema,
     googleLoginSchema,
+    googlePlaceReviewsPayloadSchema,
     HTTP_STATUS,
     instagramGalleryListSchema,
     loginSchema,
@@ -21,6 +22,7 @@ import { openApiSpec } from './openapi/spec';
 import { AuthService } from './services/auth/auth.service';
 import { BookingService, type UploadedFile } from './services/booking/booking.service';
 import { FlashService } from './services/flash/flash.service';
+import { googlePlaceReviewsService } from './services/google-place-reviews/google-place-reviews.service';
 import { instagramGalleryService } from './services/instagram-gallery/instagram-gallery.service';
 import { createPrismaClientForD1, getPrismaClient, setPrismaClient } from './database/prisma';
 import { setRuntimeEnv, type AppRuntimeEnv } from './config';
@@ -269,6 +271,14 @@ export async function handleApiRequest(request: Request, env: WorkerEnv): Promis
             const response = apiSuccessResponseSchema(instagramGalleryListSchema).parse({
                 success: true,
                 data: instagramGalleryService.list(),
+            });
+            return json(response);
+        }
+
+        if (method === 'GET' && path === '/api/google-place-reviews') {
+            const response = apiSuccessResponseSchema(googlePlaceReviewsPayloadSchema).parse({
+                success: true,
+                data: await googlePlaceReviewsService.list(),
             });
             return json(response);
         }

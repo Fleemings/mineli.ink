@@ -155,7 +155,10 @@ describe('FlashService', () => {
         };
         const service = new FlashService(createRepository(), mailer);
 
-        await expect(service.requestFlash('flash-1', VALID_PAYLOAD)).rejects.toThrow('delivery failed');
+        await expect(service.requestFlash('flash-1', VALID_PAYLOAD)).rejects.toMatchObject({
+            statusCode: 503,
+            message: 'Email service is unavailable.',
+        });
         await expect(service.requestFlash('flash-1', VALID_PAYLOAD)).resolves.toBeUndefined();
         expect(mailer.send).toHaveBeenCalledTimes(2);
     });
