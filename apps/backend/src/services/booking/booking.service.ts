@@ -44,7 +44,7 @@ export class BookingService {
         return attachments;
     }
 
-    private toAttachment(file: Express.Multer.File): EmailAttachment {
+    private toAttachment(file: UploadedFile): EmailAttachment {
         return {
             filename: file.originalname,
             content: file.buffer.toString('base64'),

@@ -64,7 +64,7 @@ function initializeRuntime(env: WorkerEnv): void {
     }
 }
 
-function json(data: unknown, status = HTTP_STATUS.OK): Response {
+function json(data: unknown, status: number = HTTP_STATUS.OK): Response {
     return new Response(JSON.stringify(data), {
         status,
         headers: {
