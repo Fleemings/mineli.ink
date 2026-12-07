@@ -74,30 +74,30 @@ jobs:
   # Backend CI
   # ---------------------------------------------------------
 
-#  test-backend:
-#    runs-on: ubuntu-latest
-#
-#    steps:
-#      - name: Checkout
-#        uses: actions/checkout@v4
-#
-#      - name: Setup Node
-#        uses: actions/setup-node@v4
-#        with:
-#          node-version: "22"
-#          cache: npm
-#
-#      - name: Install dependencies
-#        run: npm ci --ignore-scripts
-#
-#      - name: Generate Prisma Client
-#        run: npx prisma generate --schema apps/backend/prisma/schema.prisma
-#
-#      - name: Build backend
-#        run: npm run build --workspace @mineli-ink/backend
-#
-#      - name: Test backend
-#        run: npm test --workspace @mineli-ink/backend
+  test-backend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Generate Prisma Client
+        run: npm run prisma:generate --workspace @mineli-ink/backend
+
+      - name: Build backend
+        run: npm run build --workspace @mineli-ink/backend
+
+      - name: Test backend
+        run: npm test --workspace @mineli-ink/backend
 
   # ---------------------------------------------------------
   # Frontend CI
@@ -144,6 +144,7 @@ jobs:
 
     needs:
       - resolve-environment
+      - test-backend
       - test-frontend
 
     runs-on: ubuntu-latest
@@ -207,42 +208,3 @@ jobs:
             npm exec --no -- wrangler d1 migrations apply mineli-db-dev --remote --env dev
             npm exec --no -- wrangler deploy --env dev
           fi
-
-  # ---------------------------------------------------------
-  # DigitalOcean deployment
-  # ---------------------------------------------------------
-
-#  deploy-backend:
-#    if: github.event_name != 'pull_request'
-#
-#    needs:
-#      - resolve-environment
-#      - test-backend
-#
-#    runs-on: ubuntu-latest
-#
-#    environment:
-#      name: ${{ needs.resolve-environment.outputs.gh_environment }}
-#
-#    steps:
-#      - name: Checkout
-#        uses: actions/checkout@v4
-#
-#      - name: Install doctl
-#        uses: digitalocean/action-doctl@v2
-#        with:
-#          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-#
-#      - name: Validate DigitalOcean App Spec
-#        run: |
-#          doctl apps spec validate \
-#            "${{ needs.resolve-environment.outputs.do_spec_file }}"
-
-#      - name: Deploy backend to DigitalOcean
-#        run: |
-#          set -euo pipefail
-#
-#          doctl apps update "${{ secrets.DO_APP_ID }}" \
-#            --spec "${{ needs.resolve-environment.outputs.do_spec_file }}" \
-#            --update-sources \
-#            --wait
