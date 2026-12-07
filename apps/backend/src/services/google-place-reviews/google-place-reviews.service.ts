@@ -30,6 +30,9 @@ type GooglePlacesSearchResponse = {
 
 export class GooglePlaceReviewsService {
     private static readonly GOOGLE_PLACES_TIMEOUT_MS = 8_000;
+    private static readonly GOOGLE_PLACES_LANGUAGE_CODE = 'pt-BR';
+    private static readonly SEARCH_FIELD_MASK = 'places.id,places.displayName';
+    private static readonly DETAILS_FIELD_MASK = 'id,displayName,rating,userRatingCount,reviews';
 
     private readonly usageStore = new GooglePlacesUsageStore(config.googlePlaces.usageFilePath);
     private resolvedPlaceId: string | null = null;
@@ -77,12 +80,12 @@ export class GooglePlaceReviewsService {
             headers: {
                 'Content-Type': 'application/json',
                 'X-Goog-Api-Key': apiKey,
-                'X-Goog-FieldMask': 'places.id,places.displayName',
+                'X-Goog-FieldMask': GooglePlaceReviewsService.SEARCH_FIELD_MASK,
             },
             body: JSON.stringify({
                 textQuery: query,
                 maxResultCount: 1,
-                languageCode: 'pt-BR',
+                languageCode: GooglePlaceReviewsService.GOOGLE_PLACES_LANGUAGE_CODE,
             }),
             operationName: 'Google Places search',
         });
@@ -107,10 +110,12 @@ export class GooglePlaceReviewsService {
         });
 
         return this.fetchGooglePlacesJson<GooglePlaceDetailsResponse>({
-            endpoint: `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`,
+            endpoint: `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=${encodeURIComponent(
+                GooglePlaceReviewsService.GOOGLE_PLACES_LANGUAGE_CODE,
+            )}`,
             headers: {
                 'X-Goog-Api-Key': apiKey,
-                'X-Goog-FieldMask': 'displayName,rating,userRatingCount,reviews',
+                'X-Goog-FieldMask': GooglePlaceReviewsService.DETAILS_FIELD_MASK,
             },
             operationName: 'Google Place Details',
         });
