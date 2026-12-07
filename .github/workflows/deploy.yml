@@ -176,22 +176,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_D1_DATABASE_ID_PROD: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID_PROD }}
-          CLOUDFLARE_D1_DATABASE_ID_DEV: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID_DEV }}
           CLOUDFLARE_APPLY_D1_MIGRATIONS: ${{ vars.CLOUDFLARE_APPLY_D1_MIGRATIONS }}
 
         run: |
           set -euo pipefail
-
-          if [ -z "${CLOUDFLARE_D1_DATABASE_ID_PROD}" ] || [ -z "${CLOUDFLARE_D1_DATABASE_ID_DEV}" ]; then
-            echo "Missing required Cloudflare deploy secrets."
-            exit 1
-          fi
-
-          sed -i \
-            -e "s/REPLACE_WITH_PROD_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_PROD}/g" \
-            -e "s/REPLACE_WITH_DEV_D1_DATABASE_ID/${CLOUDFLARE_D1_DATABASE_ID_DEV}/g" \
-            wrangler.jsonc
 
           APPLY_MIGRATIONS="${CLOUDFLARE_APPLY_D1_MIGRATIONS:-false}"
 
