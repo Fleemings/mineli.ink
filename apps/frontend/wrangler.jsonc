@@ -28,20 +28,6 @@
 			"bucket_name": "mineli"
 		}
 	],
-	"secrets_store_secrets": [
-		{
-			"binding": "GOOGLE_PLACES_API_KEY",
-			// Replaced automatically in CI from CLOUDFLARE_SECRET_STORE_ID.
-			"store_id": "REPLACE_WITH_CLOUDFLARE_SECRET_STORE_ID",
-			"secret_name": "GOOGLE_PLACES_API_KEY"
-		},
-		{
-			"binding": "GOOGLE_PLACES_PLACE_ID",
-			// Replaced automatically in CI from CLOUDFLARE_SECRET_STORE_ID.
-			"store_id": "REPLACE_WITH_CLOUDFLARE_SECRET_STORE_ID",
-			"secret_name": "GOOGLE_PLACES_PLACE_ID"
-		}
-	],
 	"vars": {
 		// Non-sensitive runtime variables. Keep sensitive values as Cloudflare Secrets.
 		"JWT_EXPIRATION": "7d",
@@ -49,7 +35,7 @@
 		"CORS_ORIGIN": "https://minelisilva.com",
 		"RESEND_FROM_EMAIL": "ilustraminelli@gmail.com",
 		"R2_BASE_URL": "https://081061b6f0363a85f1b260a0b6063607.r2.cloudflarestorage.com/mineli",
-		"PHOTO_GALLERY_DATASET_ID": "gd_lk5ns7kz21pck8jpi",
+		"PHOTO_GALLERY_DATASET_ID": "gd_lk5ns7kz21pck8jpis",
 		"PHOTO_GALLERY_INSTAGRAM_URL": "https://www.instagram.com/mineli.ink"
 	},
 	"routes": [
@@ -85,20 +71,6 @@
 					"bucket_name": "mineli"
 				}
 			],
-			"secrets_store_secrets": [
-				{
-					"binding": "GOOGLE_PLACES_API_KEY",
-					// Replaced automatically in CI from CLOUDFLARE_SECRET_STORE_ID.
-					"store_id": "REPLACE_WITH_CLOUDFLARE_SECRET_STORE_ID",
-					"secret_name": "GOOGLE_PLACES_API_KEY"
-				},
-				{
-					"binding": "GOOGLE_PLACES_PLACE_ID",
-					// Replaced automatically in CI from CLOUDFLARE_SECRET_STORE_ID.
-					"store_id": "REPLACE_WITH_CLOUDFLARE_SECRET_STORE_ID",
-					"secret_name": "GOOGLE_PLACES_PLACE_ID"
-				}
-			],
 			"vars": {
 				// Dev workers.dev origin informed by user.
 				"JWT_EXPIRATION": "7d",
@@ -106,7 +78,7 @@
 				"CORS_ORIGIN": "https://minelisilva.contatomilenafleming.workers.dev",
 				"RESEND_FROM_EMAIL": "ilustraminelli@gmail.com",
 				"R2_BASE_URL": "https://081061b6f0363a85f1b260a0b6063607.r2.cloudflarestorage.com/mineli",
-				"PHOTO_GALLERY_DATASET_ID": "gd_lk5ns7kz21pck8jpi",
+				"PHOTO_GALLERY_DATASET_ID": "gd_lk5ns7kz21pck8jpis",
 				"PHOTO_GALLERY_INSTAGRAM_URL": "https://www.instagram.com/mineli.ink"
 			}
 		}
