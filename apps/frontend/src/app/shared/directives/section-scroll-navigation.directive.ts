@@ -20,6 +20,8 @@ gsap.registerPlugin(ScrollTrigger);
   standalone: true
 })
 export class SectionScrollNavigationDirective {
+  private static readonly SCROLL_DURATION_MS = 620;
+
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
@@ -31,6 +33,7 @@ export class SectionScrollNavigationDirective {
   private sectionRequestSubscription?: Subscription;
   private sectionObserver?: IntersectionObserver;
   private gsapContext?: gsap.Context;
+  private activeScrollAnimationFrameId: number | null = null;
   private initialized = false;
 
   constructor() {
@@ -47,6 +50,7 @@ export class SectionScrollNavigationDirective {
       this.sectionRequestSubscription?.unsubscribe();
       this.sectionObserver?.disconnect();
       this.gsapContext?.revert();
+      this.cancelActiveScrollAnimation();
       ScrollTrigger.refresh();
     });
   }
@@ -60,7 +64,11 @@ export class SectionScrollNavigationDirective {
     this.sectionRequestSubscription = this.sectionNavigation.sectionRequests$.subscribe(
       (sectionId) => {
         const section = this.sectionById.get(sectionId);
-        section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!section) {
+          return;
+        }
+
+        this.scrollToSection(section, false);
       }
     );
 
@@ -68,7 +76,10 @@ export class SectionScrollNavigationDirective {
     const firstSectionId = this.sectionIds[0];
     this.sectionNavigation.setActiveSection(hashSectionId ?? firstSectionId);
     if (hashSectionId) {
-      this.sectionById.get(hashSectionId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      const section = this.sectionById.get(hashSectionId);
+      if (section) {
+        this.scrollToSection(section, true);
+      }
     }
 
     if (typeof IntersectionObserver !== 'undefined') {
@@ -159,6 +170,66 @@ export class SectionScrollNavigationDirective {
               start: 'top bottom',
               end: 'top 28%',
               scrub: true
+            }
+
+            private scrollToSection(section: HTMLElement, immediate: boolean): void {
+              if (immediate || this.shouldReduceMotion()) {
+                section.scrollIntoView({ behavior: 'auto', block: 'start' });
+                return;
+              }
+
+              this.cancelActiveScrollAnimation();
+
+              const scrollTop =
+                globalThis.scrollY ??
+                globalThis.pageYOffset ??
+                document.documentElement.scrollTop ??
+                0;
+              const targetTop = section.getBoundingClientRect().top + scrollTop;
+              const distance = targetTop - scrollTop;
+
+              if (Math.abs(distance) < 1) {
+                return;
+              }
+
+              const startTime = globalThis.performance.now();
+              const duration = SectionScrollNavigationDirective.SCROLL_DURATION_MS;
+
+              const step = (now: number): void => {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const easedProgress = this.easeInOutCubic(progress);
+                globalThis.scrollTo(0, scrollTop + distance * easedProgress);
+
+                if (progress < 1) {
+                  this.activeScrollAnimationFrameId = globalThis.requestAnimationFrame(step);
+                } else {
+                  this.activeScrollAnimationFrameId = null;
+                }
+              };
+
+              this.activeScrollAnimationFrameId = globalThis.requestAnimationFrame(step);
+            }
+
+            private cancelActiveScrollAnimation(): void {
+              if (this.activeScrollAnimationFrameId === null) {
+                return;
+              }
+
+              globalThis.cancelAnimationFrame(this.activeScrollAnimationFrameId);
+              this.activeScrollAnimationFrameId = null;
+            }
+
+            private shouldReduceMotion(): boolean {
+              return typeof globalThis.matchMedia === 'function'
+                ? globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches
+                : false;
+            }
+
+            private easeInOutCubic(progress: number): number {
+              return progress < 0.5
+                ? 4 * progress * progress * progress
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
             }
           }
         );
