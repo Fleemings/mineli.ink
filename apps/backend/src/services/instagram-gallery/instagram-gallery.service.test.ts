@@ -114,4 +114,23 @@ describe('InstagramGalleryService', () => {
 
         expect(post?.imageUrl).toBe('https://scontent.cdninstagram.com/v/t51.2885-15/12345_n.jpg');
     });
+
+    it('falls back to download retry when snapshot payload is still in progress', async () => {
+        const service = new InstagramGalleryService() as any;
+        service.waitForSnapshotReady = jest.fn().mockResolvedValue(undefined);
+        service.fetchSnapshotRecords = jest
+            .fn()
+            .mockResolvedValueOnce({ records: [], pending: true })
+            .mockResolvedValueOnce({ records: [{ id: 'post-1' }], pending: false });
+
+        const records = await service.resolveRecordsPayload('api-key', {
+            snapshot_id: 'sd_test123',
+            message:
+                'Your request is still in progress and cannot be retrieved in this call. Use the provided Snapshot ID.',
+        });
+
+        expect(service.waitForSnapshotReady).toHaveBeenCalledTimes(2);
+        expect(service.fetchSnapshotRecords).toHaveBeenCalledTimes(2);
+        expect(records).toEqual([{ id: 'post-1' }]);
+    });
 });

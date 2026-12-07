@@ -14,9 +14,14 @@ const DEFAULT_BRIGHT_DATA_DATASET_ID = 'gd_lk5ns7kz21pck8jpis';
 const RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000;
 const SNAPSHOT_POLL_DELAY_MS = 2500;
 const SNAPSHOT_POLL_MAX_ATTEMPTS = 30;
+const SNAPSHOT_IN_PROGRESS_PATTERN = /still in progress|cannot be retrieved|monitor snapshot|download snapshot/i;
 
 type SyncMode = 'bootstrap' | 'weekly';
 type SyncStatus = 'success' | 'failed' | 'idle';
+type SnapshotRecordsResult = {
+    records: readonly unknown[];
+    pending: boolean;
+};
 
 export class InstagramGalleryService {
     private posts: InstagramGalleryPost[] = [];
@@ -235,8 +240,34 @@ export class InstagramGalleryService {
             return [];
         }
 
+        if (this.isSnapshotStillInProgressPayload(objectPayload, snapshotId)) {
+            logger.info('Bright Data scrape payload is still in progress. Switching to snapshot download flow.', {
+                snapshotId,
+            });
+        }
+
+        return this.fetchSnapshotRecordsWithFallback(apiKey, snapshotId);
+    }
+
+    private async fetchSnapshotRecordsWithFallback(apiKey: string, snapshotId: string): Promise<readonly unknown[]> {
         await this.waitForSnapshotReady(apiKey, snapshotId);
-        return this.fetchSnapshotRecords(apiKey, snapshotId);
+
+        const firstAttempt = await this.fetchSnapshotRecords(apiKey, snapshotId);
+        if (!firstAttempt.pending) {
+            return firstAttempt.records;
+        }
+
+        logger.warn('Bright Data snapshot download still pending after monitor-ready status. Retrying once.', {
+            snapshotId,
+        });
+
+        await this.waitForSnapshotReady(apiKey, snapshotId);
+        const secondAttempt = await this.fetchSnapshotRecords(apiKey, snapshotId);
+        if (!secondAttempt.pending) {
+            return secondAttempt.records;
+        }
+
+        throw new Error('Bright Data snapshot is still in progress after fallback retries.');
     }
 
     private async waitForSnapshotReady(apiKey: string, snapshotId: string): Promise<void> {
@@ -278,7 +309,7 @@ export class InstagramGalleryService {
         throw new Error('Bright Data snapshot did not become ready in time.');
     }
 
-    private async fetchSnapshotRecords(apiKey: string, snapshotId: string): Promise<readonly unknown[]> {
+    private async fetchSnapshotRecords(apiKey: string, snapshotId: string): Promise<SnapshotRecordsResult> {
         const response = await fetch(
             `https://api.brightdata.com/datasets/v3/snapshot/${encodeURIComponent(snapshotId)}?format=json`,
             {
@@ -292,7 +323,26 @@ export class InstagramGalleryService {
         }
 
         const payload = await this.parseSnapshotPayload(response);
-        return this.extractRecords(payload);
+        if (this.isSnapshotStillInProgressPayload(payload, snapshotId)) {
+            return { records: [], pending: true };
+        }
+
+        return { records: this.extractRecords(payload), pending: false };
+    }
+
+    private isSnapshotStillInProgressPayload(payload: unknown, snapshotId: string): boolean {
+        const objectPayload = this.asRecord(payload);
+        if (!objectPayload) {
+            return false;
+        }
+
+        const payloadSnapshotId = this.pickString(objectPayload, ['snapshot_id', 'snapshotId']);
+        if (!payloadSnapshotId || payloadSnapshotId !== snapshotId) {
+            return false;
+        }
+
+        const message = this.pickString(objectPayload, ['message', 'detail', 'error']);
+        return Boolean(message && SNAPSHOT_IN_PROGRESS_PATTERN.test(message));
     }
 
     private async parseSnapshotPayload(response: Response): Promise<unknown> {
