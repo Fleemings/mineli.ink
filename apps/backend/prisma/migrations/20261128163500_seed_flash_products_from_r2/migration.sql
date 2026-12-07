@@ -86,14 +86,19 @@ INSERT INTO "Product" (
 
 -- Link products to their tags
 INSERT INTO "product_tag" ("product_id", "tag_id")
-SELECT 'c4d3f7d1-0e5a-4d85-8db7-e8f1f7b3b3b1', t.id FROM "tag" t WHERE t."tag_name" = 'Botanica'
-UNION ALL
-SELECT 'ebeb4f0d-56c2-4d3f-b6f6-f2f0fdf51e2b', t.id FROM "tag" t WHERE t."tag_name" = 'Botanica'
-UNION ALL
-SELECT 'f01735b9-c2bb-4755-a39e-258f5247ce76', t.id FROM "tag" t WHERE t."tag_name" = 'Botanica'
-UNION ALL
-SELECT '2082ce66-8b8a-4293-bf40-a69f4f267220', t.id FROM "tag" t WHERE t."tag_name" = 'Botanica'
-UNION ALL
-SELECT '9c5c5a2e-4cb1-474d-8687-10fcbf8e2ef6', t.id FROM "tag" t WHERE t."tag_name" = 'Criaturas'
-UNION ALL
+SELECT 'c4d3f7d1-0e5a-4d85-8db7-e8f1f7b3b3b1', t.id FROM "tag" t WHERE t."tag_name" = 'Botanica';
+
+INSERT INTO "product_tag" ("product_id", "tag_id")
+SELECT 'ebeb4f0d-56c2-4d3f-b6f6-f2f0fdf51e2b', t.id FROM "tag" t WHERE t."tag_name" = 'Botanica';
+
+INSERT INTO "product_tag" ("product_id", "tag_id")
+SELECT 'f01735b9-c2bb-4755-a39e-258f5247ce76', t.id FROM "tag" t WHERE t."tag_name" = 'Botanica';
+
+INSERT INTO "product_tag" ("product_id", "tag_id")
+SELECT '2082ce66-8b8a-4293-bf40-a69f4f267220', t.id FROM "tag" t WHERE t."tag_name" = 'Botanica';
+
+INSERT INTO "product_tag" ("product_id", "tag_id")
+SELECT '9c5c5a2e-4cb1-474d-8687-10fcbf8e2ef6', t.id FROM "tag" t WHERE t."tag_name" = 'Criaturas';
+
+INSERT INTO "product_tag" ("product_id", "tag_id")
 SELECT '5dcbcb54-cce3-4ca1-9f55-f9c66b1a96d1', t.id FROM "tag" t WHERE t."tag_name" = 'Oceano';
