@@ -18,10 +18,8 @@ describe('config', () => {
         expect(config.cors.origin).toBe('*');
         expect(config.photoGallery.datasetId).toBe('gd_lk5ns7kz21pck8jpis');
         expect(config.photoGallery.instagramUrl).toBe('https://www.instagram.com/mineli.ink');
-        expect(config.photoGallery.cacheFilePath).toBe('.cache/instagram-gallery-cache.json');
         expect(config.googlePlaces.textQuery).toBe('Mineli Silva Tattoo');
         expect(config.googlePlaces.monthlyLimit).toBe(900);
-        expect(config.googlePlaces.usageFilePath).toBe('.cache/google-places-usage.json');
     });
 
     it('uses runtime env with trimming and slash normalization', () => {

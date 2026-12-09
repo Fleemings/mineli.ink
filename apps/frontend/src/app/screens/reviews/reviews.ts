@@ -27,7 +27,6 @@ export class Reviews {
   private readonly currentSlideIndexSignal = signal(0);
 
   protected readonly isLoading = this.reviewsService.isLoading;
-  protected readonly placeName = this.reviewsService.placeName;
   protected readonly placeRating = this.reviewsService.placeRating;
   protected readonly totalRatings = this.reviewsService.totalRatings;
   protected readonly reviews = this.reviewsService.reviews;

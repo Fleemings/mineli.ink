@@ -11,18 +11,26 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+      - path: apps/backend/.env
+        required: false
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       PORT: 3000
-      DATABASE_URL: file:./dev.db
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRATION: ${JWT_EXPIRATION:-7d}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-placeholder-client-id}
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
-      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-10}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
-      R2_BASE_URL: ${R2_BASE_URL:-}
-      PHOTO_GALLERY_API_KEY: ${PHOTO_GALLERY_API_KEY:-}
-      PHOTO_GALLERY_DATASET_ID: ${PHOTO_GALLERY_DATASET_ID:-gd_lk5ns7kz21pck8jpis}
-      PHOTO_GALLERY_INSTAGRAM_URL: ${PHOTO_GALLERY_INSTAGRAM_URL:-https://www.instagram.com/mineli.ink}
+      DATABASE_URL: file:/data/dev.db
+    volumes:
+      - backend-data:/data
+    command:
+      - sh
+      - -c
+      - |
+        if [ -z "$${JWT_SECRET:-}" ]; then
+          echo "JWT_SECRET is required; configure apps/backend/.env." >&2
+          exit 1
+        fi
+        npm run prisma:migrate:deploy && exec node dist/server.js
+
+volumes:
+  backend-data:

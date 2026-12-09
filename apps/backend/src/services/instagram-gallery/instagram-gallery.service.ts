@@ -34,23 +34,23 @@ export class InstagramGalleryService {
     private lastSyncError: string | null = null;
     private weeklySyncTimer: NodeJS.Timeout | null = null;
 
-    private readonly cacheStore = new InstagramGalleryCacheStore(config.photoGallery.cacheFilePath);
+    private readonly cacheStore = new InstagramGalleryCacheStore();
     private readonly mediaStorage = new InstagramGalleryMediaStorageService();
 
     list(): readonly InstagramGalleryPost[] {
         return this.posts;
     }
 
-    async ensureInitialized(): Promise<void> {
+    async ensureInitialized(waitUntil?: (promise: Promise<void>) => void): Promise<void> {
         await this.loadCacheIfNeeded();
 
         if (this.posts.length === 0) {
-            this.maybeStartSync('bootstrap');
+            this.maybeStartSync('bootstrap', waitUntil);
             return;
         }
 
         if (this.isCacheStaleForCurrentWeek()) {
-            this.maybeStartSync('weekly');
+            this.maybeStartSync('weekly', waitUntil);
         }
     }
 
@@ -134,7 +134,7 @@ export class InstagramGalleryService {
         });
     }
 
-    private maybeStartSync(mode: SyncMode): void {
+    private maybeStartSync(mode: SyncMode, waitUntil?: (promise: Promise<void>) => void): void {
         if (this.isSyncing) {
             return;
         }
@@ -149,7 +149,16 @@ export class InstagramGalleryService {
         }
 
         this.lastSyncRequestedAt = now;
-        void this.syncFromBrightData(mode);
+        const sync = this.syncFromBrightData(mode);
+        if (waitUntil) {
+            waitUntil(sync);
+        } else {
+            void sync.catch((error: unknown) => {
+                logger.error('Instagram gallery sync could not persist its state', {
+                    message: error instanceof Error ? error.message : 'Unknown error',
+                });
+            });
+        }
     }
 
     private async syncFromBrightData(mode: SyncMode): Promise<void> {
@@ -254,7 +263,7 @@ export class InstagramGalleryService {
             throw new Error(`Bright Data scrape failed (${scrapeResponse.status}): ${detail}`);
         }
 
-        const scrapePayload = (await scrapeResponse.json()) as unknown;
+        const scrapePayload = await this.parseSnapshotPayload(scrapeResponse);
         return this.resolveRecordsPayload(apiKey, scrapePayload);
     }
 

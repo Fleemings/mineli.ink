@@ -1,100 +1,77 @@
-import { Directive, ElementRef, OnDestroy, afterRenderEffect, inject } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
-import { Subject, filter, takeUntil } from 'rxjs';
-import { SectionId, isSectionId } from '../../core/services/navigation/section.model';
-import { SectionNavigationService } from '../../core/services/navigation/section-navigation.service';
-import { gsap } from 'gsap';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  PLATFORM_ID,
+  afterRenderEffect,
+  inject
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Subscription } from 'rxjs';
+import { isSectionId, SectionId } from '../../core/services/navigation/section.model';
+import { SectionNavigationService } from '../../core/services/navigation/section-navigation.service';
+
+gsap.registerPlugin(ScrollTrigger);
 
 @Directive({
   selector: '[appSectionScrollNavigation]',
   standalone: true
 })
-export class SectionScrollNavigationDirective implements OnDestroy {
-  private static readonly HEADER_GAP_PX = 12;
-  private static readonly SCROLL_DURATION_MS = 640;
+export class SectionScrollNavigationDirective {
+  private static readonly SCROLL_DURATION_MS = 620;
+  private static readonly HEADER_GAP_PX = 5;
 
-  private readonly sectionNavigation = inject(SectionNavigationService);
-  private readonly router = inject(Router);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
-  private readonly destroy$ = new Subject<void>();
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly sectionNavigation = inject(SectionNavigationService);
 
   private readonly sectionById = new Map<SectionId, HTMLElement>();
   private readonly intersectionById = new Map<SectionId, number>();
   private sectionIds: SectionId[] = [];
-  private intersectionObserver: IntersectionObserver | null = null;
-  private hasInitialized = false;
-  private gsapContext: gsap.Context | null = null;
+  private sectionRequestSubscription?: Subscription;
+  private sectionObserver?: IntersectionObserver;
+  private gsapContext?: gsap.Context;
   private activeScrollAnimationFrameId: number | null = null;
+  private initialized = false;
 
   constructor() {
-    gsap.registerPlugin(ScrollTrigger);
+    afterRenderEffect(() => {
+      if (this.initialized || !isPlatformBrowser(this.platformId)) {
+        return;
+      }
 
-    afterRenderEffect(
-      () => {
-        this.tryInitialize();
-      },
-      { phase: 'read' }
-    );
+      this.initialized = true;
+      this.initialize();
+    });
 
-    this.sectionNavigation.sectionRequests$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((sectionId: SectionId) => {
+    this.destroyRef.onDestroy(() => {
+      this.sectionRequestSubscription?.unsubscribe();
+      this.sectionObserver?.disconnect();
+      this.gsapContext?.revert();
+      this.cancelActiveScrollAnimation();
+      ScrollTrigger.refresh();
+    });
+  }
+
+  private initialize(): void {
+    this.sectionIds = this.collectSections(this.hostRef.nativeElement);
+    if (this.sectionIds.length === 0) {
+      return;
+    }
+
+    this.sectionRequestSubscription = this.sectionNavigation.sectionRequests$.subscribe(
+      (sectionId) => {
         const section = this.sectionById.get(sectionId);
         if (!section) {
           return;
         }
 
         this.scrollToSection(section, false);
-      });
-
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() => {
-        this.tryInitialize();
-      });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.intersectionObserver?.disconnect();
-    this.intersectionObserver = null;
-    this.gsapContext?.revert();
-    this.gsapContext = null;
-    this.cancelActiveScrollAnimation();
-    ScrollTrigger.killAll(false);
-  }
-
-  private tryInitialize(): void {
-    const recognizedSections = this.collectSections();
-    if (!recognizedSections.length) {
-      return;
-    }
-
-    const sectionIdsChanged =
-      recognizedSections.length !== this.sectionIds.length ||
-      recognizedSections.some((sectionId, index) => sectionId !== this.sectionIds[index]);
-
-    if (this.hasInitialized && !sectionIdsChanged) {
-      return;
-    }
-
-    this.sectionIds = recognizedSections;
-    this.intersectionObserver?.disconnect();
-    this.intersectionObserver = new IntersectionObserver(
-      (entries) => this.updateActiveSection(entries),
-      { threshold: [0.2, 0.4, 0.6, 0.8] }
+      }
     );
-    for (const section of this.sectionById.values()) {
-      this.intersectionObserver.observe(section);
-    }
-
-    this.gsapContext?.revert();
-    this.setupProgressivePullUpAnimations();
 
     const hashSectionId = this.readHashSectionId();
     const firstSectionId = this.sectionIds[0];
@@ -106,21 +83,35 @@ export class SectionScrollNavigationDirective implements OnDestroy {
       }
     }
 
-    this.hasInitialized = true;
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.sectionObserver = new IntersectionObserver(
+        (entries) => this.updateActiveSection(entries),
+        {
+          threshold: [0.1, 0.25, 0.5],
+          rootMargin: '-18% 0px -22% 0px'
+        }
+      );
+
+      for (const sectionId of this.sectionIds) {
+        const section = this.sectionById.get(sectionId);
+        if (!section) {
+          continue;
+        }
+        this.sectionObserver.observe(section);
+      }
+    }
+
+    this.setupProgressivePullUpAnimations();
   }
 
-  private collectSections(): SectionId[] {
-    this.sectionById.clear();
-    this.intersectionById.clear();
-    const host = this.hostRef.nativeElement;
-    const sections = host.querySelectorAll<HTMLElement>('[id]');
+  private collectSections(contentRoot: HTMLElement): SectionId[] {
+    const sections = [...contentRoot.querySelectorAll<HTMLElement>('section[id]')];
     const recognizedSections: SectionId[] = [];
 
     for (const section of sections) {
       if (!isSectionId(section.id)) {
         continue;
       }
-
       this.sectionById.set(section.id, section);
       this.intersectionById.set(section.id, 0);
       recognizedSections.push(section.id);
@@ -135,11 +126,13 @@ export class SectionScrollNavigationDirective implements OnDestroy {
       if (!isSectionId(sectionId)) {
         continue;
       }
-
       this.intersectionById.set(sectionId, entry.isIntersecting ? entry.intersectionRatio : 0);
     }
 
-    const mostVisibleSection = [...this.intersectionById.entries()].sort((a, b) => b[1] - a[1])[0];
+    const mostVisibleSection = [...this.intersectionById.entries()].sort(
+      (a, b) => b[1] - a[1]
+    )[0];
+
     if (mostVisibleSection && mostVisibleSection[1] > 0) {
       this.sectionNavigation.setActiveSection(mostVisibleSection[0]);
     }
@@ -167,16 +160,20 @@ export class SectionScrollNavigationDirective implements OnDestroy {
           continue;
         }
 
-        gsap.fromTo(sectionContent, { y: 72 }, {
-          y: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'top 28%',
-            scrub: true
+        gsap.fromTo(
+          sectionContent,
+          { y: 72 },
+          {
+            y: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'top 28%',
+              scrub: true
+            }
           }
-        });
+        );
       }
     }, this.hostRef.nativeElement);
 

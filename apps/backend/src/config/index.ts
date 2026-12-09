@@ -13,14 +13,12 @@ export type AppRuntimeEnv = Partial<{
     PHOTO_GALLERY_API_KEY: string;
     PHOTO_GALLERY_DATASET_ID: string;
     PHOTO_GALLERY_INSTAGRAM_URL: string;
-    PHOTO_GALLERY_CACHE_FILE_PATH: string;
     GOOGLE_PLACES_API_KEY: string;
     GOOGLE_API_KEY: string;
     GOOGLE_PLACES_PLACE_ID: string;
     GOOGLE_PLACE_ID: string;
     GOOGLE_PLACES_TEXT_QUERY: string;
     GOOGLE_PLACES_MONTHLY_LIMIT: string;
-    GOOGLE_PLACES_USAGE_FILE_PATH: string;
 }>;
 
 let runtimeEnv: AppRuntimeEnv | null = null;
@@ -56,10 +54,8 @@ function parseIntegerEnv(name: keyof AppRuntimeEnv, fallback: number): number {
 
 const DEFAULT_INSTAGRAM_DATASET_ID = 'gd_lk5ns7kz21pck8jpis';
 const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/mineli.ink';
-const DEFAULT_CACHE_FILE_PATH = '.cache/instagram-gallery-cache.json';
 const DEFAULT_GOOGLE_PLACES_TEXT_QUERY = 'Mineli Silva Tattoo';
 const DEFAULT_GOOGLE_PLACES_MONTHLY_LIMIT = 900;
-const DEFAULT_GOOGLE_PLACES_USAGE_FILE_PATH = '.cache/google-places-usage.json';
 
 export const config = {
     get port() {
@@ -119,9 +115,6 @@ export const config = {
         get instagramUrl() {
             return readEnv('PHOTO_GALLERY_INSTAGRAM_URL') ?? DEFAULT_INSTAGRAM_URL;
         },
-        get cacheFilePath() {
-            return readEnv('PHOTO_GALLERY_CACHE_FILE_PATH') ?? DEFAULT_CACHE_FILE_PATH;
-        },
     },
     googlePlaces: {
         get apiKey() {
@@ -135,9 +128,6 @@ export const config = {
         },
         get monthlyLimit() {
             return parseIntegerEnv('GOOGLE_PLACES_MONTHLY_LIMIT', DEFAULT_GOOGLE_PLACES_MONTHLY_LIMIT);
-        },
-        get usageFilePath() {
-            return readEnv('GOOGLE_PLACES_USAGE_FILE_PATH') ?? DEFAULT_GOOGLE_PLACES_USAGE_FILE_PATH;
         },
     },
 } as const;

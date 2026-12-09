@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const instagramGalleryPostSchema = z.object({
     id: z.string().min(1),
     permalink: z.url(),
-    imageUrl: z.url(),
+    imageUrl: z.union([z.url(), z.string().regex(/^\/api\/media\/[^\s?#]+$/)]),
     caption: z.string().nullable(),
     postedAt: z.string().nullable(),
 });

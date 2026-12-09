@@ -110,6 +110,14 @@ Use layered boundaries:
 - Model soft-delete explicitly (if required) and ensure query filters are consistent.
 - Keep Prisma access in repository/data-access layer, not scattered across app code.
 
+### Cloudflare D1 Migrations
+
+- Write all database migrations for Cloudflare D1 compatibility; do not rely on SQLite features that D1 does not support.
+- Keep migrations in `apps/backend/prisma/migrations` and compatible with the existing Prisma and Wrangler migration workflows.
+- Review generated SQL for D1 restrictions, including unsupported functions, statements, and transaction or foreign-key behavior; do not assume local SQLite success proves D1 compatibility.
+- Test new migrations against a local D1 database using Wrangler, including an upgrade from the previous schema and, when applicable, preservation of existing data.
+- Never modify an already-applied migration. Add a new migration and document rollout, backup, and data migration requirements.
+
 ## 6) Clean Code and SOLID
 
 ### Clean Code

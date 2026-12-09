@@ -1,77 +1,46 @@
-import { promises as fs } from 'fs';
-import os from 'os';
-import path from 'path';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { PrismaClient } from '@prisma/client';
+import { resetPrismaClient, setPrismaClient } from '../../database/prisma';
 import { InstagramGalleryCacheStore, type InstagramGalleryCachePayload } from './instagram-gallery-cache.store';
 
 describe('InstagramGalleryCacheStore', () => {
-    const makeTempFilePath = async () => {
-        const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ig-cache-store-'));
-        return {
-            directory,
-            filePath: path.join(directory, 'cache.json'),
-        };
-    };
+    let directory: string;
+    let client: PrismaClient;
+    const store = new InstagramGalleryCacheStore();
 
-    it('returns empty cache when file does not exist', async () => {
-        const { filePath } = await makeTempFilePath();
-        const store = new InstagramGalleryCacheStore(path.join(path.dirname(filePath), 'missing.json'));
-
-        const payload = await store.load();
-        expect(payload).toEqual({
-            posts: [],
-            updatedAt: new Date(0).toISOString(),
-            lastSuccessfulSyncAt: null,
-            lastSyncStatus: 'idle',
-            lastSyncError: null,
-        });
+    beforeEach(async () => {
+        directory = mkdtempSync(join(tmpdir(), 'ig-cache-test-'));
+        client = new PrismaClient({ datasourceUrl: `file:${join(directory, 'test.db')}` });
+        setPrismaClient(client);
+        await client.$executeRaw`CREATE TABLE "InstagramGalleryCache" ("id" TEXT PRIMARY KEY, "payload" TEXT NOT NULL)`;
     });
 
-    it('saves and loads a complete payload', async () => {
-        const { filePath } = await makeTempFilePath();
-        const store = new InstagramGalleryCacheStore(filePath);
+    afterEach(async () => {
+        await client.$disconnect();
+        resetPrismaClient();
+        rmSync(directory, { recursive: true, force: true });
+    });
 
+    it('returns an empty cache when no snapshot exists', async () => {
+        expect((await store.load()).posts).toEqual([]);
+    });
+
+    it('persists and reads the cache across store instances', async () => {
         const payload: InstagramGalleryCachePayload = {
-            posts: [
-                {
-                    id: 'p-1',
-                    permalink: 'https://instagram.com/p/abc',
-                    imageUrl: 'https://cdn.example.com/image.jpg',
-                    caption: 'Caption',
-                    postedAt: '2026-01-01T00:00:00.000Z',
-                },
-            ],
+            posts: [{ id: 'p-1', permalink: 'https://instagram.com/p/abc', imageUrl: '/api/media/gallery/image.jpg', caption: null, postedAt: null }],
             updatedAt: '2026-01-10T00:00:00.000Z',
             lastSuccessfulSyncAt: '2026-01-10T00:00:00.000Z',
             lastSyncStatus: 'success',
             lastSyncError: null,
         };
-
         await store.save(payload);
-        const loaded = await store.load();
-        expect(loaded).toEqual(payload);
+        expect(await new InstagramGalleryCacheStore().load()).toEqual(payload);
     });
 
-    it('normalizes malformed JSON payload fields', async () => {
-        const { filePath } = await makeTempFilePath();
-        await fs.writeFile(
-            filePath,
-            JSON.stringify({
-                posts: 'invalid',
-                updatedAt: 123,
-                lastSuccessfulSyncAt: 123,
-                lastSyncStatus: 'unknown',
-                lastSyncError: false,
-            }),
-            'utf8',
-        );
-
-        const store = new InstagramGalleryCacheStore(filePath);
-        const loaded = await store.load();
-
-        expect(loaded.posts).toEqual([]);
-        expect(loaded.updatedAt).toBe(new Date(0).toISOString());
-        expect(loaded.lastSuccessfulSyncAt).toBeNull();
-        expect(loaded.lastSyncStatus).toBe('idle');
-        expect(loaded.lastSyncError).toBeNull();
+    it('does not silently replace invalid cached data', async () => {
+        await client.instagramGalleryCache.create({ data: { id: 'gallery', payload: '{}' } });
+        await expect(store.load()).rejects.toThrow();
     });
 });

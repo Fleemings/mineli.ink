@@ -1,25 +1,3 @@
-# LOCAL-ONLY: backend + SQLite (no Postgres service required).
-services:
-  backend:
-    build:
-      context: ../..
-      dockerfile: apps/backend/Dockerfile
-    container_name: mineli-backend-local
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      NODE_ENV: production
-      PORT: 3000
-      DATABASE_URL: file:./dev.db
-      JWT_SECRET: ${JWT_SECRET:-change_this_secret}
-      JWT_EXPIRATION: ${JWT_EXPIRATION:-7d}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-placeholder-client-id}
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
-      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-10}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
-      R2_BASE_URL: ${R2_BASE_URL:-}
-      PHOTO_GALLERY_API_KEY: ${PHOTO_GALLERY_API_KEY:-}
-      PHOTO_GALLERY_DATASET_ID: ${PHOTO_GALLERY_DATASET_ID:-gd_lk5ns7kz21pck8jpis}
-      PHOTO_GALLERY_INSTAGRAM_URL: ${PHOTO_GALLERY_INSTAGRAM_URL:-https://www.instagram.com/mineli.ink}
+# Use the root Compose configuration when running from apps/backend.
+include:
+  - ../../docker-compose.yml

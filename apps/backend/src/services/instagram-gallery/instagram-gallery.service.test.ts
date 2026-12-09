@@ -35,7 +35,7 @@ describe('InstagramGalleryService', () => {
         const maybeStartSync = jest.spyOn(service, 'maybeStartSync').mockImplementation(() => undefined);
 
         await service.ensureInitialized();
-        expect(maybeStartSync).toHaveBeenCalledWith('bootstrap');
+        expect(maybeStartSync).toHaveBeenCalledWith('bootstrap', undefined);
     });
 
     it('triggers weekly sync when cache is stale', async () => {
@@ -54,7 +54,7 @@ describe('InstagramGalleryService', () => {
         const maybeStartSync = jest.spyOn(service, 'maybeStartSync').mockImplementation(() => undefined);
 
         await service.ensureInitialized();
-        expect(maybeStartSync).toHaveBeenCalledWith('weekly');
+        expect(maybeStartSync).toHaveBeenCalledWith('weekly', undefined);
     });
 
     it('does not trigger sync when cache has posts and is fresh', async () => {
@@ -132,5 +132,24 @@ describe('InstagramGalleryService', () => {
         expect(service.waitForSnapshotReady).toHaveBeenCalledTimes(2);
         expect(service.fetchSnapshotRecords).toHaveBeenCalledTimes(2);
         expect(records).toEqual([{ id: 'post-1' }]);
+    });
+
+    it('parses newline-delimited records returned by the scrape endpoint', async () => {
+        const service = new InstagramGalleryService() as any;
+        const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(
+            new Response('{"id":"post-1"}\n{"id":"post-2"}\n', { status: 200 }),
+        );
+        const records = await service.scrapeWithDatasetId('api-key', 'dataset-id', 'bootstrap');
+        expect(records).toEqual([{ id: 'post-1' }, { id: 'post-2' }]);
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('registers a background sync with the Worker execution context', async () => {
+        const service = new InstagramGalleryService() as any;
+        const sync = Promise.resolve();
+        service.syncFromBrightData = jest.fn().mockReturnValue(sync);
+        const waitUntil = jest.fn();
+        service.maybeStartSync('bootstrap', waitUntil);
+        expect(waitUntil).toHaveBeenCalledWith(sync);
     });
 });

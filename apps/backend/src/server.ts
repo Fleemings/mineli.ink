@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { config } from './config';
 import routes from './routes';
 import { getPrismaClient } from './database/prisma';
+import { assertSchemaReady } from './database/schema-readiness';
 import { httpErrorMiddleware } from './middleware';
 import { openApiSpec } from './openapi/spec';
 import { logger } from './utils/logger';
@@ -32,9 +33,11 @@ async function bootstrap() {
     try {
         await prisma.$connect();
         logger.info('Connected to Prisma datasource');
+        await assertSchemaReady(prisma);
+        logger.info('Prisma datasource schema is ready');
     } catch (err) {
         const message = err instanceof Error ? err.message : 'Unknown error';
-        logger.error('Prisma datasource connection error', { message });
+        logger.error('Prisma datasource initialization error', { message });
         process.exit(1);
     }
 

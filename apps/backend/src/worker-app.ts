@@ -233,7 +233,11 @@ async function mediaResponseFromR2Object(object: R2ObjectLike): Promise<Response
     return null;
 }
 
-export async function handleApiRequest(request: Request, env: WorkerEnv): Promise<Response> {
+export async function handleApiRequest(
+    request: Request,
+    env: WorkerEnv,
+    waitUntil?: (promise: Promise<void>) => void,
+): Promise<Response> {
     initializeRuntime(env);
 
     const url = new URL(request.url);
@@ -337,7 +341,7 @@ export async function handleApiRequest(request: Request, env: WorkerEnv): Promis
         }
 
         if (method === 'GET' && path === '/api/instagram-gallery') {
-            await instagramGalleryService.ensureInitialized();
+            await instagramGalleryService.ensureInitialized(waitUntil);
             const response = apiSuccessResponseSchema(instagramGalleryListSchema).parse({
                 success: true,
                 data: instagramGalleryService.list(),
