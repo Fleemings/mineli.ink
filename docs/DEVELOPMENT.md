@@ -8,50 +8,94 @@
 ## Desenvolvimento Local
 
 ```bash
-# Instalar dependências
+# Na raiz do projeto, instalar dependências e configurar o backend
 npm install
+cp apps/backend/.env.example apps/backend/.env
 
-# Backend (porta 3000)
-cd apps/backend && npm run dev
+# Edite apps/backend/.env com os valores necessários.
+# Em um terminal, inicialize o banco local e inicie o backend (porta 3000):
+cd apps/backend
+npm run prisma:generate
+npm run prisma:migrate:deploy
+npm run dev
 
-# Frontend (porta 4200)
+# Em outro terminal, a partir da raiz, inicie o frontend (porta 4200):
 cd apps/frontend && npm start
 ```
 
 O frontend faz requests para `http://localhost:3000/api` em dev.
 
-## Rodando backend com Docker (local, SQLite)
+O `DATABASE_URL="file:./dev.db"` do exemplo aponta para
+`apps/backend/prisma/dev.db`, relativo ao schema Prisma. Esse arquivo SQLite é
+local e independente dos bancos Cloudflare D1 de desenvolvimento e produção.
+As migrations criam as tabelas e inserem dados iniciais; o backend Node verifica
+se as tabelas e colunas esperadas existem antes de aceitar requisições. Essa
+verificação não substitui a conferência do histórico de migrations.
+
+Para verificar o histórico, execute `npm exec -- prisma migrate status` em
+`apps/backend`. Antes de migrar um banco existente, confirme o `DATABASE_URL`,
+faça um backup e verifique seu histórico. Não use `prisma migrate reset` para
+resolver esse erro: ele apaga os dados.
+
+## Docker local
+
+Configure `apps/backend/.env` a partir do exemplo, caso ainda não exista, e
+preencha ao menos `JWT_SECRET` e as variáveis das funcionalidades que usará.
+Não sobrescreva um `.env` existente. Na raiz do projeto:
 
 ```bash
-# 1. Criar .env na raiz
-cat > .env << EOF
-JWT_SECRET=seu_jwt_secret_seguro
-EOF
-
-# 2. Subir backend
-make up
+docker compose up --build
 ```
 
-O `docker-compose.yml` da raiz sobe apenas `backend` (porta 3000) com SQLite local
-(`DATABASE_URL=file:./dev.db`) — é uma ferramenta local, não é usada em nenhum deploy real. Continue usando `cd apps/frontend
-&& npm start` para o frontend; ele não tem Dockerfile.
+O Compose também lê o `.env` da raiz, se existir; valores de
+`apps/backend/.env` têm precedência. O Compose fixa `DATABASE_URL` para o
+SQLite no volume Docker `backend-data`, separado de `apps/backend/prisma/dev.db`
+e do D1. Na inicialização, executa `prisma migrate deploy` antes da API;
+as migrations incluem os produtos e tags iniciais. Se a migration falhar,
+o backend não é iniciado.
+
+O volume preserva os dados entre reinícios e `docker compose down`. Não use
+`docker compose down -v` ou `make clean-all` se quiser preservá-los. Antes de
+atualizar migrations em um banco existente, faça backup do volume e verifique
+o histórico. O frontend continua sendo iniciado separadamente.
+
+### Estado das integrações
+
+O contador mensal do Google Places e o cache da galeria Instagram são gravados
+no SQLite local ou no D1 correspondente, não em `.cache`. As variáveis
+`GOOGLE_PLACES_USAGE_FILE_PATH` e `PHOTO_GALLERY_CACHE_FILE_PATH` deixaram de
+ser usadas. A leitura ou gravação falha explicitamente se o banco estiver
+indisponível; o contador é atualizado atomicamente antes de chamar o Google.
+
+**Antes do deploy em produção**, aplique a migration
+`20261208230000_add_integration_state` ao D1, após backup e verificação do
+ambiente. A migration cria tabelas vazias: ela **não importa** o histórico dos
+arquivos antigos. Reconcilie o consumo do mês atual com o Google Cloud e
+registre-o em `GooglePlacesUsage` antes de liberar requisições. Configure também
+quotas e alertas no Google Cloud: o contador da aplicação não contabiliza
+chamadas externas ou anteriores à migração.
+
+O cache antigo de Instagram também não é importado automaticamente. Preserve-o
+antes da migração; o novo cache começará vazio até uma sincronização ou
+importação de snapshot bem-sucedida. Instabilidades de provedores externos ainda
+podem acontecer e devem ser monitoradas.
 
 ### Deploy real
 
-- **Frontend**: Cloudflare Pages (build estático via `ng build`, sem container).
-- **Backend**: DigitalOcean App Platform (builda `apps/backend/Dockerfile`
-  diretamente; ver `.do/app.dev.yaml` / `.do/app.prod.yaml` e
-  `.github/workflows/deploy.yml`).
+- **Frontend e API**: Cloudflare Worker com D1, conforme o `README.md` e
+  `.github/workflows/deploy.yml`. O deploy D1 aplica migrations separadamente;
+  o banco SQLite local não altera os bancos remotos.
 
 ## Variáveis de Ambiente
 
-Criar `.env` na raiz do projeto:
+Configure `apps/backend/.env` a partir de `apps/backend/.env.example`. No
+Docker, `DATABASE_URL`, `NODE_ENV` e `PORT` são definidos pelo Compose:
 
 | Variável | Descrição | Default |
 |----------|-----------|---------|
-| `DATABASE_URL` | URL do banco local SQLite | `file:./dev.db` |
-| `JWT_SECRET` | Segredo JWT | change_this_secret |
-| `JWT_EXPIRATION` | Expiração do token JWT | 7d |
+| `DATABASE_URL` | URL do banco SQLite; no Docker, `file:/data/dev.db` | sem default |
+| `JWT_SECRET` | Segredo JWT | obrigatório |
+| `JWT_EXPIRATION` | Expiração do token JWT | obrigatório |
 | `GOOGLE_CLIENT_ID` | Client ID OAuth Google | obrigatório para login Google |
 | `BCRYPT_ROUNDS` | Custo do hash da senha | 10 |
 | `R2_BASE_URL` | URL pública base do bucket R2 das imagens de flashes (ex.: `https://pub-xxx.r2.dev`) | vazio |
@@ -78,11 +122,22 @@ make logs
 docker compose logs backend
 ```
 
-**Rebuild total:**
+**Rebuild sem remover dados:**
 ```bash
-make clean-all
-make up
+docker compose up --build
 ```
 
 **Erro de banco local:**
-Verifique se `DATABASE_URL` está no formato SQLite (`file:./dev.db`).
+Confirme o arquivo apontado por `DATABASE_URL` e, em `apps/backend`, execute
+`npm exec -- prisma migrate status`. Para um banco local novo ou vazio, execute
+`npm run prisma:migrate:deploy`. Para um banco existente, faça backup e avalie
+o histórico antes de aplicar migrations.
+
+**Instagram: Bright Data retorna 502:**
+O código HTTP indica falha no gateway ou no serviço upstream da Bright Data,
+não identifica por si só a causa. Confira o status e os logs do provedor, a
+configuração de `PHOTO_GALLERY_DATASET_ID` e a disponibilidade do dataset.
+O backend preserva os posts já carregados e registra a falha; se não houver
+cache, a galeria permanece vazia até uma sincronização bem-sucedida. Não repita
+automaticamente a requisição de scraping sem confirmar a política de cobrança
+e idempotência do provedor.

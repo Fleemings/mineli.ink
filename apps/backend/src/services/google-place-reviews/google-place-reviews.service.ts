@@ -34,7 +34,7 @@ export class GooglePlaceReviewsService {
     private static readonly SEARCH_FIELD_MASK = 'places.id,places.displayName';
     private static readonly DETAILS_FIELD_MASK = 'id,displayName,rating,userRatingCount,reviews';
 
-    private readonly usageStore = new GooglePlacesUsageStore(config.googlePlaces.usageFilePath);
+    private readonly usageStore = new GooglePlacesUsageStore();
     private resolvedPlaceId: string | null = null;
 
     async list(): Promise<GooglePlaceReviewsPayload> {
@@ -161,7 +161,8 @@ export class GooglePlaceReviewsService {
                     : null;
 
             const commentImageUrl = this.pickString([
-                this.pickStringFromNestedArray(record, 'photos', ['googleMapsUri', 'name', 'url']),
+                this.pickStringFromNestedArray(record, 'photos', ['photoUri']),
+                this.pickStringFromNestedArray(record, 'photos', ['url', 'src']),
                 this.pickStringFromNestedArray(record, 'images', ['url', 'src']),
             ]);
 
@@ -181,8 +182,7 @@ export class GooglePlaceReviewsService {
     private async getUsageSnapshot(): Promise<UsageSnapshot> {
         const limit = Math.max(1, config.googlePlaces.monthlyLimit);
         const month = this.currentMonthKey();
-        const usage = await this.usageStore.load();
-        const used = usage.month === month ? usage.count : 0;
+        const used = await this.usageStore.count(month);
         return {
             limit,
             used,
@@ -192,22 +192,18 @@ export class GooglePlaceReviewsService {
     }
 
     private async consumeQuota(units: number): Promise<UsageSnapshot> {
-        const usage = await this.getUsageSnapshot();
-        if (usage.used + units > usage.limit) {
+        const limit = Math.max(1, config.googlePlaces.monthlyLimit);
+        const month = this.currentMonthKey();
+        const used = await this.usageStore.consume(month, units, limit);
+        if (used === null) {
             throw new AppError(HTTP_STATUS.TOO_MANY_REQUESTS, ERROR_MESSAGES.GOOGLE_PLACES_QUOTA_EXCEEDED);
         }
 
-        const nextUsed = usage.used + units;
-        await this.usageStore.save({
-            month: usage.month,
-            count: nextUsed,
-            updatedAt: new Date().toISOString(),
-        });
-
         return {
-            ...usage,
-            used: nextUsed,
-            remaining: Math.max(0, usage.limit - nextUsed),
+            limit,
+            month,
+            used,
+            remaining: Math.max(0, limit - used),
         };
     }
 

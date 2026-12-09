@@ -13,7 +13,6 @@
       <p class="reviews__status">{{ 'reviews.empty' | translate }}</p>
     } @else {
       <div class="reviews__meta">
-        <p class="reviews__place">{{ placeName() }}</p>
         @if (placeRating() !== null) {
           <p class="reviews__rating">
             {{ 'reviews.ratingSummary' | translate: { rating: placeRating() ?? 0, count: totalRatings() ?? 0 } }}
@@ -28,16 +27,15 @@
               <div class="reviews__grid">
                 @for (review of slide; track review.authorName + review.publishedAt + review.comment) {
                   <article class="reviews__card">
-                    <header class="reviews__card-header">
+                    <header class="reviews__card-head">
                       <p class="reviews__author">{{ review.authorName }}</p>
+                      <div class="reviews__stars" [attr.aria-label]="'reviews.ratingAria' | translate: { rating: review.rating }">
+                        @for (_ of starArray(review.rating); track $index) {
+                          <span class="reviews__star" aria-hidden="true">★</span>
+                        }
+                      </div>
                       <p class="reviews__time">{{ review.relativeTimeDescription }}</p>
                     </header>
-
-                    <div class="reviews__stars" [attr.aria-label]="'reviews.ratingAria' | translate: { rating: review.rating }">
-                      @for (_ of starArray(review.rating); track $index) {
-                        <span class="reviews__star" aria-hidden="true">★</span>
-                      }
-                    </div>
 
                     <p class="reviews__comment">{{ review.comment }}</p>
 

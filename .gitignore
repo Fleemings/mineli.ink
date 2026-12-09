@@ -91,3 +91,5 @@ coverage/
 # Docker local data
 # =============================================================================
 /backups/
+
+apps/backend/prisma/dev.db

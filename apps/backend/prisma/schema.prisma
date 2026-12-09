@@ -85,3 +85,13 @@ model ProductTag {
   @@index([tagId])
   @@map("product_tag")
 }
+
+model GooglePlacesUsage {
+  month String @id
+  count Int
+}
+
+model InstagramGalleryCache {
+  id      String @id
+  payload String
+}

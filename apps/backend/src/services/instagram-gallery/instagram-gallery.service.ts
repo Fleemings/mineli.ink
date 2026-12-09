@@ -34,65 +34,65 @@ export class InstagramGalleryService {
     private lastSyncError: string | null = null;
     private weeklySyncTimer: NodeJS.Timeout | null = null;
 
-    private readonly cacheStore = new InstagramGalleryCacheStore(config.photoGallery.cacheFilePath);
+    private readonly cacheStore = new InstagramGalleryCacheStore();
     private readonly mediaStorage = new InstagramGalleryMediaStorageService();
 
     list(): readonly InstagramGalleryPost[] {
         return this.posts;
     }
 
-    async ensureInitialized(): Promise<void> {
+    async ensureInitialized(waitUntil?: (promise: Promise<void>) => void): Promise<void> {
         await this.loadCacheIfNeeded();
 
         if (this.posts.length === 0) {
-            this.maybeStartSync('bootstrap');
+            this.maybeStartSync('bootstrap', waitUntil);
             return;
         }
 
-        async importSnapshot(snapshotId: string): Promise<{
-            snapshotId: string;
-            fetched: number;
-            normalized: number;
-            inserted: number;
-            cached: number;
-        }> {
-            const apiKey = config.photoGallery.apiKey;
-            if (!apiKey) {
-                throw new Error(ERROR_MESSAGES.PHOTO_GALLERY_NOT_CONFIGURED);
-            }
-
-            await this.loadCacheIfNeeded();
-
-            const rawRecords = await this.fetchSnapshotRecordsWithFallback(apiKey, snapshotId);
-            const normalizedPosts = this.normalizeRecords(rawRecords);
-            const postsWithStableMedia = await this.mediaStorage.persistMany(normalizedPosts);
-            const inserted = this.mergeNewPosts(postsWithStableMedia);
-
-            this.lastSuccessfulSyncAt = new Date().toISOString();
-            this.lastSyncStatus = 'success';
-            this.lastSyncError = null;
-            await this.persistCache();
-
-            logger.info('Instagram gallery snapshot imported by admin endpoint', {
-                snapshotId,
-                fetched: rawRecords.length,
-                normalized: normalizedPosts.length,
-                inserted,
-                cached: this.posts.length,
-            });
-
-            return {
-                snapshotId,
-                fetched: rawRecords.length,
-                normalized: normalizedPosts.length,
-                inserted,
-                cached: this.posts.length,
-            };
-        }
-
         if (this.isCacheStaleForCurrentWeek()) {
-            this.maybeStartSync('weekly');
+            this.maybeStartSync('weekly', waitUntil);
         }
+    }
+
+    async importSnapshot(snapshotId: string): Promise<{
+        snapshotId: string;
+        fetched: number;
+        normalized: number;
+        inserted: number;
+        cached: number;
+    }> {
+        const apiKey = config.photoGallery.apiKey;
+        if (!apiKey) {
+            throw new Error(ERROR_MESSAGES.PHOTO_GALLERY_NOT_CONFIGURED);
+        }
+
+        await this.loadCacheIfNeeded();
+
+        const rawRecords = await this.fetchSnapshotRecordsWithFallback(apiKey, snapshotId);
+        const normalizedPosts = this.normalizeRecords(rawRecords);
+        const postsWithStableMedia = await this.mediaStorage.persistMany(normalizedPosts);
+        const inserted = this.mergeNewPosts(postsWithStableMedia);
+
+        this.lastSuccessfulSyncAt = new Date().toISOString();
+        this.lastSyncStatus = 'success';
+        this.lastSyncError = null;
+        await this.persistCache();
+
+        logger.info('Instagram gallery snapshot imported by admin endpoint', {
+            snapshotId,
+            fetched: rawRecords.length,
+            normalized: normalizedPosts.length,
+            inserted,
+            cached: this.posts.length,
+        });
+
+        return {
+            snapshotId,
+            fetched: rawRecords.length,
+            normalized: normalizedPosts.length,
+            inserted,
+            cached: this.posts.length,
+        };
     }
 
     startWeeklySyncJob(): void {
@@ -134,7 +134,7 @@ export class InstagramGalleryService {
         });
     }
 
-    private maybeStartSync(mode: SyncMode): void {
+    private maybeStartSync(mode: SyncMode, waitUntil?: (promise: Promise<void>) => void): void {
         if (this.isSyncing) {
             return;
         }
@@ -149,7 +149,16 @@ export class InstagramGalleryService {
         }
 
         this.lastSyncRequestedAt = now;
-        void this.syncFromBrightData(mode);
+        const sync = this.syncFromBrightData(mode);
+        if (waitUntil) {
+            waitUntil(sync);
+        } else {
+            void sync.catch((error: unknown) => {
+                logger.error('Instagram gallery sync could not persist its state', {
+                    message: error instanceof Error ? error.message : 'Unknown error',
+                });
+            });
+        }
     }
 
     private async syncFromBrightData(mode: SyncMode): Promise<void> {
@@ -254,7 +263,7 @@ export class InstagramGalleryService {
             throw new Error(`Bright Data scrape failed (${scrapeResponse.status}): ${detail}`);
         }
 
-        const scrapePayload = (await scrapeResponse.json()) as unknown;
+        const scrapePayload = await this.parseSnapshotPayload(scrapeResponse);
         return this.resolveRecordsPayload(apiKey, scrapePayload);
     }
 

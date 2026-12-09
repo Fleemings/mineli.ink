@@ -256,7 +256,7 @@ export const openApiSpec = {
                 properties: {
                     id: { type: 'string', minLength: 1 },
                     permalink: { type: 'string', format: 'uri' },
-                    imageUrl: { type: 'string', format: 'uri' },
+                    imageUrl: { type: 'string', description: 'Absolute image URL or a relative /api/media/ path.' },
                     caption: { type: ['string', 'null'] },
                     postedAt: { type: ['string', 'null'], format: 'date-time' },
                 },

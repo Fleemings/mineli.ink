@@ -21,7 +21,7 @@ gsap.registerPlugin(ScrollTrigger);
 })
 export class SectionScrollNavigationDirective {
   private static readonly SCROLL_DURATION_MS = 620;
-  private static readonly HEADER_GAP_PX = 0;
+  private static readonly HEADER_GAP_PX = 5;
 
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
