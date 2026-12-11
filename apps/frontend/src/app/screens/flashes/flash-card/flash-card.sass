@@ -13,11 +13,10 @@
   position: relative
   display: block
   width: 100%
-  aspect-ratio: 1 / 1
   border: 0
   padding: 0
   margin: 0
-  background: var(--color-control-background)
+  box-shadow: 1px 0 6px 2px #dadada
   cursor: pointer
   -webkit-tap-highlight-color: transparent
   touch-action: manipulation
@@ -31,14 +30,14 @@
 
 .flash-card__image
   width: 100%
-  height: 100%
-  object-fit: cover
+  height: auto
   display: block
   transition: transform 0.22s ease
+  object-fit: contain
 
 @media (hover: hover) and (pointer: fine)
   .flash-card:hover .flash-card__image
-    transform: scale(1.06)
+    transform: scale(1.03)
 
 @media (prefers-reduced-motion: reduce)
   .flash-card,
