@@ -3,6 +3,7 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { InstagramGalleryService } from '../../core/services/instagram-gallery/instagram-gallery.service';
 import { InstagramGalleryPost } from '../../core/api/openapi.types';
 import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.directive';
+import { clampSlideIndex } from '../../shared/utils/carousel.utils';
 
 const INSTAGRAM_DISPLAY_LIMIT = 30;
 const POSTS_PER_SLIDE = 17;
@@ -112,13 +113,9 @@ export class LandingArtGallery {
     effect(() => {
       const total = this.totalSlides();
       const current = this.currentSlideIndexSignal();
-      if (total === 0 && current !== 0) {
-        this.currentSlideIndexSignal.set(0);
-        return;
-      }
-
-      if (total > 0 && current >= total) {
-        this.currentSlideIndexSignal.set(total - 1);
+      const clampedIndex = clampSlideIndex(current, total);
+      if (current !== clampedIndex) {
+        this.currentSlideIndexSignal.set(clampedIndex);
       }
     });
   }

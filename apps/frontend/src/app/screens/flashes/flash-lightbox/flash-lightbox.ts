@@ -11,7 +11,11 @@ import {
   viewChild
 } from '@angular/core';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
-import { trapDialogFocus } from '../dialog-focus-trap.util';
+import {
+  closeDialogElement,
+  handleDialogKeydown,
+  restoreDialogFocus
+} from '../dialog.utils';
 import { Flash } from '../flashes.model';
 import { RequestCtaButton } from '../../../shared/components/request-cta-button/request-cta-button';
 
@@ -75,32 +79,14 @@ export class FlashLightbox {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.dismiss();
-      return;
-    }
-
-    if (event.key === 'Tab') {
-      const dialogEl = this.dialogElement();
-      if (dialogEl) {
-        trapDialogFocus(event, dialogEl, this.document);
-      }
+    const dialogEl = this.dialogElement();
+    if (dialogEl) {
+      handleDialogKeydown(event, dialogEl, this.document, () => this.dismiss());
     }
   }
 
   protected dismiss(): void {
-    const dialogEl = this.dialogElement();
-    if (!dialogEl?.open) {
-      return;
-    }
-
-    if (typeof dialogEl.close === 'function') {
-      dialogEl.close();
-    } else {
-      dialogEl.removeAttribute('open');
-      this.onDialogClosed();
-    }
+    closeDialogElement(this.dialogElement(), () => this.onDialogClosed());
   }
 
   protected onRequestClicked(): void {
@@ -141,23 +127,11 @@ export class FlashLightbox {
   }
 
   private closeDialog(): void {
-    const dialogEl = this.dialogElement();
-    if (!dialogEl?.open) {
-      return;
-    }
-
-    if (typeof dialogEl.close === 'function') {
-      dialogEl.close();
-    } else {
-      dialogEl.removeAttribute('open');
-    }
+    closeDialogElement(this.dialogElement());
   }
 
   private restoreFocus(): void {
-    if (this.isBrowser) {
-      this.document.body.style.overflow = '';
-    }
-    this.previouslyFocusedElement?.focus();
+    restoreDialogFocus(this.document, this.isBrowser, this.previouslyFocusedElement);
     this.previouslyFocusedElement = null;
   }
 }

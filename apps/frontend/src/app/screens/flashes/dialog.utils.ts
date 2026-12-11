@@ -34,3 +34,44 @@ export function trapDialogFocus(event: KeyboardEvent, dialogEl: HTMLElement, doc
     first.focus();
   }
 }
+
+export function handleDialogKeydown(
+  event: KeyboardEvent,
+  dialogEl: HTMLElement,
+  doc: Document,
+  dismiss: () => void
+): void {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    dismiss();
+  } else if (event.key === 'Tab') {
+    trapDialogFocus(event, dialogEl, doc);
+  }
+}
+
+export function closeDialogElement(
+  dialogEl: HTMLDialogElement | undefined,
+  onFallbackClose?: () => void
+): void {
+  if (!dialogEl?.open) {
+    return;
+  }
+
+  if (typeof dialogEl.close === 'function') {
+    dialogEl.close();
+  } else {
+    dialogEl.removeAttribute('open');
+    onFallbackClose?.();
+  }
+}
+
+export function restoreDialogFocus(
+  doc: Document,
+  isBrowser: boolean,
+  previouslyFocusedElement: HTMLElement | null
+): void {
+  if (isBrowser) {
+    doc.body.style.overflow = '';
+  }
+  previouslyFocusedElement?.focus();
+}

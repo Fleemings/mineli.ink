@@ -19,7 +19,11 @@ import {
   email as emailValidator
 } from '@angular/forms/signals';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
-import { trapDialogFocus } from '../dialog-focus-trap.util';
+import {
+  closeDialogElement,
+  handleDialogKeydown,
+  restoreDialogFocus
+} from '../dialog.utils';
 import { Flash, FlashRequestPayload } from '../flashes.model';
 import { AvailabilitySelector } from '../../../shared/components/availability-selector/availability-selector';
 import {
@@ -128,17 +132,9 @@ export class FlashRequestModal {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.dismiss();
-      return;
-    }
-
-    if (event.key === 'Tab') {
-      const dialogEl = this.dialogElement();
-      if (dialogEl) {
-        trapDialogFocus(event, dialogEl, this.document);
-      }
+    const dialogEl = this.dialogElement();
+    if (dialogEl) {
+      handleDialogKeydown(event, dialogEl, this.document, () => this.dismiss());
     }
   }
 
@@ -172,17 +168,7 @@ export class FlashRequestModal {
   }
 
   protected dismiss(): void {
-    const dialogEl = this.dialogElement();
-    if (!dialogEl?.open) {
-      return;
-    }
-
-    if (typeof dialogEl.close === 'function') {
-      dialogEl.close();
-    } else {
-      dialogEl.removeAttribute('open');
-      this.onDialogClosed();
-    }
+    closeDialogElement(this.dialogElement(), () => this.onDialogClosed());
   }
 
   resetForm(): void {
@@ -243,23 +229,11 @@ export class FlashRequestModal {
   }
 
   private closeDialog(): void {
-    const dialogEl = this.dialogElement();
-    if (!dialogEl?.open) {
-      return;
-    }
-
-    if (typeof dialogEl.close === 'function') {
-      dialogEl.close();
-    } else {
-      dialogEl.removeAttribute('open');
-    }
+    closeDialogElement(this.dialogElement());
   }
 
   private restoreFocus(): void {
-    if (this.isBrowser) {
-      this.document.body.style.overflow = '';
-    }
-    this.previouslyFocusedElement?.focus();
+    restoreDialogFocus(this.document, this.isBrowser, this.previouslyFocusedElement);
     this.previouslyFocusedElement = null;
   }
 }
