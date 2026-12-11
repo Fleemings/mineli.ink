@@ -16,8 +16,6 @@ describe('config', () => {
     it('uses defaults for optional values', () => {
         expect(config.port).toBe(3000);
         expect(config.cors.origin).toBe('*');
-        expect(config.photoGallery.datasetId).toBe('gd_lk5ns7kz21pck8jpis');
-        expect(config.photoGallery.instagramUrl).toBe('https://www.instagram.com/mineli.ink');
         expect(config.googlePlaces.textQuery).toBe('Mineli Silva Tattoo');
         expect(config.googlePlaces.monthlyLimit).toBe(900);
     });
@@ -44,6 +42,18 @@ describe('config', () => {
 
         expect(config.googlePlaces.apiKey).toBe('legacy-key');
         expect(config.googlePlaces.placeId).toBe('legacy-place-id');
+    });
+
+    it('prefers the secret bindings for the gallery dataset and Google place', () => {
+        setRuntimeEnv({
+            PHOTO_GALLERY_DATASET_ID_SECRET: ' secret-dataset ',
+            PHOTO_GALLERY_DATASET_ID: 'legacy-dataset',
+            GOOGLE_PLACES_PLACE_ID_SECRET: ' secret-place ',
+            GOOGLE_PLACES_PLACE_ID: 'legacy-place',
+        });
+
+        expect(config.photoGallery.datasetId).toBe('secret-dataset');
+        expect(config.googlePlaces.placeId).toBe('secret-place');
     });
 
     it('falls back to integer default for invalid numeric values', () => {

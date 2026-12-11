@@ -32,10 +32,6 @@ export const flashRequestSchema = z.object({
     description: z.string().trim().max(1000).optional().default(''),
 });
 
-export const flashRequestParamsSchema = z.object({
-    flashId: z.string().min(1),
-});
-
 export type FlashStatus = z.infer<typeof flashStatusSchema>;
 export type Flash = z.infer<typeof flashSchema>;
 export type FlashTheme = z.infer<typeof flashThemeSchema>;

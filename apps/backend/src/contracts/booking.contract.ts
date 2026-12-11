@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-export const AVAILABLE_BOOKING_WEEKDAYS: ReadonlySet<number> = new Set([2, 3, 5, 6]);
-
 // File upload constraints for `POST /booking/submit` (multipart/form-data). Mirrors
 // the frontend's own limits (see file-upload.model.ts) so both sides agree without
 // either one being the other's source of truth over the network.

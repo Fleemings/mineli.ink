@@ -117,6 +117,8 @@ Use layered boundaries:
 - Review generated SQL for D1 restrictions, including unsupported functions, statements, and transaction or foreign-key behavior; do not assume local SQLite success proves D1 compatibility.
 - Test new migrations against a local D1 database using Wrangler, including an upgrade from the previous schema and, when applicable, preservation of existing data.
 - Never modify an already-applied migration. Add a new migration and document rollout, backup, and data migration requirements.
+- Always create a rollback for every migration (for example a paired `down.sql` kept next to the migration) that restores the previous schema and data, and keep it D1 compatible.
+- Test each rollback against a local D1 database using Wrangler, and document it in the migration notes. If a migration cannot be fully reversed (for example data loss), state this explicitly with the backup and recovery steps.
 
 ## 6) Clean Code and SOLID
 

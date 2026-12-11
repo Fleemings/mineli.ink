@@ -3,6 +3,7 @@ import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.d
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { GooglePlaceReviewsService } from '../../core/services/google-place-reviews/google-place-reviews.service';
 import { GooglePlaceReview } from '../../core/api/openapi.types';
+import { clampSlideIndex } from '../../shared/utils/carousel.utils';
 
 const REVIEWS_PER_SLIDE = 3;
 
@@ -41,13 +42,9 @@ export class Reviews {
     effect(() => {
       const total = this.totalSlides();
       const current = this.currentSlideIndexSignal();
-      if (total === 0 && current !== 0) {
-        this.currentSlideIndexSignal.set(0);
-        return;
-      }
-
-      if (total > 0 && current >= total) {
-        this.currentSlideIndexSignal.set(total - 1);
+      const clampedIndex = clampSlideIndex(current, total);
+      if (current !== clampedIndex) {
+        this.currentSlideIndexSignal.set(clampedIndex);
       }
     });
   }

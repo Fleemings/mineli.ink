@@ -5,12 +5,6 @@ export const validationErrorSchema = z.object({
     message: z.string().min(1),
 });
 
-export const apiErrorResponseSchema = z.object({
-    success: z.literal(false),
-    error: z.string().min(1),
-    errors: z.array(validationErrorSchema).optional(),
-});
-
 export function apiSuccessResponseSchema<T extends z.ZodTypeAny>(dataSchema: T) {
     return z.object({
         success: z.literal(true),

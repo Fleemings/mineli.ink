@@ -1,6 +1,11 @@
 import { vi } from 'vitest';
 
-import { trapDialogFocus } from './dialog-focus-trap.util';
+import {
+  closeDialogElement,
+  handleDialogKeydown,
+  restoreDialogFocus,
+  trapDialogFocus
+} from './dialog.utils';
 
 function createDialogFixture(): {
   dialog: HTMLElement;
@@ -53,5 +58,43 @@ describe('trapDialogFocus', () => {
     trapDialogFocus(event, dialog, document);
 
     expect(preventDefaultSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('handleDialogKeydown', () => {
+  it('dismisses the dialog and prevents the default Escape behavior', () => {
+    const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    const dismiss = vi.fn();
+
+    handleDialogKeydown(event, document.createElement('dialog'), document, dismiss);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(dismiss).toHaveBeenCalledOnce();
+  });
+});
+
+describe('closeDialogElement', () => {
+  it('removes the open attribute and invokes the fallback callback', () => {
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    const onFallbackClose = vi.fn();
+
+    closeDialogElement(dialog, onFallbackClose);
+
+    expect(dialog.open).toBe(false);
+    expect(onFallbackClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe('restoreDialogFocus', () => {
+  it('restores focus and clears the browser scroll lock', () => {
+    const button = document.createElement('button');
+    document.body.append(button);
+    document.body.style.overflow = 'hidden';
+
+    restoreDialogFocus(document, true, button);
+
+    expect(document.body.style.overflow).toBe('');
+    expect(document.activeElement).toBe(button);
   });
 });
