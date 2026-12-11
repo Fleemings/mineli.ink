@@ -11,7 +11,6 @@ const PERIODIC_SYNC_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000;
 const CACHE_STALE_AFTER_MS = PERIODIC_SYNC_INTERVAL_MS;
 const MAX_CACHED_POSTS = 300;
 const INSTAGRAM_FETCH_LIMIT = 30;
-const DEFAULT_BRIGHT_DATA_DATASET_ID = 'gd_lk5ns7kz21pck8jpis';
 const RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000;
 const SNAPSHOT_POLL_DELAY_MS = 2500;
 const SNAPSHOT_POLL_MAX_ATTEMPTS = 30;
@@ -51,6 +50,36 @@ export class InstagramGalleryService {
 
         if (this.isCacheStaleForCurrentWeek()) {
             this.maybeStartSync('weekly', waitUntil);
+        }
+    }
+
+    async listCached(): Promise<readonly InstagramGalleryPost[]> {
+        const cached = await this.cacheStore.load();
+        this.posts = cached.posts.slice(0, MAX_CACHED_POSTS);
+        this.lastSuccessfulSyncAt = cached.lastSuccessfulSyncAt;
+        this.lastSyncStatus = cached.lastSyncStatus;
+        this.lastSyncError = cached.lastSyncError;
+        this.cacheLoaded = true;
+
+        logger.info('Instagram gallery cache loaded', {
+            cached: this.posts.length,
+            updatedAt: cached.updatedAt,
+            lastSuccessfulSyncAt: this.lastSuccessfulSyncAt,
+            lastSyncStatus: this.lastSyncStatus,
+        });
+        return this.posts;
+    }
+
+    async runScheduledSync(): Promise<void> {
+        await this.listCached();
+
+        if (this.posts.length === 0) {
+            await this.syncFromBrightData('bootstrap');
+            return;
+        }
+
+        if (this.isCacheStaleForCurrentWeek()) {
+            await this.syncFromBrightData('weekly');
         }
     }
 
@@ -119,19 +148,7 @@ export class InstagramGalleryService {
             return;
         }
 
-        const cached = await this.cacheStore.load();
-        this.posts = cached.posts.slice(0, MAX_CACHED_POSTS);
-        this.lastSuccessfulSyncAt = cached.lastSuccessfulSyncAt;
-        this.lastSyncStatus = cached.lastSyncStatus;
-        this.lastSyncError = cached.lastSyncError;
-        this.cacheLoaded = true;
-
-        logger.info('Instagram gallery cache loaded', {
-            cached: this.posts.length,
-            updatedAt: cached.updatedAt,
-            lastSuccessfulSyncAt: this.lastSuccessfulSyncAt,
-            lastSyncStatus: this.lastSyncStatus,
-        });
+        await this.listCached();
     }
 
     private maybeStartSync(mode: SyncMode, waitUntil?: (promise: Promise<void>) => void): void {
@@ -211,25 +228,11 @@ export class InstagramGalleryService {
 
     private async fetchBrightDataRecords(apiKey: string, mode: SyncMode): Promise<readonly unknown[]> {
         const configuredDatasetId = config.photoGallery.datasetId;
-        try {
-            return await this.scrapeWithDatasetId(apiKey, configuredDatasetId, mode);
-        } catch (error) {
-            const shouldRetryWithDefaultDataset =
-                configuredDatasetId !== DEFAULT_BRIGHT_DATA_DATASET_ID &&
-                error instanceof Error &&
-                /dataset does not exist/i.test(error.message);
-
-            if (!shouldRetryWithDefaultDataset) {
-                throw error;
-            }
-
-            logger.warn('Instagram gallery sync failed for configured dataset id; retrying fallback dataset id', {
-                configuredDatasetId,
-                fallbackDatasetId: DEFAULT_BRIGHT_DATA_DATASET_ID,
-            });
-
-            return this.scrapeWithDatasetId(apiKey, DEFAULT_BRIGHT_DATA_DATASET_ID, mode);
+        if (!configuredDatasetId) {
+            throw new Error('Instagram gallery dataset ID is not configured.');
         }
+
+        return this.scrapeWithDatasetId(apiKey, configuredDatasetId, mode);
     }
 
     private async scrapeWithDatasetId(
@@ -237,6 +240,11 @@ export class InstagramGalleryService {
         datasetId: string,
         mode: SyncMode,
     ): Promise<readonly unknown[]> {
+        const instagramUrl = config.photoGallery.instagramUrl;
+        if (!instagramUrl) {
+            throw new Error('Instagram gallery URL is not configured.');
+        }
+
         const scrapeResponse = await fetch(this.buildScrapeUrl(datasetId), {
             method: 'POST',
             headers: {
@@ -246,7 +254,7 @@ export class InstagramGalleryService {
             body: JSON.stringify({
                 input: [
                     {
-                        url: config.photoGallery.instagramUrl,
+                        url: instagramUrl,
                         num_of_posts: INSTAGRAM_FETCH_LIMIT,
                         post_type: 'post',
                         start_date: '',

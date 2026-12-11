@@ -21,6 +21,7 @@ jest.mock('../../utils/logger', () => ({
 }));
 
 import { InstagramGalleryService } from './instagram-gallery.service';
+import { config } from '../../config';
 
 describe('InstagramGalleryService', () => {
     afterEach(() => {
@@ -142,6 +143,24 @@ describe('InstagramGalleryService', () => {
         const records = await service.scrapeWithDatasetId('api-key', 'dataset-id', 'bootstrap');
         expect(records).toEqual([{ id: 'post-1' }, { id: 'post-2' }]);
         expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports a missing dataset ID without starting a scrape', async () => {
+        jest.replaceProperty(config.photoGallery, 'datasetId', undefined);
+        const fetchSpy = jest.spyOn(global, 'fetch');
+
+        await expect(new InstagramGalleryService()['fetchBrightDataRecords']('api-key', 'bootstrap'))
+            .rejects.toThrow('Instagram gallery dataset ID is not configured.');
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('reports a missing Instagram URL without starting a scrape', async () => {
+        jest.replaceProperty(config.photoGallery, 'instagramUrl', undefined);
+        const fetchSpy = jest.spyOn(global, 'fetch');
+
+        await expect(new InstagramGalleryService()['scrapeWithDatasetId']('api-key', 'dataset-id', 'bootstrap'))
+            .rejects.toThrow('Instagram gallery URL is not configured.');
+        expect(fetchSpy).not.toHaveBeenCalled();
     });
 
     it('registers a background sync with the Worker execution context', async () => {

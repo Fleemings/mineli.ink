@@ -100,6 +100,18 @@ Docker, `DATABASE_URL`, `NODE_ENV` e `PORT` são definidos pelo Compose:
 | `BCRYPT_ROUNDS` | Custo do hash da senha | 10 |
 | `R2_BASE_URL` | URL pública base do bucket R2 das imagens de flashes (ex.: `https://pub-xxx.r2.dev`) | vazio |
 
+No Worker de dev, configure `GOOGLE_PLACES_PLACE_ID_SECRET` e
+`PHOTO_GALLERY_DATASET_ID_SECRET` como secrets no Cloudflare. Esses nomes têm
+prioridade sobre as variáveis legadas `GOOGLE_PLACES_PLACE_ID` e
+`PHOTO_GALLERY_DATASET_ID`, ainda usadas na configuração de produção. Para
+migrar produção, crie os secrets correspondentes antes de remover as variáveis
+legadas do Wrangler. O `database_id` continua no binding D1 do Wrangler: um
+secret de texto não substitui esse binding.
+
+Para sincronizar o Instagram, configure também `PHOTO_GALLERY_INSTAGRAM_URL`.
+Sem o dataset ID ou a URL, a sincronização registra um erro e não inicia uma
+coleta; ela não tenta um dataset alternativo.
+
 ## Lint e Formatação (Frontend)
 
 ```bash

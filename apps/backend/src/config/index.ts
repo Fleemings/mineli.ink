@@ -12,10 +12,12 @@ export type AppRuntimeEnv = Partial<{
     R2_BASE_URL: string;
     PHOTO_GALLERY_API_KEY: string;
     PHOTO_GALLERY_DATASET_ID: string;
+    PHOTO_GALLERY_DATASET_ID_SECRET: string;
     PHOTO_GALLERY_INSTAGRAM_URL: string;
     GOOGLE_PLACES_API_KEY: string;
     GOOGLE_API_KEY: string;
     GOOGLE_PLACES_PLACE_ID: string;
+    GOOGLE_PLACES_PLACE_ID_SECRET: string;
     GOOGLE_PLACE_ID: string;
     GOOGLE_PLACES_TEXT_QUERY: string;
     GOOGLE_PLACES_MONTHLY_LIMIT: string;
@@ -52,8 +54,6 @@ function parseIntegerEnv(name: keyof AppRuntimeEnv, fallback: number): number {
     return Number.isNaN(parsed) ? fallback : parsed;
 }
 
-const DEFAULT_INSTAGRAM_DATASET_ID = 'gd_lk5ns7kz21pck8jpis';
-const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/mineli.ink';
 const DEFAULT_GOOGLE_PLACES_TEXT_QUERY = 'Mineli Silva Tattoo';
 const DEFAULT_GOOGLE_PLACES_MONTHLY_LIMIT = 900;
 
@@ -110,10 +110,10 @@ export const config = {
             return readEnv('PHOTO_GALLERY_API_KEY');
         },
         get datasetId() {
-            return readEnv('PHOTO_GALLERY_DATASET_ID') ?? DEFAULT_INSTAGRAM_DATASET_ID;
+            return readEnv('PHOTO_GALLERY_DATASET_ID_SECRET') ?? readEnv('PHOTO_GALLERY_DATASET_ID');
         },
         get instagramUrl() {
-            return readEnv('PHOTO_GALLERY_INSTAGRAM_URL') ?? DEFAULT_INSTAGRAM_URL;
+            return readEnv('PHOTO_GALLERY_INSTAGRAM_URL');
         },
     },
     googlePlaces: {
@@ -121,7 +121,7 @@ export const config = {
             return readEnv('GOOGLE_PLACES_API_KEY') ?? readEnv('GOOGLE_API_KEY');
         },
         get placeId() {
-            return readEnv('GOOGLE_PLACES_PLACE_ID') ?? readEnv('GOOGLE_PLACE_ID');
+            return readEnv('GOOGLE_PLACES_PLACE_ID_SECRET') ?? readEnv('GOOGLE_PLACES_PLACE_ID') ?? readEnv('GOOGLE_PLACE_ID');
         },
         get textQuery() {
             return readEnv('GOOGLE_PLACES_TEXT_QUERY') ?? DEFAULT_GOOGLE_PLACES_TEXT_QUERY;
