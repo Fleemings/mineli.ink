@@ -8,13 +8,13 @@ import {
 } from '@angular/core';
 import { FormField, email, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-import { SubmissionStatus, SubmissionStatusVariant } from '../../shared/components/submission-status/submission-status';
+import {
+  SubmissionStatus,
+  SubmissionStatusVariant
+} from '../../shared/components/submission-status/submission-status';
 import { FileUpload } from '../../shared/components/file-upload/file-upload';
 import { BookingService } from '../../core/services/booking/booking.service';
-import {
-  getApproximateSizeLabelKey,
-  getStepTitleKey
-} from './booking-form.utils';
+import { getApproximateSizeLabelKey, getStepTitleKey } from './booking-form.utils';
 import {
   APPROXIMATE_SIZE_OPTIONS,
   ApproximateSizeValue,
@@ -25,12 +25,8 @@ import {
 import { NgOptimizedImage } from '@angular/common';
 import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.directive';
 import { LoggerService } from '../../core/services/logger/logger.service';
-import {
-  AvailabilitySelection
-} from '../../shared/components/availability-selector/availability-selector.model';
-import {
-  AvailabilitySelector
-} from '../../shared/components/availability-selector/availability-selector';
+import { AvailabilitySelection } from '../../shared/components/availability-selector/availability-selector.model';
+import { AvailabilitySelector } from '../../shared/components/availability-selector/availability-selector';
 import {
   getAvailabilityValidationErrorCode,
   inferAvailabilityYear
@@ -133,7 +129,6 @@ export class Booking {
   });
 
   protected readonly getStepTitleKey = getStepTitleKey;
-
 
   protected isCurrentStep(step: BookingStep): boolean {
     return this.currentStep() === step;
@@ -261,8 +256,8 @@ export class Booking {
 
   private hasStepErrors(step: BookingStep): boolean {
     if (step === 2) {
-      const hasFieldErrors = this.stepFields[step].some(
-        (fieldName) => this.bookingForm[fieldName]().invalid()
+      const hasFieldErrors = this.stepFields[step].some((fieldName) =>
+        this.bookingForm[fieldName]().invalid()
       );
       const referenceImagesInvalid =
         this.referenceImagesUpload()?.hasError() ??

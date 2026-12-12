@@ -13,11 +13,11 @@
           "required": "Por favor elige un tamaño aproximado."
         },
         "availability": {
-          "required": "Por favor indica tu disponibilidad.",
           "dayPeriodsRequired": "Selecciona al menos un momento del día.",
           "monthsRequired": "Selecciona al menos un mes.",
-          "weekdaysRequired": "Selecciona al menos un día de la semana.",
-          "noFutureDates": "No hay fechas futuras disponibles para esta combinación."
+          "noFutureDates": "No hay fechas futuras disponibles para esta combinación.",
+          "required": "Por favor indica tu disponibilidad.",
+          "weekdaysRequired": "Selecciona al menos un día de la semana."
         },
         "email": {
           "email": "Por favor escribe un correo válido.",
@@ -153,6 +153,7 @@
     "lightbox": {
       "closeAriaLabel": "Cerrar imagen ampliada"
     },
+    "loadMore": "ver más",
     "loading": "Cargando diseños disponibles...",
     "requestModal": {
       "actions": {
@@ -161,6 +162,12 @@
       },
       "closeAriaLabel": "Cerrar formulario de solicitud",
       "errors": {
+        "availability": {
+          "dayPeriodsRequired": "Selecciona al menos un momento del día.",
+          "monthsRequired": "Selecciona al menos un mes.",
+          "noFutureDates": "No hay fechas futuras disponibles para la combinación elegida.",
+          "weekdaysRequired": "Selecciona al menos un día de la semana."
+        },
         "email": {
           "email": "Por favor, ingresa un correo válido.",
           "required": "Por favor, ingresa tu correo."
@@ -171,12 +178,6 @@
         "phoneNumber": {
           "pattern": "Por favor, ingresa un teléfono válido.",
           "required": "Por favor, ingresa tu teléfono."
-        },
-        "availability": {
-          "dayPeriodsRequired": "Selecciona al menos un momento del día.",
-          "monthsRequired": "Selecciona al menos un mes.",
-          "noFutureDates": "No hay fechas futuras disponibles para la combinación elegida.",
-          "weekdaysRequired": "Selecciona al menos un día de la semana."
         },
         "submitFailed": "No pudimos enviar tu solicitud ahora. Inténtalo de nuevo."
       },
@@ -214,19 +215,18 @@
         "borboletas": "Mariposas"
       }
     },
-    "loadMore": "ver más",
     "title": "Diseños"
   },
   "reviews": {
-    "title": "RESEÑAS",
-    "subtitle": "Voces de quienes transformaron una idea en tatuaje.",
-    "loading": "Cargando reseñas...",
-    "empty": "Aún no hay reseñas para mostrar.",
-    "ratingSummary": "Calificación {rating} · {count} reseñas",
-    "ratingAria": "Calificación {rating} de 5",
     "commentImageAlt": "Imagen del comentario de {name}",
+    "empty": "Aún no hay reseñas para mostrar.",
+    "loading": "Cargando reseñas...",
+    "nextAriaLabel": "Mostrar siguientes reseñas",
     "previousAriaLabel": "Mostrar reseñas anteriores",
-    "nextAriaLabel": "Mostrar siguientes reseñas"
+    "ratingAria": "Calificación {rating} de 5",
+    "ratingSummary": "Calificación {rating} · {count} reseñas",
+    "subtitle": "Voces de quienes transformaron una idea en tatuaje.",
+    "title": "RESEÑAS"
   },
   "header": {
     "brandName": "Mineli",
@@ -248,13 +248,13 @@
       "titleLineTwo": "Silva"
     },
     "gallery": {
-      "title": "Trabajos",
-      "subtitle": "Composición. Detalles. Cuidado. Intención",
-      "loading": "Cargando imágenes de Instagram...",
       "empty": "No hay imágenes disponibles por ahora.",
+      "loading": "Cargando imágenes de Instagram...",
+      "nextAriaLabel": "Mostrar siguientes imágenes",
       "openPostAriaLabel": "Abrir publicación {index} en Instagram",
       "previousAriaLabel": "Mostrar imágenes anteriores",
-      "nextAriaLabel": "Mostrar siguientes imágenes"
+      "subtitle": "Composición. Detalles. Cuidado. Intención",
+      "title": "Trabajos"
     }
   },
   "shared": {
@@ -268,8 +268,8 @@
         "required": "Agrega al menos {min} imagen."
       },
       "noFileSelected": "Ningún archivo seleccionado",
-      "select": "Seleccionar archivos",
       "remove": "Eliminar {fileName}",
+      "select": "Seleccionar archivos",
       "selectedFilesListLabel": "Archivos seleccionados"
     },
     "opensInNewTab": "se abre en una pestaña nueva"

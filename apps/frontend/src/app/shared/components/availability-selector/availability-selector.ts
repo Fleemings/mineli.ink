@@ -120,13 +120,13 @@ export class AvailabilitySelector {
 
     const year = inferAvailabilityYear(
       months,
-      this.value().availabilityWeekdays.length > 0
-        ? this.value().availabilityWeekdays
-        : [weekday],
+      this.value().availabilityWeekdays.length > 0 ? this.value().availabilityWeekdays : [weekday],
       this.today()
     );
 
-    return !months.some((month) => hasRemainingDateForMonthWeekday(year, month, weekday, this.today()));
+    return !months.some((month) =>
+      hasRemainingDateForMonthWeekday(year, month, weekday, this.today())
+    );
   }
 
   protected isAllMonthsSelected(): boolean {
@@ -236,7 +236,12 @@ export class AvailabilitySelector {
   }
 
   private emitValue(
-    partial: Partial<Pick<AvailabilitySelection, 'availabilityMonths' | 'availabilityWeekdays' | 'availabilityDayPeriods'>>
+    partial: Partial<
+      Pick<
+        AvailabilitySelection,
+        'availabilityMonths' | 'availabilityWeekdays' | 'availabilityDayPeriods'
+      >
+    >
   ): void {
     this.valueChange.emit({
       ...this.value(),
@@ -288,7 +293,10 @@ export class AvailabilitySelector {
     this.openDropdown.set(null);
 
     const activeElement = globalThis.document?.activeElement;
-    if (activeElement instanceof HTMLElement && activeElement.closest('.availability-selector__multi-select')) {
+    if (
+      activeElement instanceof HTMLElement &&
+      activeElement.closest('.availability-selector__multi-select')
+    ) {
       activeElement.blur();
     }
   }

@@ -129,9 +129,7 @@ export class SectionScrollNavigationDirective {
       this.intersectionById.set(sectionId, entry.isIntersecting ? entry.intersectionRatio : 0);
     }
 
-    const mostVisibleSection = [...this.intersectionById.entries()].sort(
-      (a, b) => b[1] - a[1]
-    )[0];
+    const mostVisibleSection = [...this.intersectionById.entries()].sort((a, b) => b[1] - a[1])[0];
 
     if (mostVisibleSection && mostVisibleSection[1] > 0) {
       this.sectionNavigation.setActiveSection(mostVisibleSection[0]);
@@ -184,11 +182,11 @@ export class SectionScrollNavigationDirective {
     const headerOffset = this.getHeaderOffset();
     const anchorElement = this.getSectionAnchorElement(section);
     const startTop =
-      globalThis.scrollY ??
-      globalThis.pageYOffset ??
-      document.documentElement.scrollTop ??
-      0;
-    const targetTop = Math.max(0, this.getAnchorTop(section, anchorElement, startTop) - headerOffset);
+      globalThis.scrollY ?? globalThis.pageYOffset ?? document.documentElement.scrollTop ?? 0;
+    const targetTop = Math.max(
+      0,
+      this.getAnchorTop(section, anchorElement, startTop) - headerOffset
+    );
 
     if (immediate || this.shouldReduceMotion()) {
       globalThis.scrollTo(0, targetTop);

@@ -32,7 +32,7 @@
 
 .reviews__rating
   margin: 0
-  color: #947340
+  color: var(--color-review-rating)
   font-size: 0.98rem
   font-weight: 600
 
@@ -56,7 +56,7 @@
 .reviews__card
   border-radius: 0.85rem
   padding: 1.25rem 1.15rem 1.15rem
-  background: #f7f3eb
+  background: var(--color-review-surface-background)
   border-top: 4px solid var(--color-accent)
   min-height: 16.25rem
   display: grid
@@ -72,12 +72,12 @@
   font-size: clamp(1.05rem, 2vw, 1.32rem)
   line-height: 1.25
   font-weight: 500
-  color: #211f1a
+  color: var(--color-review-author)
 
 .reviews__time
   margin: 0
   font-size: 0.82rem
-  color: #7d7568
+  color: var(--color-review-time)
 
 .reviews__stars
   display: inline-flex
@@ -86,13 +86,13 @@
   margin-top: 0.42rem
 
 .reviews__star
-  color: #d19416
+  color: var(--color-review-star)
   font-size: 1.16rem
   line-height: 1
 
 .reviews__comment
   margin: 0
-  color: #292723
+  color: var(--color-review-comment)
   line-height: 1.48
   font-size: clamp(1rem, 1.7vw, 1.08rem)
   overflow-wrap: anywhere
@@ -102,7 +102,7 @@
   max-height: 11rem
   object-fit: cover
   border-radius: 0.6rem
-  border: 1px solid rgb(0 0 0 / 10%)
+  border: 1px solid var(--color-shadow-10)
 
 .reviews__controls
   margin-top: 1.1rem
@@ -114,7 +114,7 @@
   width: 2.6rem
   height: 2.6rem
   border: 0
-  background: transparent
+  background: var(--color-transparent)
   color: var(--color-accent)
   display: inline-flex
   align-items: center
@@ -134,11 +134,8 @@
   opacity: 0.3
   cursor: not-allowed
 
-:root[data-theme='dark'] .reviews
-  background: radial-gradient(circle at 30% 20%, #262319 0%, #1f1b14 50%, #1b1710 100%)
-
-:root[data-theme='dark'] .reviews__card
-  background: #f2ebdd
+[data-theme='dark'] .reviews
+  background: radial-gradient(circle at 30% 20%, var(--color-review-gradient-dark-start) 0%, var(--color-review-gradient-dark-mid) 50%, var(--color-review-gradient-dark-end) 100%)
 
 @media (max-width: 980px)
   .reviews__grid

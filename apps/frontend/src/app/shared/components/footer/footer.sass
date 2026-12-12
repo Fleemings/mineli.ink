@@ -18,10 +18,10 @@
   height: 3rem
   border-radius: 999px
   color: var(--color-text-primary)
-  background: color-mix(in srgb, var(--color-accent) 15%, rgb(194 151 129 / 87%))
+  background: color-mix(in srgb, var(--color-accent) 15%, var(--color-warm-overlay-87))
   text-decoration: none
   transition: transform 0.2s ease, background-color 0.2s ease
-  -webkit-tap-highlight-color: transparent
+  -webkit-tap-highlight-color: var(--color-transparent)
   touch-action: manipulation
 
 .app-footer__social-link:focus-visible
@@ -39,7 +39,7 @@
   font-size: 1.5rem
   line-height: 1
 
-:root[data-theme='light'] .app-footer__social-link
+[data-theme='light'] .app-footer__social-link
   color: var(--color-text-primary)
   background: var(--color-text-primary)
 
@@ -50,10 +50,10 @@
   text-align: center
   color: var(--color-text-secondary)
 
-:root[data-theme='light'] .app-footer__social-link:focus-visible
+[data-theme='light'] .app-footer__social-link:focus-visible
   background: var(--color-accent)
 
-:root[data-theme='light'] .app-footer__social-link:focus-visible
+[data-theme='light'] .app-footer__social-link:focus-visible
   outline-color: var(--color-accent)
 
 @media (hover: hover) and (pointer: fine)
@@ -61,7 +61,7 @@
   .app-footer__social-link:focus-visible
     transform: scale(1.08)
 
-  :root[data-theme='light'] .app-footer__social-link:hover
+  [data-theme='light'] .app-footer__social-link:hover
     background: var(--color-accent)
 
 @media (prefers-reduced-motion: reduce)

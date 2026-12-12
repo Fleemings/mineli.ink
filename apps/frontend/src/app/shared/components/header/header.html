@@ -6,7 +6,13 @@
       (click)="scrollToSection($event, 'landing')"
     >
       <span class="app-header__logo-frame">
-        <img class="app-header__logo" [ngSrc]="logoSrc()" fill="true" priority [attr.alt]="'header.logoAlt' | translate"/>
+        <img
+          class="app-header__logo"
+          [ngSrc]="logoSrc()"
+          fill="true"
+          priority
+          [attr.alt]="'header.logoAlt' | translate"
+        />
       </span>
     </a>
     <div class="app-header__controls">

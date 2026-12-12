@@ -13,11 +13,11 @@
           "required": "Please choose an approximate size."
         },
         "availability": {
-          "required": "Please provide your availability.",
           "dayPeriodsRequired": "Please select at least one time of day.",
           "monthsRequired": "Please select at least one month.",
-          "weekdaysRequired": "Please select at least one weekday.",
-          "noFutureDates": "No future dates are available for this selection."
+          "noFutureDates": "No future dates are available for this selection.",
+          "required": "Please provide your availability.",
+          "weekdaysRequired": "Please select at least one weekday."
         },
         "email": {
           "email": "Please enter a valid email.",
@@ -153,6 +153,7 @@
     "lightbox": {
       "closeAriaLabel": "Close enlarged image"
     },
+    "loadMore": "view more",
     "loading": "Loading available designs...",
     "requestModal": {
       "actions": {
@@ -161,6 +162,12 @@
       },
       "closeAriaLabel": "Close request form",
       "errors": {
+        "availability": {
+          "dayPeriodsRequired": "Please select at least one time of day.",
+          "monthsRequired": "Please select at least one month.",
+          "noFutureDates": "No future dates are available for the selected combination.",
+          "weekdaysRequired": "Please select at least one weekday."
+        },
         "email": {
           "email": "Please enter a valid email.",
           "required": "Please enter your email."
@@ -171,12 +178,6 @@
         "phoneNumber": {
           "pattern": "Please enter a valid phone number.",
           "required": "Please enter your phone number."
-        },
-        "availability": {
-          "dayPeriodsRequired": "Please select at least one time of day.",
-          "monthsRequired": "Please select at least one month.",
-          "noFutureDates": "No future dates are available for the selected combination.",
-          "weekdaysRequired": "Please select at least one weekday."
         },
         "submitFailed": "We couldn't submit your request right now. Please try again."
       },
@@ -214,19 +215,18 @@
         "borboletas": "Butterflies"
       }
     },
-    "loadMore": "view more",
     "title": "Flash designs"
   },
   "reviews": {
-    "title": "Reviews",
-    "subtitle": "Voices of those who turned an idea into a tattoo.",
-    "loading": "Loading reviews...",
-    "empty": "There are no reviews to show yet.",
-    "ratingSummary": "Rating {rating} · {count} reviews",
-    "ratingAria": "Rating {rating} out of 5",
     "commentImageAlt": "Review image from {name}",
+    "empty": "There are no reviews to show yet.",
+    "loading": "Loading reviews...",
+    "nextAriaLabel": "Show next reviews",
     "previousAriaLabel": "Show previous reviews",
-    "nextAriaLabel": "Show next reviews"
+    "ratingAria": "Rating {rating} out of 5",
+    "ratingSummary": "Rating {rating} · {count} reviews",
+    "subtitle": "Voices of those who turned an idea into a tattoo.",
+    "title": "Reviews"
   },
   "header": {
     "brandName": "Mineli",
@@ -248,13 +248,13 @@
       "titleLineTwo": "Silva"
     },
     "gallery": {
-      "title": "Works",
-      "subtitle": "Composition. Details. Care. Intention",
-      "loading": "Loading Instagram images...",
       "empty": "No images available right now.",
+      "loading": "Loading Instagram images...",
+      "nextAriaLabel": "Show next images",
       "openPostAriaLabel": "Open Instagram post {index}",
       "previousAriaLabel": "Show previous images",
-      "nextAriaLabel": "Show next images"
+      "subtitle": "Composition. Details. Care. Intention",
+      "title": "Works"
     }
   },
   "shared": {
@@ -268,8 +268,8 @@
         "required": "Add at least {min} image."
       },
       "noFileSelected": "No file selected",
-      "select": "Select files",
       "remove": "Remove {fileName}",
+      "select": "Select files",
       "selectedFilesListLabel": "Selected files"
     },
     "opensInNewTab": "opens in a new tab"

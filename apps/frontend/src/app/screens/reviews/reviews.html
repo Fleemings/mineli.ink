@@ -15,7 +15,10 @@
       <div class="reviews__meta">
         @if (placeRating() !== null) {
           <p class="reviews__rating">
-            {{ 'reviews.ratingSummary' | translate: { rating: placeRating() ?? 0, count: totalRatings() ?? 0 } }}
+            {{
+              'reviews.ratingSummary'
+                | translate: { rating: placeRating() ?? 0, count: totalRatings() ?? 0 }
+            }}
           </p>
         }
       </div>
@@ -25,11 +28,19 @@
           @for (slide of reviewSlides(); track $index) {
             <div class="reviews__slide">
               <div class="reviews__grid">
-                @for (review of slide; track review.authorName + review.publishedAt + review.comment) {
+                @for (
+                  review of slide;
+                  track review.authorName + review.publishedAt + review.comment
+                ) {
                   <article class="reviews__card">
                     <header class="reviews__card-head">
                       <p class="reviews__author">{{ review.authorName }}</p>
-                      <div class="reviews__stars" [attr.aria-label]="'reviews.ratingAria' | translate: { rating: review.rating }">
+                      <div
+                        class="reviews__stars"
+                        [attr.aria-label]="
+                          'reviews.ratingAria' | translate: { rating: review.rating }
+                        "
+                      >
                         @for (_ of starArray(review.rating); track $index) {
                           <span class="reviews__star" aria-hidden="true">★</span>
                         }

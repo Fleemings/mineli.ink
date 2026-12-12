@@ -15,7 +15,7 @@
   font-weight: 700
   text-transform: uppercase
   color: var(--color-text-primary)
-  text-shadow: 0 8px 26px rgb(0 0 0 / 28%)
+  text-shadow: 0 8px 26px var(--color-shadow-28)
 
 .faq__subtitle
   margin: 0.65rem 0 clamp(1.8rem, 4vw, 2.8rem)
@@ -26,15 +26,15 @@
 
 .accordion-item
   border: 0
-  border-bottom: 1px dotted color-mix(in srgb, var(--color-accent) 70%, transparent)
+  border-bottom: 1px dotted color-mix(in srgb, var(--color-accent) 70%, var(--color-transparent))
   border-radius: 0
   overflow: visible
-  background: transparent
+  background: var(--color-transparent)
   box-shadow: none
   transition: background-color 170ms ease
 
 .accordion-item:first-child
-  border-top: 1px dotted color-mix(in srgb, var(--color-accent) 70%, transparent)
+  border-top: 1px dotted color-mix(in srgb, var(--color-accent) 70%, var(--color-transparent))
 
 .accordion-button
   position: relative
@@ -45,11 +45,11 @@
   color: var(--color-text-primary)
   border: 0
   box-shadow: none
-  background: transparent
+  background: var(--color-transparent)
   transition: background-color 170ms ease, color 170ms ease
 
   &:focus-visible
-    outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent)
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, var(--color-transparent))
     outline-offset: -2px
 
 .accordion-button::after
@@ -60,10 +60,10 @@
 
 .accordion-button:not(.collapsed)
   color: var(--color-text-primary)
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent)
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-transparent))
 
 .accordion-button:not(.collapsed) + .accordion-collapse
-  border-top: 1px dotted color-mix(in srgb, var(--color-accent) 70%, transparent)
+  border-top: 1px dotted color-mix(in srgb, var(--color-accent) 70%, var(--color-transparent))
 
 .faq__question-text
   display: block
@@ -86,7 +86,7 @@
   font-size: 1.7rem
   line-height: 1
   flex-shrink: 0
-  background: transparent
+  background: var(--color-transparent)
   transition: transform 180ms ease, color 180ms ease
 
 .accordion-button:not(.collapsed) .faq__toggle
@@ -94,7 +94,7 @@
   color: var(--color-accent)
 
 .accordion-collapse
-  background: transparent
+  background: var(--color-transparent)
 
 .faq__answer
   padding: 0.35rem 1.2rem 1.2rem
@@ -116,26 +116,26 @@
 
   &:hover,
   &:focus-visible
-    color: color-mix(in srgb, var(--color-accent) 78%, black)
+    color: color-mix(in srgb, var(--color-accent) 78%, var(--color-black))
 
-:root[data-theme='light'] .faq
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-stage-faq-background) 96%, #fff), color-mix(in srgb, #fff 86%, var(--color-alt-page-background)))
+[data-theme='light'] .faq
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-stage-faq-background) 96%, var(--color-white)), color-mix(in srgb, var(--color-white) 86%, var(--color-alt-page-background)))
   color: var(--color-text-primary)
-  box-shadow: 0 -1px 0 color-mix(in srgb, var(--color-accent) 24%, transparent), 0 1px 0 color-mix(in srgb, var(--color-accent) 24%, transparent)
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--color-accent) 24%, var(--color-transparent)), 0 1px 0 color-mix(in srgb, var(--color-accent) 24%, var(--color-transparent))
 
-:root[data-theme='light'] .accordion-item
-  background: transparent
+[data-theme='light'] .accordion-item
+  background: var(--color-transparent)
 
-:root[data-theme='light'] .accordion-button
-  color: #2a2521
-  background: transparent
+[data-theme='light'] .accordion-button
+  color: var(--color-light-accent-text)
+  background: var(--color-transparent)
 
-:root[data-theme='light'] .accordion-button:not(.collapsed)
+[data-theme='light'] .accordion-button:not(.collapsed)
   color: var(--color-text-primary)
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent)
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-transparent))
 
-:root[data-theme='light'] .accordion-collapse
-  background: transparent
+[data-theme='light'] .accordion-collapse
+  background: var(--color-transparent)
 
 @media (max-width: 768px)
   .faq
