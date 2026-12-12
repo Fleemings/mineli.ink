@@ -21,7 +21,11 @@
       </button>
 
       <div class="flash-lightbox__content">
-        <img class="flash-lightbox__image" [src]="activeFlash.imageUrl" [alt]="activeFlash.name" />
+        <app-image-carousel
+          class="flash-lightbox__image"
+          [images]="activeFlash.imageUrls"
+          [name]="activeFlash.name"
+        />
 
         <div class="flash-lightbox__details">
           <h3 class="flash-lightbox__name">{{ activeFlash.name }}</h3>

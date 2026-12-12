@@ -1,0 +1,54 @@
+<div class="image-carousel" (keydown)="onKeydown($event)">
+  <div
+    class="image-carousel__viewport"
+    appSwipeNavigation
+    (swipePrevious)="previous()"
+    (swipeNext)="next()"
+    (swipeOffset)="onOffset($event)"
+  >
+    <div
+      class="image-carousel__track"
+      [class.image-carousel__track--dragging]="offset() !== 0"
+      [style.transform]="transform()"
+    >
+      @for (image of images(); track $index; let imageIndex = $index) {
+        <button
+          type="button"
+          class="image-carousel__image-trigger"
+          [attr.tabindex]="imageIndex === index() ? 0 : -1"
+          [attr.aria-hidden]="imageIndex !== index()"
+          [attr.aria-label]="'flashes.card.viewImageAriaLabel' | translate: { name: name() }"
+          (click)="activated.emit()"
+        >
+          <img
+            class="image-carousel__image"
+            [src]="image"
+            [alt]="name()"
+            loading="lazy"
+            draggable="false"
+          />
+        </button>
+      }
+    </div>
+  </div>
+  @if (images().length > 1) {
+    <button
+      type="button"
+      class="image-carousel__arrow image-carousel__arrow--previous"
+      [hidden]="!canPrevious()"
+      [attr.aria-label]="'landingArea.gallery.previousAriaLabel' | translate"
+      (click)="previous()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19" /></svg>
+    </button>
+    <button
+      type="button"
+      class="image-carousel__arrow image-carousel__arrow--next"
+      [hidden]="!canNext()"
+      [attr.aria-label]="'landingArea.gallery.nextAriaLabel' | translate"
+      (click)="next()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>
+    </button>
+  }
+</div>

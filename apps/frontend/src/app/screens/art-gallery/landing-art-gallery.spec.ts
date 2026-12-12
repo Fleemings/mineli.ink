@@ -5,7 +5,10 @@ import { InstagramGalleryPost } from '../../core/api/openapi.types';
 import { InstagramGalleryService } from '../../core/services/instagram-gallery/instagram-gallery.service';
 import { LandingArtGallery } from './landing-art-gallery';
 
-function createPost(index: number, caption: string | null = `Caption ${index}`): InstagramGalleryPost {
+function createPost(
+  index: number,
+  caption: string | null = `Caption ${index}`
+): InstagramGalleryPost {
   return {
     id: `post-${index}`,
     permalink: `https://instagram.com/p/post-${index}`,
@@ -102,7 +105,9 @@ describe('LandingArtGallery', () => {
     ) as NodeListOf<HTMLButtonElement>;
     const previous = buttons[0];
     const next = buttons[1];
-    const track = fixture.nativeElement.querySelector('.landing-area__gallery-track') as HTMLElement;
+    const track = fixture.nativeElement.querySelector(
+      '.landing-area__gallery-track'
+    ) as HTMLElement;
 
     expect(track.style.transform).toBe('translateX(-0%)');
     next.click();
@@ -121,7 +126,46 @@ describe('LandingArtGallery', () => {
 
     fixture.detectChanges();
 
-    const image = fixture.nativeElement.querySelector('.landing-area__gallery-card img') as HTMLImageElement;
+    const image = fixture.nativeElement.querySelector(
+      '.landing-area__gallery-card img'
+    ) as HTMLImageElement;
     expect(image.alt).toBe('Instagram post 1');
+  });
+
+  it('navigates with a finger swipe and preserves vertical scroll gestures', () => {
+    postsSignal.set([createPost(1), createPost(2)]);
+    fixture.detectChanges();
+    const carousel: HTMLElement = fixture.nativeElement.querySelector(
+      '.landing-area__gallery-carousel'
+    );
+    const track: HTMLElement = fixture.nativeElement.querySelector('.landing-area__gallery-track');
+    const pointer = (type: string, x: number, y: number): void => {
+      const event = new Event(type, { bubbles: true });
+      Object.defineProperties(event, {
+        pointerId: { value: 1 },
+        isPrimary: { value: true },
+        button: { value: 0 },
+        clientX: { value: x },
+        clientY: { value: y }
+      });
+      carousel.dispatchEvent(event);
+      fixture.detectChanges();
+    };
+    pointer('pointerdown', 150, 20);
+    pointer('pointermove', 50, 20);
+    expect(track.style.transform).toContain('-100px');
+    pointer('pointerup', 50, 20);
+    expect(track.style.transform).toBe('translateX(-100%)');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    carousel.querySelector('a')!.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    pointer('pointerdown', 50, 20);
+    pointer('pointermove', 150, 20);
+    pointer('pointerup', 150, 20);
+    expect(track.style.transform).toBe('translateX(-0%)');
+    pointer('pointerdown', 100, 20);
+    pointer('pointermove', 90, 120);
+    pointer('pointerup', 90, 120);
+    expect(track.style.transform).toBe('translateX(-0%)');
   });
 });

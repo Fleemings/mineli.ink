@@ -14,7 +14,10 @@ const FOCUSABLE_SELECTOR = [
  * the focus-trap algorithm is implemented once.
  */
 export function trapDialogFocus(event: KeyboardEvent, dialogEl: HTMLElement, doc: Document): void {
-  const focusable = Array.from(dialogEl.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+  const focusable = Array.from(dialogEl.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      element.tabIndex >= 0 && !element.closest('[hidden], [inert], [aria-hidden="true"]')
+  );
   if (focusable.length === 0) {
     return;
   }

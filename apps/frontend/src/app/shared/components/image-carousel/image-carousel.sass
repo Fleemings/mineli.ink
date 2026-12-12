@@ -1,0 +1,75 @@
+:host
+  display: block
+  min-width: 0
+
+.image-carousel
+  position: relative
+
+.image-carousel__viewport
+  overflow: hidden
+
+.image-carousel__track
+  display: flex
+  align-items: start
+  transition: transform 300ms ease
+
+.image-carousel__track--dragging
+  transition: none
+
+.image-carousel__image-trigger
+  flex: 0 0 100%
+  min-width: 0
+  border: 0
+  padding: 0
+  background: var(--color-transparent)
+  cursor: pointer
+  -webkit-tap-highlight-color: var(--color-transparent)
+
+  &:focus-visible
+    outline: 0.15rem solid var(--color-accent)
+    outline-offset: -0.15rem
+
+.image-carousel__image
+  display: block
+  width: 100%
+  max-height: 75vh
+  object-fit: contain
+  user-select: none
+
+.image-carousel__arrow
+  position: absolute
+  top: 0
+  bottom: 0
+  z-index: 3
+  display: grid
+  place-items: center
+  padding: 0.5rem
+  border: none
+  background: var(--color-transparent)
+  color: var(--color-accent)
+  cursor: pointer
+
+  &[hidden]
+    display: none
+
+  &:focus-visible
+    outline: 0.15rem solid var(--color-accent)
+
+  svg
+    width: 1rem
+    height: 1rem
+    fill: none
+    stroke: currentColor
+    stroke-width: 5
+    stroke-linecap: round
+    stroke-linejoin: round
+
+.image-carousel__arrow--previous
+  left: 0.25rem
+
+.image-carousel__arrow--next
+  right: 0.25rem
+
+@media (prefers-reduced-motion: reduce)
+  .image-carousel__track
+    transition: none

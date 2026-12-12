@@ -59,6 +59,23 @@ describe('trapDialogFocus', () => {
 
     expect(preventDefaultSpy).not.toHaveBeenCalled();
   });
+
+  it('skips hidden arrows and inactive carousel images when wrapping focus', () => {
+    const { dialog, first, second } = createDialogFixture();
+    const inactive = document.createElement('button');
+    inactive.tabIndex = -1;
+    const hidden = document.createElement('button');
+    hidden.hidden = true;
+    const hiddenContainer = document.createElement('div');
+    hiddenContainer.setAttribute('aria-hidden', 'true');
+    hiddenContainer.append(document.createElement('button'));
+    dialog.append(inactive, hidden, hiddenContainer);
+    second.focus();
+    trapDialogFocus(new KeyboardEvent('keydown', { key: 'Tab' }), dialog, document);
+    expect(document.activeElement).toBe(first);
+    trapDialogFocus(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true }), dialog, document);
+    expect(document.activeElement).toBe(second);
+  });
 });
 
 describe('handleDialogKeydown', () => {
