@@ -4,6 +4,7 @@ export const environment = {
   openApiUrl: '/api/openapi.json',
   logLevel: 'debug',
   enableMockData: false,
+  enableGooglePlaceReviewsFetch: true,
   maintenanceMode: false,
   social: {
     instagramUrl: 'https://www.instagram.com/mineli.ink/'

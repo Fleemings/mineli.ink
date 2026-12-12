@@ -9,7 +9,7 @@ export const flashSchema = z.object({
     id: z.string().min(1),
     name: z.string().min(1),
     description: z.string().nullable().optional(),
-    imageUrl: z.string().min(1),
+    imageUrls: z.array(z.string().min(1).refine((value) => value.startsWith('flashes/'))).min(1),
     size: z.string().min(1),
     price: z.number().positive(),
     status: flashStatusSchema,

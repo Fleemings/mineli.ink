@@ -98,7 +98,9 @@ Docker, `DATABASE_URL`, `NODE_ENV` e `PORT` são definidos pelo Compose:
 | `JWT_EXPIRATION` | Expiração do token JWT | obrigatório |
 | `GOOGLE_CLIENT_ID` | Client ID OAuth Google | obrigatório para login Google |
 | `BCRYPT_ROUNDS` | Custo do hash da senha | 10 |
-| `R2_BASE_URL` | URL pública base do bucket R2 das imagens de flashes (ex.: `https://pub-xxx.r2.dev`) | vazio |
+| `R2_BASE_URL` | Path público de mídia retornado pelas APIs (recomendado: `/api/media`) | `/api/media` |
+| `R2_ORIGIN_URL` | Origem real do storage usada pelo proxy Node em `/api/media` (secret) | vazio |
+| `GOOGLE_PLACES_FETCH_ENABLED` | Habilita/desabilita chamadas externas ao Google Places Details | `true` |
 
 No Worker de dev, configure `GOOGLE_PLACES_PLACE_ID_SECRET` e
 `PHOTO_GALLERY_DATASET_ID_SECRET` como secrets no Cloudflare. Esses nomes têm
@@ -113,6 +115,20 @@ Sem o dataset ID ou a URL, a sincronização registra um erro e não inicia uma
 coleta; ela não tenta um dataset alternativo.
 
 ## Lint e Formatação (Frontend)
+
+### Fotos dos flashes
+
+Os produtos armazenam apenas `imageUrls` como um array JSON ordenado de paths relativos
+do R2 na coluna `Product.imageUrls`. Aplique a migration
+`20261212130000_product_image_paths_json` e gere o Prisma Client antes de publicar
+o backend. Consulte o README da migration para backup, rollout e rollback.
+
+`GET /api/flashes` retorna apenas `imageUrls` com todas as fotos.
+O campo singular foi removido; publique backend e frontend juntos.
+Cards e lightbox usam o mesmo carrossel, com
+setas, teclado e gesto horizontal. A galeria de arte mantém os slides de grupos de
+posts, navegáveis por setas ou gesto. O gesto vertical continua rolando a página.
+Mocks usam arrays de fotos, mas `enableMockData` permanece desativado.
 
 ```bash
 cd apps/frontend

@@ -63,7 +63,7 @@ export type Flash = {
   id: string;
   name: string;
   description?: string | null;
-  imageUrl: string;
+  imageUrls: string[];
   size: string;
   price: number;
   status: FlashStatus;

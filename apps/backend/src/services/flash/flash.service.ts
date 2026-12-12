@@ -15,8 +15,10 @@ import { EmailService, emailService } from '../email/email.service';
 import { buildEmailBody, buildEmailFieldGroup, buildEmailSection } from '../../utils/email-template.util';
 import { Product } from '@prisma/client';
 import { ProductCategoryEnum } from '../../enums/ProductCategoryEnum';
+import { z } from 'zod';
 
 const DUPLICATE_WINDOW_MS = 10_000;
+const imageUrlsSchema = z.array(z.string().min(1)).min(1);
 
 export class FlashService {
     private readonly recentRequests = new Map<string, number>();
@@ -27,22 +29,41 @@ export class FlashService {
     ) {}
 
     async list(theme?: FlashTheme): Promise<readonly Flash[]> {
-        const baseUrl = config.r2.r2BaseUrl;
-        if (!baseUrl) {
-            throw new Error('Missing R2_BASE_URL.');
-        }
-
         const prisma = getPrismaClient();
         const flashes = await this.flashRepository.listByCategory(prisma, ProductCategoryEnum.FLASH, theme);
-        return flashes.map((item) => ({
-            id: item.id,
-            name: item.name,
-            description: item.description,
-            imageUrl: `${baseUrl}/${item.imagePath}`,
-            size: item.size,
-            price: item.price,
-            status: item.status,
-        }));
+        return flashes.map((item) => {
+            const parsed = imageUrlsSchema.safeParse(item.imageUrls);
+            if (!parsed.success) {
+                throw new Error(`Invalid image paths for product ${item.id}: ${parsed.error.message}`);
+            }
+            const imageUrls = parsed.data.map((rawPath) => this.toImageKey(rawPath, item.id));
+            return {
+                id: item.id,
+                name: item.name,
+                description: item.description,
+                imageUrls,
+                size: item.size,
+                price: item.price,
+                status: item.status,
+            };
+        });
+    }
+
+    private toImageKey(rawPath: string, productId: string): string {
+        const path = rawPath.trim();
+        if (!path) {
+            throw new Error(`Invalid image paths for product ${productId}: empty value.`);
+        }
+
+        if (path.includes('\\') || path.split('/').some((segment) => segment === '..' || segment === '.')) {
+            throw new Error(`Invalid image paths for product ${productId}: traversal is not allowed.`);
+        }
+
+        if (path.startsWith('flashes/')) {
+            return path;
+        }
+
+        throw new Error(`Invalid image paths for product ${productId}: expected flashes/<filename>.`);
     }
 
     async requestFlash(flashId: string, payload: FlashRequestPayload): Promise<void> {

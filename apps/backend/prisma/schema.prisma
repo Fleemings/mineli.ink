@@ -54,7 +54,7 @@ model Product {
   id          String          @id @default(uuid())
   name        String
   description String?
-  imagePath   String
+  imageUrls   Json
   size        String
   price       Float
   status      ProductStatus   @default(available)
