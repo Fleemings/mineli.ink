@@ -38,6 +38,16 @@ export class GooglePlaceReviewsService {
     private resolvedPlaceId: string | null = null;
 
     async list(): Promise<GooglePlaceReviewsPayload> {
+        if (!config.googlePlaces.fetchEnabled) {
+            return {
+                placeName: 'Mineli Silva Tattoo',
+                placeRating: null,
+                totalRatings: null,
+                monthlyUsage: await this.getUsageSnapshot(),
+                reviews: [],
+            };
+        }
+
         const apiKey = config.googlePlaces.apiKey;
         if (!apiKey) {
             throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, ERROR_MESSAGES.GOOGLE_PLACES_NOT_CONFIGURED);

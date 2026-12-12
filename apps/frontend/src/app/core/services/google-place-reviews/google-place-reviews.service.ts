@@ -14,6 +14,10 @@ export class GooglePlaceReviewsService {
 
   private readonly reviewsResource = resource<GooglePlaceReviewsPayload | null, void>({
     loader: async () => {
+      if (!environment.enableGooglePlaceReviewsFetch) {
+        return null;
+      }
+
       try {
         const response = await firstValueFrom(
           this.http.get<ApiSuccessResponse<GooglePlaceReviewsPayload>>(
