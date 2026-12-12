@@ -199,7 +199,7 @@ export class AvailabilitySelector {
     this.emitSelection(field, []);
   }
 
-  protected toggleAllMonths(event: MouseEvent): void {
+  protected toggleAllMonths(event: Event): void {
     this.toggleAllSelection(
       'months',
       this.isAllMonthsSelected(),
@@ -208,7 +208,7 @@ export class AvailabilitySelector {
     );
   }
 
-  protected toggleAllWeekdays(event: MouseEvent): void {
+  protected toggleAllWeekdays(event: Event): void {
     this.toggleAllSelection(
       'weekdays',
       this.isAllWeekdaysSelected(),
@@ -217,7 +217,7 @@ export class AvailabilitySelector {
     );
   }
 
-  protected toggleAllDayPeriods(event: MouseEvent): void {
+  protected toggleAllDayPeriods(event: Event): void {
     this.toggleAllSelection(
       'dayPeriods',
       this.isAllDayPeriodsSelected(),
@@ -249,7 +249,7 @@ export class AvailabilitySelector {
     });
   }
 
-  private consumePointerEvent(event: MouseEvent): void {
+  private consumePointerEvent(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
   }
@@ -281,7 +281,7 @@ export class AvailabilitySelector {
     field: AvailabilityDropdown,
     isAllSelected: boolean,
     allValues: number[] | AvailabilityWeekdayValue[] | AvailabilityDayPeriodValue[],
-    event: MouseEvent
+    event: Event
   ): void {
     this.consumePointerEvent(event);
     this.touched.set(true);

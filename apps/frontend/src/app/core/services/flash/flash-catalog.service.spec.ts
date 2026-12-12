@@ -23,32 +23,34 @@ describe('FlashCatalogService', () => {
 
   afterEach(() => http.verify());
 
-  it('maps all image URLs in their original order', async () => {
-    const result = service.list('Oceano');
-    http.expectOne(`${environment.apiUrl}/flashes?theme=Oceano`).flush({
+  it.each([
+    {
+      title: 'maps all image URLs in their original order',
+      theme: 'Oceano',
+      imageUrls: ['flashes/front.jpg', 'flashes/detail.jpg'],
+      expectedImageUrls: [
+        'http://localhost:3000/api/media/flashes/front.jpg',
+        'http://localhost:3000/api/media/flashes/detail.jpg'
+      ]
+    },
+    {
+      title: 'maps a single image without requiring a scalar image field',
+      imageUrls: ['flashes/only.jpg'],
+      expectedImageUrls: ['http://localhost:3000/api/media/flashes/only.jpg']
+    },
+    {
+      title: 'maps raw object keys to /api/media URLs',
+      imageUrls: ['flashes/botanica 1.jpeg'],
+      expectedImageUrls: ['http://localhost:3000/api/media/flashes/botanica%201.jpeg']
+    }
+  ])('$title', async ({ theme, imageUrls, expectedImageUrls }) => {
+    const result = service.list(theme);
+    const querySuffix = theme ? `?theme=${theme}` : '';
+    http.expectOne(`${environment.apiUrl}/flashes${querySuffix}`).flush({
       success: true,
-      data: [{ ...FLASH, imageUrls: ['flashes/front.jpg', 'flashes/detail.jpg'] }]
+      data: [{ ...FLASH, imageUrls }]
     });
-    await expect(result).resolves.toEqual([
-      {
-        ...FLASH,
-        imageUrls: [
-          'http://localhost:3000/api/media/flashes/front.jpg',
-          'http://localhost:3000/api/media/flashes/detail.jpg'
-        ]
-      }
-    ]);
-  });
-
-  it('maps a single image without requiring a scalar image field', async () => {
-    const result = service.list();
-    http.expectOne(`${environment.apiUrl}/flashes`).flush({
-      success: true,
-      data: [{ ...FLASH, imageUrls: ['flashes/only.jpg'] }]
-    });
-    await expect(result).resolves.toEqual([
-      { ...FLASH, imageUrls: ['http://localhost:3000/api/media/flashes/only.jpg'] }
-    ]);
+    await expect(result).resolves.toEqual([{ ...FLASH, imageUrls: expectedImageUrls }]);
   });
 
   it('rejects absolute URLs and avoids bypassing the backend media proxy', async () => {
@@ -65,20 +67,6 @@ describe('FlashCatalogService', () => {
       'Failed to load flash designs from backend.',
       expect.any(Error)
     );
-  });
-
-  it('maps raw object keys to /api/media URLs', async () => {
-    const result = service.list();
-    http.expectOne(`${environment.apiUrl}/flashes`).flush({
-      success: true,
-      data: [{ ...FLASH, imageUrls: ['flashes/botanica 1.jpeg'] }]
-    });
-    await expect(result).resolves.toEqual([
-      {
-        ...FLASH,
-        imageUrls: ['http://localhost:3000/api/media/flashes/botanica%201.jpeg']
-      }
-    ]);
   });
 
   it('accepts /api/media paths and normalizes to media proxy URLs', async () => {

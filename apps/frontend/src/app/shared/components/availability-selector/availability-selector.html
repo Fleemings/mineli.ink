@@ -47,6 +47,9 @@
             <label
               class="availability-selector__multi-select-all"
               (click)="toggleAllMonths($event)"
+              (keydown.enter)="toggleAllMonths($event)"
+              (keydown.space)="toggleAllMonths($event)"
+              tabindex="0"
             >
               <input type="checkbox" [checked]="isAllMonthsSelected()" />
               <span>{{ selectAllLabelKey() | translate: { count: monthOptions.length } }}</span>
@@ -114,6 +117,9 @@
             <label
               class="availability-selector__multi-select-all"
               (click)="toggleAllWeekdays($event)"
+              (keydown.enter)="toggleAllWeekdays($event)"
+              (keydown.space)="toggleAllWeekdays($event)"
+              tabindex="0"
             >
               <input type="checkbox" [checked]="isAllWeekdaysSelected()" />
               <span>{{ selectAllLabelKey() | translate: { count: weekdayOptions.length } }}</span>
@@ -182,6 +188,9 @@
             <label
               class="availability-selector__multi-select-all"
               (click)="toggleAllDayPeriods($event)"
+              (keydown.enter)="toggleAllDayPeriods($event)"
+              (keydown.space)="toggleAllDayPeriods($event)"
+              tabindex="0"
             >
               <input type="checkbox" [checked]="isAllDayPeriodsSelected()" />
               <span>{{ selectAllLabelKey() | translate: { count: dayPeriodOptions.length } }}</span>

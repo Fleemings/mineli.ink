@@ -37,9 +37,10 @@ export class SwipeNavigationDirective {
 
   @HostListener('pointermove', ['$event'])
   protected onPointerMove(event: PointerEvent): void {
-    if (!this.start || event.pointerId !== this.start.id) return;
-    const dx = event.clientX - this.start.x;
-    const dy = event.clientY - this.start.y;
+    const start = this.start;
+    if (event.pointerId !== start?.id) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
     if (this.horizontal === null && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
       this.horizontal = Math.abs(dx) > Math.abs(dy);
       if (this.horizontal) {
@@ -54,8 +55,9 @@ export class SwipeNavigationDirective {
 
   @HostListener('pointerup', ['$event'])
   protected onPointerUp(event: PointerEvent): void {
-    if (!this.start || event.pointerId !== this.start.id) return;
-    const dx = event.clientX - this.start.x;
+    const start = this.start;
+    if (event.pointerId !== start?.id) return;
+    const dx = event.clientX - start.x;
     if (this.horizontal && Math.abs(dx) >= 40) {
       if (dx < 0) this.swipeNext.emit();
       else this.swipePrevious.emit();
@@ -66,7 +68,7 @@ export class SwipeNavigationDirective {
   @HostListener('pointercancel', ['$event'])
   @HostListener('lostpointercapture', ['$event'])
   protected onPointerCancelled(event: PointerEvent): void {
-    if (!this.start || event.pointerId !== this.start.id) return;
+    if (event.pointerId !== this.start?.id) return;
     this.suppressClick = false;
     this.reset();
   }

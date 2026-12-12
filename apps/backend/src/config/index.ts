@@ -64,6 +64,14 @@ function parseBooleanEnv(name: keyof AppRuntimeEnv, fallback: boolean): boolean 
     return value.toLowerCase() === 'true';
 }
 
+function trimTrailingSlashes(value: string): string {
+    let result = value;
+    while (result.endsWith('/')) {
+        result = result.slice(0, -1);
+    }
+    return result;
+}
+
 const DEFAULT_GOOGLE_PLACES_TEXT_QUERY = 'Mineli Silva Tattoo';
 const DEFAULT_GOOGLE_PLACES_MONTHLY_LIMIT = 900;
 
@@ -112,10 +120,12 @@ export const config = {
     },
     r2: {
         get r2BaseUrl() {
-            return readEnv('R2_BASE_URL')?.replace(/\/+$/, '');
+            const value = readEnv('R2_BASE_URL');
+            return value ? trimTrailingSlashes(value) : undefined;
         },
         get r2OriginUrl() {
-            return readEnv('R2_ORIGIN_URL')?.replace(/\/+$/, '');
+            const value = readEnv('R2_ORIGIN_URL');
+            return value ? trimTrailingSlashes(value) : undefined;
         },
     },
     photoGallery: {
