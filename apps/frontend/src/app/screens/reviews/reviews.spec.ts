@@ -36,10 +36,10 @@ describe('Reviews', () => {
             reviews: computed(() => payloadSignal()?.reviews ?? []),
             placeName: computed(() => payloadSignal()?.placeName ?? ''),
             placeRating: computed(() => payloadSignal()?.placeRating ?? null),
-            totalRatings: computed(() => payloadSignal()?.totalRatings ?? null),
-          },
-        },
-      ],
+            totalRatings: computed(() => payloadSignal()?.totalRatings ?? null)
+          }
+        }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Reviews);
@@ -59,7 +59,7 @@ describe('Reviews', () => {
       placeRating: 4.9,
       totalRatings: 90,
       monthlyUsage: { limit: 900, used: 1, remaining: 899, month: '2026-12' },
-      reviews: [],
+      reviews: []
     });
 
     fixture.detectChanges();
@@ -72,13 +72,15 @@ describe('Reviews', () => {
       placeRating: 4.9,
       totalRatings: 90,
       monthlyUsage: { limit: 900, used: 1, remaining: 899, month: '2026-12' },
-      reviews: Array.from({ length: 4 }, (_, index) => createReview(index + 1)),
+      reviews: Array.from({ length: 4 }, (_, index) => createReview(index + 1))
     });
 
     fixture.detectChanges();
 
     const cards = fixture.nativeElement.querySelectorAll('.reviews__card');
-    const arrows = fixture.nativeElement.querySelectorAll('.reviews__arrow') as NodeListOf<HTMLButtonElement>;
+    const arrows = fixture.nativeElement.querySelectorAll(
+      '.reviews__arrow'
+    ) as NodeListOf<HTMLButtonElement>;
     const track = fixture.nativeElement.querySelector('.reviews__track') as HTMLElement;
 
     expect(cards.length).toBeGreaterThan(0);

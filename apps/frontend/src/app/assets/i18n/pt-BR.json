@@ -13,11 +13,11 @@
           "required": "Por favor, selecione o tamanho aproximado."
         },
         "availability": {
-          "required": "Por favor, informe sua disponibilidade.",
           "dayPeriodsRequired": "Selecione pelo menos um momento do dia.",
           "monthsRequired": "Selecione pelo menos um mês.",
-          "weekdaysRequired": "Selecione pelo menos um dia da semana.",
-          "noFutureDates": "Não há datas futuras disponíveis para a combinação escolhida."
+          "noFutureDates": "Não há datas futuras disponíveis para a combinação escolhida.",
+          "required": "Por favor, informe sua disponibilidade.",
+          "weekdaysRequired": "Selecione pelo menos um dia da semana."
         },
         "email": {
           "email": "Por favor, informe um e-mail válido.",
@@ -153,6 +153,7 @@
     "lightbox": {
       "closeAriaLabel": "Fechar imagem ampliada"
     },
+    "loadMore": "ver mais",
     "loading": "Carregando designs disponíveis...",
     "requestModal": {
       "actions": {
@@ -161,6 +162,12 @@
       },
       "closeAriaLabel": "Fechar formulário de solicitação",
       "errors": {
+        "availability": {
+          "dayPeriodsRequired": "Selecione pelo menos um momento do dia.",
+          "monthsRequired": "Selecione pelo menos um mês.",
+          "noFutureDates": "Não há datas futuras disponíveis com a combinação escolhida.",
+          "weekdaysRequired": "Selecione pelo menos um dia da semana."
+        },
         "email": {
           "email": "Por favor, informe um e-mail válido.",
           "required": "Por favor, informe seu e-mail."
@@ -171,12 +178,6 @@
         "phoneNumber": {
           "pattern": "Por favor, informe um telefone válido.",
           "required": "Por favor, informe seu telefone."
-        },
-        "availability": {
-          "dayPeriodsRequired": "Selecione pelo menos um momento do dia.",
-          "monthsRequired": "Selecione pelo menos um mês.",
-          "noFutureDates": "Não há datas futuras disponíveis com a combinação escolhida.",
-          "weekdaysRequired": "Selecione pelo menos um dia da semana."
         },
         "submitFailed": "Não foi possível enviar sua solicitação agora. Tente novamente."
       },
@@ -214,19 +215,18 @@
         "borboletas": "Borboletas"
       }
     },
-    "loadMore": "ver mais",
     "title": "Flashes"
   },
   "reviews": {
-    "title": "AVALIAÇÕES",
-    "subtitle": "Vozes de quem transformou ideia em tatuagem.",
-    "loading": "Carregando avaliações...",
-    "empty": "Ainda não há avaliações para exibir.",
-    "ratingSummary": "Nota {rating} · {count} avaliações",
-    "ratingAria": "Avaliação {rating} de 5",
     "commentImageAlt": "Imagem do comentário de {name}",
+    "empty": "Ainda não há avaliações para exibir.",
+    "loading": "Carregando avaliações...",
+    "nextAriaLabel": "Mostrar próximas avaliações",
     "previousAriaLabel": "Mostrar avaliações anteriores",
-    "nextAriaLabel": "Mostrar próximas avaliações"
+    "ratingAria": "Avaliação {rating} de 5",
+    "ratingSummary": "Nota {rating} · {count} avaliações",
+    "subtitle": "Vozes de quem transformou ideia em tatuagem.",
+    "title": "AVALIAÇÕES"
   },
   "header": {
     "brandName": "Mineli",
@@ -248,13 +248,13 @@
       "titleLineTwo": "Silva"
     },
     "gallery": {
-      "title": "Trabalhos",
-      "subtitle": "Composição. Detalhes. Cuidado. Intenção",
-      "loading": "Carregando imagens do Instagram...",
       "empty": "Nenhuma imagem disponível no momento.",
+      "loading": "Carregando imagens do Instagram...",
+      "nextAriaLabel": "Mostrar próximas imagens",
       "openPostAriaLabel": "Abrir post {index} no Instagram",
       "previousAriaLabel": "Mostrar imagens anteriores",
-      "nextAriaLabel": "Mostrar próximas imagens"
+      "subtitle": "Composição. Detalhes. Cuidado. Intenção",
+      "title": "Trabalhos"
     }
   },
   "shared": {
@@ -268,8 +268,8 @@
         "required": "Adicione pelo menos {min} imagem."
       },
       "noFileSelected": "Nenhum arquivo selecionado",
-      "select": "Selecionar arquivos",
       "remove": "Remover {fileName}",
+      "select": "Selecionar arquivos",
       "selectedFilesListLabel": "Arquivos selecionados"
     },
     "opensInNewTab": "abre em nova aba"

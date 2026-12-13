@@ -201,12 +201,12 @@ export const openApiSpec = {
             },
             Flash: {
                 type: 'object',
-                required: ['id', 'name', 'imageUrl', 'size', 'price', 'status'],
+                required: ['id', 'name', 'imageUrls', 'size', 'price', 'status'],
                 properties: {
                     id: { type: 'string', minLength: 1 },
                     name: { type: 'string', minLength: 1 },
                     description: { type: 'string', nullable: true, description: 'Optional description provided by the studio.' },
-                    imageUrl: { type: 'string', minLength: 1, description: 'Relative or absolute URL of the design image.' },
+                    imageUrls: { type: 'array', minItems: 1, items: { type: 'string', minLength: 1 }, description: 'Ordered R2 object keys (for example flashes/botanica_1.jpeg).' },
                     size: { type: 'string', minLength: 1, description: 'Human-readable size, e.g. "6cm x 6cm".' },
                     price: { type: 'number', exclusiveMinimum: 0 },
                     status: { $ref: '#/components/schemas/FlashStatus' },
@@ -595,7 +595,10 @@ export const openApiSpec = {
                                                 {
                                                     id: 'flash-borboleta-01',
                                                     name: 'Borboleta Minimalista',
-                                                    imageUrl: 'https://pub-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.r2.dev/flashes/flash-borboleta-01.jpg',
+                                                    imageUrls: [
+                                                        'flashes/flash-borboleta-01.jpg',
+                                                        'flashes/flash-borboleta-detail.jpg',
+                                                    ],
                                                     size: '6cm x 6cm',
                                                     price: 250,
                                                     status: 'available',

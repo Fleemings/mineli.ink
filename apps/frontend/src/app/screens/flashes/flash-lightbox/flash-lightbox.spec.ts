@@ -8,7 +8,7 @@ const SAMPLE_FLASH: Flash = {
   id: 'flash-1',
   name: 'Borboleta',
   description: 'Descrição de teste',
-  imageUrl: '/img.jpg',
+  imageUrls: ['/img.jpg'],
   size: '6cm',
   price: 250,
   status: 'available'
@@ -52,7 +52,7 @@ describe('FlashLightbox', () => {
     fixture.detectChanges();
 
     expect(getDialog().open).toBe(true);
-    const img: HTMLImageElement = fixture.nativeElement.querySelector('.flash-lightbox__image');
+    const img: HTMLImageElement = fixture.nativeElement.querySelector('.flash-lightbox__image img');
     expect(img.src).toContain('/img.jpg');
     expect(img.alt).toBe('Borboleta');
     const details: HTMLElement = fixture.nativeElement.querySelector('.flash-lightbox__details');
@@ -86,6 +86,26 @@ describe('FlashLightbox', () => {
       '.flash-lightbox__cta button'
     );
     expect(cta.disabled).toBe(true);
+  });
+
+  it('changes photos without closing the dialog or submitting a request', () => {
+    fixture.componentRef.setInput('flash', {
+      ...SAMPLE_FLASH,
+      imageUrls: ['/front.jpg', '/detail.jpg']
+    });
+    fixture.detectChanges();
+    const closed = vi.fn();
+    const requested = vi.fn();
+    component.closed.subscribe(closed);
+    component.requestSelected.subscribe(requested);
+    fixture.nativeElement.querySelector('.image-carousel__arrow--next').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.image-carousel__track').style.transform).toContain(
+      '-100%'
+    );
+    expect(getDialog().open).toBe(true);
+    expect(closed).not.toHaveBeenCalled();
+    expect(requested).not.toHaveBeenCalled();
   });
 
   it('closes when the flash input is cleared', () => {

@@ -11,24 +11,18 @@ import {
   viewChild
 } from '@angular/core';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
-import {
-  closeDialogElement,
-  handleDialogKeydown,
-  restoreDialogFocus
-} from '../dialog.utils';
+import { closeDialogElement, handleDialogKeydown, restoreDialogFocus } from '../dialog.utils';
 import { Flash } from '../flashes.model';
 import { RequestCtaButton } from '../../../shared/components/request-cta-button/request-cta-button';
+import { ImageCarousel } from '../../../shared/components/image-carousel/image-carousel';
 
 /**
- * Accessible image lightbox built on the native `<dialog>` element, following the same
- * pattern as `ConfirmationModal` (top-layer rendering, focus trap, Escape handling,
- * backdrop dismissal, focus restoration) but tailored to display a single flash image
- * at any aspect ratio without breaking layout.
+ * Native dialog with a shared image carousel, focus trapping and focus restoration.
  */
 @Component({
   selector: 'app-flash-lightbox',
   standalone: true,
-  imports: [TranslatePipe, CurrencyPipe, RequestCtaButton],
+  imports: [TranslatePipe, CurrencyPipe, RequestCtaButton, ImageCarousel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './flash-lightbox.html',
   styleUrl: './flash-lightbox.sass'

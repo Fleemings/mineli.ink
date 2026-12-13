@@ -9,7 +9,7 @@
 
 .design-theme-selector__theme
   border: 0
-  background: transparent
+  background: var(--color-transparent)
   color: var(--color-text-primary)
   font: inherit
   cursor: pointer
@@ -20,7 +20,7 @@
   justify-items: center
   gap: 0.7rem
   transition: color 0.2s ease, transform 0.2s ease
-  -webkit-tap-highlight-color: transparent
+  -webkit-tap-highlight-color: var(--color-transparent)
   touch-action: manipulation
 
   &:focus-visible,
@@ -70,7 +70,7 @@
   stroke: none
 
 .design-theme-selector__fill
-  fill: color-mix(in srgb, currentColor 32%, transparent)
+  fill: color-mix(in srgb, currentColor 32%, var(--color-transparent))
   stroke: currentColor
   stroke-width: 1.2
   stroke-linejoin: round

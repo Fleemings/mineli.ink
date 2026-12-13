@@ -4,9 +4,6 @@ jest.mock('../../config', () => ({
             apiKey: 'resend-key',
             fromEmail: 'onboarding@resend.dev',
         },
-        r2: {
-            r2BaseUrl: 'https://pub-example.r2.dev',
-        },
     },
 }));
 
@@ -26,7 +23,7 @@ const CATALOG: Product[] = [
         id: 'flash-1',
         name: 'Borboleta',
         description: 'Descrição 1',
-        imagePath: 'flashes/flash-1.jpg',
+        imageUrls: ['flashes/flash-1.jpg', 'flashes/flash-1-detail.jpg'],
         size: '6cm',
         price: 250,
         status: 'available',
@@ -38,7 +35,7 @@ const CATALOG: Product[] = [
         id: 'flash-2',
         name: 'Lua',
         description: 'Descrição 2',
-        imagePath: 'flashes/flash-2.jpg',
+        imageUrls: ['flashes/flash-2.jpg'],
         size: '8cm',
         price: 300,
         status: 'reserved',
@@ -65,7 +62,7 @@ describe('FlashService', () => {
         ),
     });
 
-    it('lists the full catalog with direct R2 image URLs', async () => {
+    it('lists the full catalog with image keys only', async () => {
         const mailer: EmailService = { send: jest.fn() };
         const repository = createRepository();
         const service = new FlashService(repository, mailer);
@@ -75,7 +72,10 @@ describe('FlashService', () => {
                 id: 'flash-1',
                 name: 'Borboleta',
                 description: 'Descrição 1',
-                imageUrl: 'https://pub-example.r2.dev/flashes/flash-1.jpg',
+                imageUrls: [
+                    'flashes/flash-1.jpg',
+                    'flashes/flash-1-detail.jpg',
+                ],
                 size: '6cm',
                 price: 250,
                 status: 'available',
@@ -84,7 +84,7 @@ describe('FlashService', () => {
                 id: 'flash-2',
                 name: 'Lua',
                 description: 'Descrição 2',
-                imageUrl: 'https://pub-example.r2.dev/flashes/flash-2.jpg',
+                imageUrls: ['flashes/flash-2.jpg'],
                 size: '8cm',
                 price: 300,
                 status: 'reserved',
@@ -100,6 +100,44 @@ describe('FlashService', () => {
 
         await service.list('Oceano');
         expect(repository.listByCategory).toHaveBeenCalledWith(expect.anything(), ProductCategoryEnum.FLASH, 'Oceano');
+    });
+
+    it.each([null, [], 'flashes/old.jpg', [''], ['../secret'], ['/outside/scope.jpg']].map((imageUrls) => ({ imageUrls })))(
+        'rejects invalid stored image paths: $imageUrls', async ({ imageUrls }) => {
+            const repository = createRepository();
+            repository.listByCategory = jest.fn().mockResolvedValue([{ ...CATALOG[0], imageUrls }]);
+            const service = new FlashService(repository, { send: jest.fn() });
+
+            await expect(service.list()).rejects.toThrow('Invalid image paths for product flash-1');
+        },
+    );
+
+    it('trims keys without changing image order', async () => {
+        const repository = createRepository();
+        repository.listByCategory = jest.fn().mockResolvedValue([{
+            ...CATALOG[0], imageUrls: ['flashes/detail #1.jpg', 'flashes/front.jpg '],
+        }]);
+        const result = await new FlashService(repository, { send: jest.fn() }).list();
+
+        expect(result[0].imageUrls).toEqual([
+            'flashes/detail #1.jpg',
+            'flashes/front.jpg',
+        ]);
+        expect(result[0]).not.toHaveProperty('imageUrl');
+    });
+
+    it('rejects non-canonical stored image paths', async () => {
+        const repository = createRepository();
+        repository.listByCategory = jest.fn().mockResolvedValue([{
+            ...CATALOG[0],
+            imageUrls: [
+                'https://example-bucket.r2.cloudflarestorage.com/mineli/flashes/a.jpg',
+                '/api/media/flashes/b.jpg',
+            ],
+        }]);
+        await expect(new FlashService(repository, { send: jest.fn() }).list()).rejects.toThrow(
+            'Invalid image paths for product flash-1',
+        );
     });
 
     it('sends an email and resolves when the flash exists and is available', async () => {

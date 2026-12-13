@@ -34,8 +34,8 @@
   text-align: left
   transition: border-color 0.15s ease, box-shadow 0.15s ease
 
-:root[data-theme='light'] .availability-selector__control
-  border-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent)
+[data-theme='light'] .availability-selector__control
+  border-color: color-mix(in srgb, var(--color-text-primary) 35%, var(--color-transparent))
 
 .availability-selector__control--multiselect
   display: flex
@@ -63,7 +63,7 @@
   font-size: 0.80rem
   font-weight: 600
   letter-spacing: 0.03em
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent)
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-transparent))
   color: var(--color-text-primary)
 
 .availability-selector__multi-caret
@@ -95,7 +95,7 @@
 
 .availability-selector__multi-clear
   border: 0
-  background: transparent
+  background: var(--color-transparent)
   color: var(--color-accent)
   width: 1.05rem
   height: 1.05rem
@@ -118,12 +118,17 @@
   position: absolute
   top: calc(100% + 0.35rem)
   left: 0
-  width: 100%
+  width: max-content
+  min-width: 100%
+  max-width: min(94vw, 28rem)
   z-index: 6
   background: var(--color-control-background)
   max-height: 13rem
-  overflow: auto
-  box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, #000 22%, transparent)
+  overflow-y: auto
+  overflow-x: auto
+  overscroll-behavior-x: contain
+  -webkit-overflow-scrolling: touch
+  box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, var(--color-black) 22%, var(--color-transparent))
   border-radius: 0.5rem
 
 .availability-selector__multi-select-all,
@@ -137,10 +142,10 @@
 
 .availability-selector__multi-select-all
   font-weight: 600
-  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent)
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-transparent))
 
 .availability-selector__multi-option:hover
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent)
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-transparent))
 
 .availability-selector__multi-option input,
 .availability-selector__multi-select-all input

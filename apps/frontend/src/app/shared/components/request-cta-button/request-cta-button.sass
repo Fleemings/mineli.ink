@@ -2,19 +2,19 @@
   min-width: 8rem
   min-height: 2.375rem
   border-radius: 0.5rem
-  border: 1px solid color-mix(in srgb, var(--color-accent) 78%, black)
-  background: color-mix(in srgb, var(--color-accent) 78%, black)
+  border: 1px solid color-mix(in srgb, var(--color-accent) 78%, var(--color-black))
+  background: color-mix(in srgb, var(--color-accent) 78%, var(--color-black))
   color: var(--color-text-on-accent)
   font: inherit
   font-weight: 500
   cursor: pointer
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease
-  -webkit-tap-highlight-color: transparent
+  -webkit-tap-highlight-color: var(--color-transparent)
   touch-action: manipulation
 
   &:focus-visible:not(:disabled)
-    background: transparent
-    color: color-mix(in srgb, var(--color-accent) 78%, black)
+    background: var(--color-transparent)
+    color: color-mix(in srgb, var(--color-accent) 78%, var(--color-black))
     outline: none
 
   &:active:not(:disabled)
@@ -23,8 +23,8 @@
   @media (hover: hover) and (pointer: fine)
     &:hover:not(:disabled),
     &:focus-visible:not(:disabled)
-      background: transparent
-      color: color-mix(in srgb, var(--color-accent) 78%, black)
+      background: var(--color-transparent)
+      color: color-mix(in srgb, var(--color-accent) 78%, var(--color-black))
       outline: none
 
   &:disabled

@@ -35,7 +35,7 @@
   height: 0.45rem
   border-radius: 999px
   overflow: hidden
-  background-color: color-mix(in srgb, var(--color-text-primary) 16%, transparent)
+  background-color: color-mix(in srgb, var(--color-text-primary) 16%, var(--color-transparent))
 
 .booking__progress-fill
   height: 100%
@@ -106,15 +106,15 @@
   line-height: 1.5
   transition: border-color 0.15s ease, box-shadow 0.15s ease
 
-:root[data-theme='light'] .booking__control
-  border-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent)
+[data-theme='light'] .booking__control
+  border-color: color-mix(in srgb, var(--color-text-primary) 35%, var(--color-transparent))
 
 .booking__control::placeholder
-  color: color-mix(in srgb, var(--color-text-primary) 88%, transparent)
+  color: color-mix(in srgb, var(--color-text-primary) 88%, var(--color-transparent))
   opacity: 0.5
 
-:root[data-theme='light'] .booking__control::placeholder
-  color: color-mix(in srgb, var(--color-text-primary) 65%, transparent)
+[data-theme='light'] .booking__control::placeholder
+  color: color-mix(in srgb, var(--color-text-primary) 65%, var(--color-transparent))
   opacity: 1
 
 textarea.booking__control
@@ -124,13 +124,13 @@ textarea.booking__control
 .booking__control:hover
   outline: none
   border-color: var(--color-accent)
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 30%, transparent)
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 30%, var(--color-transparent))
 
 .booking__control:focus,
 .booking__control:focus-visible
   outline: none
   border-color: var(--color-accent)
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 30%, transparent)
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 30%, var(--color-transparent))
 
 .booking__control:disabled
   opacity: 0.55
@@ -145,7 +145,7 @@ textarea.booking__control
 select.booking__control
   cursor: pointer
   appearance: none
-  background-image: linear-gradient(45deg, transparent 50%, var(--color-text-primary) 50%), linear-gradient(135deg, var(--color-text-primary) 50%, transparent 50%)
+  background-image: linear-gradient(45deg, var(--color-transparent) 50%, var(--color-text-primary) 50%), linear-gradient(135deg, var(--color-text-primary) 50%, var(--color-transparent) 50%)
   background-position: calc(100% - 1.35rem) center, calc(100% - 1rem) center
   background-size: 0.35rem 0.35rem, 0.35rem 0.35rem
   background-repeat: no-repeat
@@ -184,8 +184,8 @@ select.booking__control:disabled
 
 .booking__chip
   border-radius: 0.35rem
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent)
-  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent)
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-transparent))
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-transparent))
   color: var(--color-text-primary)
   font-size: 0.78rem
   font-weight: 500
@@ -197,7 +197,7 @@ select.booking__control:disabled
   right: 2rem
   transform: translateY(-50%)
   border: 0
-  background: transparent
+  background: var(--color-transparent)
   color: var(--color-text-primary)
   font-size: 1rem
   line-height: 1
@@ -227,14 +227,14 @@ select.booking__control:disabled
   max-height: 13rem
   overflow-y: auto
   border-radius: 0.55rem
-  border: 1px solid color-mix(in srgb, var(--color-accent) 65%, transparent)
+  border: 1px solid color-mix(in srgb, var(--color-accent) 65%, var(--color-transparent))
   background: var(--color-control-background)
   padding: 0.7rem
-  box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, #000 22%, transparent)
+  box-shadow: 0 0.6rem 1.5rem color-mix(in srgb, var(--color-black) 22%, var(--color-transparent))
 
 .booking__multi-select-all
   border: 0
-  background: transparent
+  background: var(--color-transparent)
   width: 100%
   text-align: left
   display: flex
@@ -244,7 +244,7 @@ select.booking__control:disabled
   font-weight: 600
   padding: 0.35rem 0.15rem 0.6rem
   margin-bottom: 0.3rem
-  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent)
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-transparent))
   cursor: pointer
 
 .booking__multi-option
@@ -257,7 +257,7 @@ select.booking__control:disabled
   border-radius: 0.4rem
 
 .booking__multi-option:hover
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent)
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-transparent))
 
 .booking__multi-option input[type='checkbox']
   width: 1rem
@@ -288,13 +288,13 @@ select.booking__control:disabled
   justify-content: center
 
 .booking__action-button
-  background: transparent
+  background: var(--color-transparent)
   color: var(--color-text-primary)
   font-weight: 500
   border-radius: 0.65rem
   padding: 0.7rem 1rem
   border: 1px solid var(--color-accent)
-  box-shadow: 0 0 0.25rem color-mix(in srgb, var(--color-accent) 30%, transparent)
+  box-shadow: 0 0 0.25rem color-mix(in srgb, var(--color-accent) 30%, var(--color-transparent))
   cursor: pointer
   transition: color 0.15s ease, background-color 0.15s ease
 
@@ -311,7 +311,7 @@ input[type="file"]::-ms-browse
   border: 1px solid var(--color-accent)
   padding: 0.3em 0.3em
   border-radius: 0.3em
-  background-color: transparent
+  background-color: var(--color-transparent)
   color: var(--color-text-primary)
   cursor: pointer
   transition: background-color 0.2s ease
@@ -320,7 +320,7 @@ input[type="file"]::-webkit-file-upload-button
   border: 1px solid var(--color-accent)
   padding: 0.3em 0.3em
   border-radius: 0.3em
-  background-color: transparent
+  background-color: var(--color-transparent)
   color: var(--color-text-primary)
   cursor: pointer
   transition: background-color 0.2s ease
@@ -329,7 +329,7 @@ input[type="file"]::file-selector-button
   border: 1px solid var(--color-accent)
   padding: 0.3em 0.3em
   border-radius: 0.3em
-  background-color: transparent
+  background-color: var(--color-transparent)
   color: var(--color-text-primary)
   cursor: pointer
   transition: background-color 0.2s ease

@@ -4,6 +4,7 @@ export const environment = {
   openApiUrl: 'http://localhost:3000/api/openapi.json',
   logLevel: 'debug',
   enableMockData: false,
+  enableGooglePlaceReviewsFetch: false,
   // When true, the app renders only the "temporary building" placeholder page
   maintenanceMode: false,
   social: {

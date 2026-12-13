@@ -7,10 +7,10 @@
   max-height: calc(100vh - 3rem)
   background: var(--color-surface-background)
   color: var(--color-text-primary)
-  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35)
+  box-shadow: 0 1.5rem 3rem var(--color-shadow-35)
 
   &::backdrop
-    background: rgb(0 0 0 / 0.55)
+    background: var(--color-overlay-55)
     backdrop-filter: blur(2px)
 
   &:not([open])
@@ -34,7 +34,7 @@
   width: 2rem
   height: 2rem
   border-radius: 50%
-  background: transparent
+  background: var(--color-transparent)
   color: var(--color-text-primary)
   cursor: pointer
   outline: none
@@ -86,7 +86,7 @@
   &:focus-visible
     outline: none
     border-color: var(--color-accent)
-    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 30%, transparent)
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 30%, var(--color-transparent))
 
 .flash-request-modal__error
   margin: 0
@@ -103,8 +103,8 @@
   min-width: 8rem
   min-height: 2.375rem
   border-radius: 0.5rem
-  border: 1px solid color-mix(in srgb, var(--color-accent) 78%, black)
-  background: color-mix(in srgb, var(--color-accent) 78%, black)
+  border: 1px solid color-mix(in srgb, var(--color-accent) 78%, var(--color-black))
+  background: color-mix(in srgb, var(--color-accent) 78%, var(--color-black))
   color: var(--color-text-on-accent)
   font: inherit
   font-weight: 500
@@ -113,8 +113,8 @@
 
   &:hover:not(:disabled),
   &:focus-visible:not(:disabled)
-    background: transparent
-    color: color-mix(in srgb, var(--color-accent) 78%, black)
+    background: var(--color-transparent)
+    color: color-mix(in srgb, var(--color-accent) 78%, var(--color-black))
     outline: none
 
   &:disabled
@@ -128,20 +128,20 @@
   .flash-request-modal__panel
     padding: 1.5rem 1.25rem
 
-:root:not([data-theme='light']) .flash-request-modal
+[data-theme='dark'] .flash-request-modal
   background: var(--color-alt-page-background)
-  color: #312D2A
+  color: var(--color-page-background)
 
-:root:not([data-theme='light']) .flash-request-modal__title,
-:root:not([data-theme='light']) .flash-request-modal__label,
-:root:not([data-theme='light']) .flash-request-modal__control
-  color: #312D2A
+[data-theme='dark'] .flash-request-modal__title,
+[data-theme='dark'] .flash-request-modal__label,
+[data-theme='dark'] .flash-request-modal__control
+  color: var(--color-page-background)
 
-:root:not([data-theme='light']) .flash-request-modal__control
-  background: #FFFCFC
-  border-color: color-mix(in srgb, var(--color-accent) 25%, #312D2A)
+[data-theme='dark'] .flash-request-modal__control
+  background: var(--color-white)
+  border-color: color-mix(in srgb, var(--color-accent) 25%, var(--color-page-background))
 
-:root:not([data-theme='light']) .flash-request-modal__dismiss
-  background: #312D2A
-  border-color: #312D2A
-  color: #FFFCFC
+[data-theme='dark'] .flash-request-modal__dismiss
+  background: var(--color-page-background)
+  border-color: var(--color-page-background)
+  color: var(--color-white)

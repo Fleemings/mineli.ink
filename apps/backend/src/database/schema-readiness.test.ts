@@ -23,7 +23,7 @@ describe('assertSchemaReady', () => {
             const table = model.dbName ?? model.name;
             const columns = model.fields
                 .filter((field) => field.kind !== 'object')
-                .filter((field) => !(omitProductColumn && model.name === 'Product' && field.name === 'imagePath'))
+                .filter((field) => !(omitProductColumn && model.name === 'Product' && field.name === 'imageUrls'))
                 .map((field) => `"${field.dbName ?? field.name}" TEXT`);
             await client.$executeRawUnsafe(`CREATE TABLE "${table}" (${columns.join(', ')})`);
         }
@@ -36,7 +36,7 @@ describe('assertSchemaReady', () => {
 
     it('reports a missing column even when the table exists', async () => {
         await createTables(true);
-        await expect(assertSchemaReady(client)).rejects.toThrow('column Product.imagePath');
+        await expect(assertSchemaReady(client)).rejects.toThrow('column Product.imageUrls');
     });
 
     it('accepts a database with all mapped tables and columns', async () => {

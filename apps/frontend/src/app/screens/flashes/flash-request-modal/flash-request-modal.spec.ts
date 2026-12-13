@@ -9,7 +9,7 @@ import { FlashRequestModal } from './flash-request-modal';
 const SAMPLE_FLASH: Flash = {
   id: 'flash-1',
   name: 'Borboleta',
-  imageUrl: '/img.jpg',
+  imageUrls: ['/img.jpg'],
   size: '6cm',
   price: 250,
   status: 'available'

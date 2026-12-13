@@ -1,9 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import {
-  AvailabilitySelection
-} from './availability-selector.model';
+import { AvailabilitySelection } from './availability-selector.model';
 import { AvailabilitySelector } from './availability-selector';
 
 @Component({

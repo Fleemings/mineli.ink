@@ -120,13 +120,13 @@ export class AvailabilitySelector {
 
     const year = inferAvailabilityYear(
       months,
-      this.value().availabilityWeekdays.length > 0
-        ? this.value().availabilityWeekdays
-        : [weekday],
+      this.value().availabilityWeekdays.length > 0 ? this.value().availabilityWeekdays : [weekday],
       this.today()
     );
 
-    return !months.some((month) => hasRemainingDateForMonthWeekday(year, month, weekday, this.today()));
+    return !months.some((month) =>
+      hasRemainingDateForMonthWeekday(year, month, weekday, this.today())
+    );
   }
 
   protected isAllMonthsSelected(): boolean {
@@ -199,7 +199,7 @@ export class AvailabilitySelector {
     this.emitSelection(field, []);
   }
 
-  protected toggleAllMonths(event: MouseEvent): void {
+  protected toggleAllMonths(event: Event): void {
     this.toggleAllSelection(
       'months',
       this.isAllMonthsSelected(),
@@ -208,7 +208,7 @@ export class AvailabilitySelector {
     );
   }
 
-  protected toggleAllWeekdays(event: MouseEvent): void {
+  protected toggleAllWeekdays(event: Event): void {
     this.toggleAllSelection(
       'weekdays',
       this.isAllWeekdaysSelected(),
@@ -217,7 +217,7 @@ export class AvailabilitySelector {
     );
   }
 
-  protected toggleAllDayPeriods(event: MouseEvent): void {
+  protected toggleAllDayPeriods(event: Event): void {
     this.toggleAllSelection(
       'dayPeriods',
       this.isAllDayPeriodsSelected(),
@@ -236,7 +236,12 @@ export class AvailabilitySelector {
   }
 
   private emitValue(
-    partial: Partial<Pick<AvailabilitySelection, 'availabilityMonths' | 'availabilityWeekdays' | 'availabilityDayPeriods'>>
+    partial: Partial<
+      Pick<
+        AvailabilitySelection,
+        'availabilityMonths' | 'availabilityWeekdays' | 'availabilityDayPeriods'
+      >
+    >
   ): void {
     this.valueChange.emit({
       ...this.value(),
@@ -244,7 +249,7 @@ export class AvailabilitySelector {
     });
   }
 
-  private consumePointerEvent(event: MouseEvent): void {
+  private consumePointerEvent(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
   }
@@ -276,7 +281,7 @@ export class AvailabilitySelector {
     field: AvailabilityDropdown,
     isAllSelected: boolean,
     allValues: number[] | AvailabilityWeekdayValue[] | AvailabilityDayPeriodValue[],
-    event: MouseEvent
+    event: Event
   ): void {
     this.consumePointerEvent(event);
     this.touched.set(true);
@@ -288,7 +293,10 @@ export class AvailabilitySelector {
     this.openDropdown.set(null);
 
     const activeElement = globalThis.document?.activeElement;
-    if (activeElement instanceof HTMLElement && activeElement.closest('.availability-selector__multi-select')) {
+    if (
+      activeElement instanceof HTMLElement &&
+      activeElement.closest('.availability-selector__multi-select')
+    ) {
       activeElement.blur();
     }
   }

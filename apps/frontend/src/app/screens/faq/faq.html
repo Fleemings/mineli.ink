@@ -36,16 +36,14 @@
               [innerHTML]="
                 item.answerKey
                   | translate
-                    : (
-                        item.id === 'schedule'
-                          ? {
-                              cta:
-                                '<a class=&quot;faq__booking-link&quot; href=&quot;#booking&quot;><strong>' +
-                                ('faq.cta.booking' | translate) +
-                                '</strong></a>'
-                            }
-                          : {}
-                      )
+                    : (item.id === 'schedule'
+                        ? {
+                            cta:
+                              '<a class=&quot;faq__booking-link&quot; href=&quot;#booking&quot;><strong>' +
+                              ('faq.cta.booking' | translate) +
+                              '</strong></a>'
+                          }
+                        : {})
               "
             ></div>
           </div>

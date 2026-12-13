@@ -49,9 +49,7 @@ export class ScrambleTitleDirective implements OnDestroy {
       const text = this.text();
       this.setStaticText(text);
 
-      const activeSection = this.ownerSectionId
-        ? this.sectionNavigation.activeSection()
-        : null;
+      const activeSection = this.ownerSectionId ? this.sectionNavigation.activeSection() : null;
 
       if (this.ownerSectionId && this.ownerSectionId !== activeSection) {
         this.timeline?.kill();

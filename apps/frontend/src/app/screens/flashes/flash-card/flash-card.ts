@@ -3,11 +3,12 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { Flash } from '../flashes.model';
 import { RequestCtaButton } from '../../../shared/components/request-cta-button/request-cta-button';
+import { ImageCarousel } from '../../../shared/components/image-carousel/image-carousel';
 
 @Component({
   selector: 'app-flash-card',
   standalone: true,
-  imports: [TranslatePipe, CurrencyPipe, RequestCtaButton],
+  imports: [TranslatePipe, CurrencyPipe, RequestCtaButton, ImageCarousel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './flash-card.html',
   styleUrl: './flash-card.sass'
@@ -20,13 +21,6 @@ export class FlashCard {
 
   protected onImageActivated(): void {
     this.imageSelected.emit(this.flash());
-  }
-
-  protected onImageKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.onImageActivated();
-    }
   }
 
   protected isAvailable(): boolean {

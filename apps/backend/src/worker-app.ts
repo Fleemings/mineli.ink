@@ -195,6 +195,24 @@ function parsePath(url: URL): string {
     return url.pathname.replace(/\/+$/, '') || '/';
 }
 
+function normalizeMediaKey(rawKey: string): string | null {
+    const key = rawKey.trim();
+    if (!key || key.startsWith('/')) {
+        return null;
+    }
+
+    if (key.includes('\\')) {
+        return null;
+    }
+
+    const segments = key.split('/');
+    if (segments.some((segment) => !segment || segment === '.' || segment === '..')) {
+        return null;
+    }
+
+    return key;
+}
+
 function assertAdminToken(request: Request): void {
     const configuredToken = config.admin.apiToken;
     if (!configuredToken) {
@@ -311,7 +329,7 @@ export async function handleApiRequest(
 
         const mediaMatch = path.match(/^\/api\/media\/(.+)$/);
         if (method === 'GET' && mediaMatch) {
-            const mediaKey = decodeURIComponent(mediaMatch[1]);
+            const mediaKey = normalizeMediaKey(decodeURIComponent(mediaMatch[1]));
             if (!env.MINELI_MEDIA || !mediaKey) {
                 return json({ success: false, error: 'Media not found' }, HTTP_STATUS.NOT_FOUND);
             }

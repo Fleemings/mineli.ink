@@ -1,7 +1,4 @@
-<section
-  class="landing-area__gallery-section"
-  aria-labelledby="landing-gallery-title"
->
+<section class="landing-area__gallery-section" aria-labelledby="landing-gallery-title">
   <div class="landing-area__gallery-header container py-0">
     <h2
       id="landing-gallery-title"
@@ -17,31 +14,41 @@
   } @else if (totalSlides() === 0) {
     <p class="landing-area__gallery-status">{{ 'landingArea.gallery.empty' | translate }}</p>
   } @else {
-    <div class="landing-area__gallery-carousel">
+    <div
+      class="landing-area__gallery-carousel"
+      appSwipeNavigation
+      (swipePrevious)="onPreviousSlide()"
+      (swipeNext)="onNextSlide()"
+      (swipeOffset)="onSwipeOffset($event)"
+    >
       <div
         class="landing-area__gallery-track"
+        [class.landing-area__gallery-track--dragging]="dragOffset() !== 0"
         [style.transform]="galleryTrackTransform()"
       >
         @for (slide of gallerySlides(); track $index; let slideIndex = $index) {
-          <div class="landing-area__gallery-slide">
+          <div
+            class="landing-area__gallery-slide"
+            [attr.aria-hidden]="slideIndex !== currentSlideIndex()"
+          >
             <div class="landing-area__gallery-grid">
               @for (post of slide; track post.id; let postIndex = $index) {
                 <a
-                  [class]="
-                    'landing-area__gallery-card ' +
-                    galleryCardVariantClass(postIndex)
-                  "
+                  [attr.tabindex]="slideIndex === currentSlideIndex() ? 0 : -1"
+                  [class]="'landing-area__gallery-card ' + galleryCardVariantClass(postIndex)"
                   [href]="post.permalink"
                   target="_blank"
                   rel="noopener noreferrer"
                   [attr.aria-label]="
-                    'landingArea.gallery.openPostAriaLabel' | translate: { index: slideIndex * postsPerSlide + postIndex + 1 }
+                    'landingArea.gallery.openPostAriaLabel'
+                      | translate: { index: slideIndex * postsPerSlide + postIndex + 1 }
                   "
                 >
                   <img
                     [src]="post.imageUrl"
                     [alt]="galleryImageAlt(post, slideIndex * postsPerSlide + postIndex + 1)"
                     loading="lazy"
+                    draggable="false"
                   />
                 </a>
               }

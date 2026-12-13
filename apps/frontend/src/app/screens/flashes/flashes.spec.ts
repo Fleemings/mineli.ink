@@ -12,19 +12,26 @@ const CATALOG: Flash[] = [
   {
     id: 'flash-1',
     name: 'Borboleta',
-    imageUrl: '/img1.jpg',
+    imageUrls: ['flashes/img1.jpg'],
     size: '6cm',
     price: 250,
     status: 'available'
   },
-  { id: 'flash-2', name: 'Lua', imageUrl: '/img2.jpg', size: '8cm', price: 300, status: 'reserved' }
+  {
+    id: 'flash-2',
+    name: 'Lua',
+    imageUrls: ['flashes/img2.jpg'],
+    size: '8cm',
+    price: 300,
+    status: 'reserved'
+  }
 ];
 
 const OCEANO_CATALOG: Flash[] = [
   {
     id: 'flash-oceano',
     name: 'Oceano I',
-    imageUrl: '/oceano.jpg',
+    imageUrls: ['flashes/oceano.jpg'],
     size: '9cm',
     price: 180,
     status: 'available'
@@ -188,7 +195,6 @@ describe('Flashes', () => {
 
     expect((component as any).submitError()).toBe('flashes.requestModal.errors.submitFailed');
     expect((component as any).requestFlashTarget()).toEqual(CATALOG[0]);
-
   });
 
   it('ignores a second submit attempt while the first one is still pending (double submit guard)', async () => {

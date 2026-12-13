@@ -10,6 +10,7 @@ export type AppRuntimeEnv = Partial<{
     RESEND_API_KEY: string;
     RESEND_FROM_EMAIL: string;
     R2_BASE_URL: string;
+    R2_ORIGIN_URL: string;
     PHOTO_GALLERY_API_KEY: string;
     PHOTO_GALLERY_DATASET_ID: string;
     PHOTO_GALLERY_DATASET_ID_SECRET: string;
@@ -21,6 +22,7 @@ export type AppRuntimeEnv = Partial<{
     GOOGLE_PLACE_ID: string;
     GOOGLE_PLACES_TEXT_QUERY: string;
     GOOGLE_PLACES_MONTHLY_LIMIT: string;
+    GOOGLE_PLACES_FETCH_ENABLED: string;
 }>;
 
 let runtimeEnv: AppRuntimeEnv | null = null;
@@ -49,9 +51,25 @@ function parseIntegerEnv(name: keyof AppRuntimeEnv, fallback: number): number {
     if (!value) {
         return fallback;
     }
-
     const parsed = Number.parseInt(value, 10);
     return Number.isNaN(parsed) ? fallback : parsed;
+}
+
+function parseBooleanEnv(name: keyof AppRuntimeEnv, fallback: boolean): boolean {
+    const value = readEnv(name);
+    if (!value) {
+        return fallback;
+    }
+
+    return value.toLowerCase() === 'true';
+}
+
+function trimTrailingSlashes(value: string): string {
+    let result = value;
+    while (result.endsWith('/')) {
+        result = result.slice(0, -1);
+    }
+    return result;
 }
 
 const DEFAULT_GOOGLE_PLACES_TEXT_QUERY = 'Mineli Silva Tattoo';
@@ -102,7 +120,12 @@ export const config = {
     },
     r2: {
         get r2BaseUrl() {
-            return readEnv('R2_BASE_URL')?.replace(/\/+$/, '');
+            const value = readEnv('R2_BASE_URL');
+            return value ? trimTrailingSlashes(value) : undefined;
+        },
+        get r2OriginUrl() {
+            const value = readEnv('R2_ORIGIN_URL');
+            return value ? trimTrailingSlashes(value) : undefined;
         },
     },
     photoGallery: {
@@ -128,6 +151,9 @@ export const config = {
         },
         get monthlyLimit() {
             return parseIntegerEnv('GOOGLE_PLACES_MONTHLY_LIMIT', DEFAULT_GOOGLE_PLACES_MONTHLY_LIMIT);
+        },
+        get fetchEnabled() {
+            return parseBooleanEnv('GOOGLE_PLACES_FETCH_ENABLED', true);
         },
     },
 } as const;

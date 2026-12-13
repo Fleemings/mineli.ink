@@ -31,7 +31,7 @@
   width: 100%
   border: 0
   padding: 0
-  background: transparent
+  background: var(--color-transparent)
   cursor: pointer
   text-align: center
   color: var(--color-text-primary)
@@ -76,7 +76,7 @@
   display: block
   margin: 0 auto 1.2rem
   border: 0
-  background: transparent
+  background: var(--color-transparent)
   color: var(--color-accent)
   font: inherit
   font-weight: 600
@@ -84,7 +84,7 @@
   text-transform: uppercase
   cursor: pointer
   transition: color 0.2s ease
-  -webkit-tap-highlight-color: transparent
+  -webkit-tap-highlight-color: var(--color-transparent)
   touch-action: manipulation
 
   &:focus-visible,
@@ -124,14 +124,14 @@
     align-items: center
     justify-content: center
     color: var(--color-text-on-accent)
-    background: color-mix(in srgb, var(--color-accent) 90%, black)
-    box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.35)
+    background: color-mix(in srgb, var(--color-accent) 90%, var(--color-black))
+    box-shadow: 0 0.4rem 1rem var(--color-shadow-35)
     cursor: pointer
     opacity: 0
     visibility: hidden
     pointer-events: none
     transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease
-    -webkit-tap-highlight-color: transparent
+    -webkit-tap-highlight-color: var(--color-transparent)
     touch-action: manipulation
 
   .flashes__back-to-top--visible

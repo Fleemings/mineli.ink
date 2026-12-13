@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal
+} from '@angular/core';
 import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.directive';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { GooglePlaceReviewsService } from '../../core/services/google-place-reviews/google-place-reviews.service';
@@ -7,7 +14,10 @@ import { clampSlideIndex } from '../../shared/utils/carousel.utils';
 
 const REVIEWS_PER_SLIDE = 3;
 
-function chunkReviews(reviews: readonly GooglePlaceReview[], chunkSize: number): GooglePlaceReview[][] {
+function chunkReviews(
+  reviews: readonly GooglePlaceReview[],
+  chunkSize: number
+): GooglePlaceReview[][] {
   const chunks: GooglePlaceReview[][] = [];
   for (let index = 0; index < reviews.length; index += chunkSize) {
     chunks.push(reviews.slice(index, index + chunkSize));
@@ -36,7 +46,9 @@ export class Reviews {
   protected readonly totalSlides = computed(() => this.reviewSlides().length);
 
   protected readonly canGoPrevious = computed(() => this.currentSlideIndexSignal() > 0);
-  protected readonly canGoNext = computed(() => this.currentSlideIndexSignal() < this.totalSlides() - 1);
+  protected readonly canGoNext = computed(
+    () => this.currentSlideIndexSignal() < this.totalSlides() - 1
+  );
 
   constructor() {
     effect(() => {

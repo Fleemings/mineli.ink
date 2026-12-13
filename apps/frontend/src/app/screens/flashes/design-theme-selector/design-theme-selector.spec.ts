@@ -1,11 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 
-import {
-  DesignThemeSelector,
-  FlashTheme,
-  ThemeOption
-} from './design-theme-selector';
+import { DesignThemeSelector, FlashTheme, ThemeOption } from './design-theme-selector';
 
 @Component({
   standalone: true,
@@ -73,5 +69,4 @@ describe('DesignThemeSelector', () => {
 
     expect(fixture.componentInstance.lastSelected).toBeNull();
   });
-
 });

@@ -2,7 +2,7 @@
   background-color: var(--color-page-background)
   border-bottom-left-radius: 1.3rem
   border-bottom-right-radius: 1.3rem
-  box-shadow: 0 0.125rem 1rem 1px rgba(0, 0, 0, 0.1)
+  box-shadow: 0 0.125rem 1rem 1px var(--color-shadow-10)
   position: fixed
   top: 0
   left: 0
@@ -16,7 +16,7 @@
   gap: 0.6rem
   text-decoration: none
   color: var(--color-text-primary)
-  -webkit-tap-highlight-color: transparent
+  -webkit-tap-highlight-color: var(--color-transparent)
   touch-action: manipulation
 
 .app-header__logo-frame
@@ -57,12 +57,12 @@
   height: 2.5rem
   border: 0
   border-radius: 50%
-  background: transparent
+  background: var(--color-transparent)
   color: var(--color-text-primary)
   font-size: 1.25rem
   cursor: pointer
   transition: background-color 0.2s ease
-  -webkit-tap-highlight-color: transparent
+  -webkit-tap-highlight-color: var(--color-transparent)
   touch-action: manipulation
 
 .app-header__menu-toggle:focus-visible
@@ -70,7 +70,7 @@
   outline-offset: 0.125rem
 
 .app-header__menu-toggle:active
-  background-color: color-mix(in srgb, var(--color-accent) 15%, transparent)
+  background-color: color-mix(in srgb, var(--color-accent) 15%, var(--color-transparent))
 
 .app-header__burger
   position: relative
@@ -135,7 +135,7 @@
   letter-spacing: 0.1em
   padding-bottom: 0.2rem
   transition: color 0.2s ease
-  -webkit-tap-highlight-color: transparent
+  -webkit-tap-highlight-color: var(--color-transparent)
   touch-action: manipulation
 
 .app-header__link::after

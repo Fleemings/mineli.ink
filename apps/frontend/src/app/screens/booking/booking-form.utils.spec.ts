@@ -1,7 +1,4 @@
-import {
-  getApproximateSizeLabelKey,
-  getStepTitleKey
-} from './booking-form.utils';
+import { getApproximateSizeLabelKey, getStepTitleKey } from './booking-form.utils';
 
 describe('getApproximateSizeLabelKey', () => {
   it('maps every approximate size value to its translation key', () => {

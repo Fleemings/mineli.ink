@@ -77,6 +77,7 @@
 				// Dev workers.dev origin informed by user.
 				"JWT_EXPIRATION": "7d",
 				"BCRYPT_ROUNDS": "10",
+				"R2_BASE_URL": "/api/media",
 				"CORS_ORIGIN": "https://dev.minelisilva.com",
 				"PHOTO_GALLERY_INSTAGRAM_URL": "https://www.instagram.com/mineli.ink"
 			}

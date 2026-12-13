@@ -11,10 +11,7 @@ export type AvailabilitySelection = {
 export type AvailabilityDropdown = 'months' | 'weekdays' | 'dayPeriods';
 
 export type AvailabilityValidationErrorCode =
-  | 'monthsRequired'
-  | 'weekdaysRequired'
-  | 'dayPeriodsRequired'
-  | 'noFutureDates';
+  'monthsRequired' | 'weekdaysRequired' | 'dayPeriodsRequired' | 'noFutureDates';
 
 export type AvailabilityFieldLabelKeys = {
   months: string;

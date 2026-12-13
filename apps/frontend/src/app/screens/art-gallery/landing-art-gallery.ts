@@ -1,9 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal
+} from '@angular/core';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { InstagramGalleryService } from '../../core/services/instagram-gallery/instagram-gallery.service';
 import { InstagramGalleryPost } from '../../core/api/openapi.types';
 import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.directive';
 import { clampSlideIndex } from '../../shared/utils/carousel.utils';
+import { SwipeNavigationDirective } from '../../shared/directives/swipe-navigation.directive';
 
 const INSTAGRAM_DISPLAY_LIMIT = 30;
 const POSTS_PER_SLIDE = 17;
@@ -85,7 +93,7 @@ function ensureThirtyPosts(posts: readonly InstagramGalleryPost[]): InstagramGal
 @Component({
   selector: 'app-landing-art-gallery',
   standalone: true,
-  imports: [TranslatePipe, ScrambleTitleDirective],
+  imports: [TranslatePipe, ScrambleTitleDirective, SwipeNavigationDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landing-art-gallery.html',
   styleUrl: './landing-art-gallery.sass'
@@ -93,18 +101,16 @@ function ensureThirtyPosts(posts: readonly InstagramGalleryPost[]): InstagramGal
 export class LandingArtGallery {
   private readonly instagramGalleryService = inject(InstagramGalleryService);
   private readonly currentSlideIndexSignal = signal(0);
+  protected readonly currentSlideIndex = this.currentSlideIndexSignal.asReadonly();
+  protected readonly dragOffset = signal(0);
 
   protected readonly galleryIsLoading = this.instagramGalleryService.isLoading;
   protected readonly gallerySlides = computed(() =>
-    chunkPosts(
-      padPostsForFullSlides(ensureThirtyPosts(this.instagramGalleryService.posts()))
-    )
+    chunkPosts(padPostsForFullSlides(ensureThirtyPosts(this.instagramGalleryService.posts())))
   );
   protected readonly postsPerSlide = POSTS_PER_SLIDE;
   protected readonly totalSlides = computed(() => this.gallerySlides().length);
-  protected readonly canGoPreviousSlide = computed(
-    () => this.currentSlideIndexSignal() > 0
-  );
+  protected readonly canGoPreviousSlide = computed(() => this.currentSlideIndexSignal() > 0);
   protected readonly canGoNextSlide = computed(
     () => this.currentSlideIndexSignal() < this.totalSlides() - 1
   );
@@ -135,7 +141,16 @@ export class LandingArtGallery {
   }
 
   protected galleryTrackTransform(): string {
-    return `translateX(-${this.currentSlideIndexSignal() * 100}%)`;
+    if (this.dragOffset() === 0) return `translateX(-${this.currentSlideIndexSignal() * 100}%)`;
+    return `translateX(calc(-${this.currentSlideIndexSignal() * 100}% + ${this.dragOffset()}px))`;
+  }
+
+  protected onSwipeOffset(offset: number): void {
+    this.dragOffset.set(
+      (offset > 0 && !this.canGoPreviousSlide()) || (offset < 0 && !this.canGoNextSlide())
+        ? 0
+        : offset
+    );
   }
 
   protected galleryCardVariantClass(slideLocalIndex: number): string {

@@ -6,7 +6,7 @@
 
   .language__option
     border: none
-    background: transparent
+    background: var(--color-transparent)
     font-weight: 500
     font-size: 0.8rem
     min-width: 2rem
@@ -15,13 +15,13 @@
     color: var(--color-text-primary)
     cursor: pointer
     transition: background-color 0.2s ease, color 0.2s ease
-    -webkit-tap-highlight-color: transparent
+    -webkit-tap-highlight-color: var(--color-transparent)
     touch-action: manipulation
 
   .language__option:focus-visible,
   .language__option:active
     outline: none
-    background-color: color-mix(in srgb, var(--color-accent) 20%, transparent)
+    background-color: color-mix(in srgb, var(--color-accent) 20%, var(--color-transparent))
 
   .language__option--active
     background-color: var(--color-accent)

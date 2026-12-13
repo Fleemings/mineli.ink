@@ -1,5 +1,13 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, effect, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  PLATFORM_ID,
+  effect,
+  inject,
+  input,
+  output
+} from '@angular/core';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 
 export type SubmissionStatusVariant = 'success' | 'error';

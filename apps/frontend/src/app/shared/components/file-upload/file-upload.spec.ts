@@ -52,8 +52,9 @@ describe('FileUpload', () => {
     selectFiles(fixture, files);
 
     expect(component.files().length).toBe(5);
-    const pickerButton: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.file-upload__picker-button');
+    const pickerButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.file-upload__picker-button'
+    );
     expect(pickerButton.disabled).toBe(true);
     component.markAsTouched();
     fixture.detectChanges();

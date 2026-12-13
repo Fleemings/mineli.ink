@@ -19,11 +19,7 @@ import {
   email as emailValidator
 } from '@angular/forms/signals';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
-import {
-  closeDialogElement,
-  handleDialogKeydown,
-  restoreDialogFocus
-} from '../dialog.utils';
+import { closeDialogElement, handleDialogKeydown, restoreDialogFocus } from '../dialog.utils';
 import { Flash, FlashRequestPayload } from '../flashes.model';
 import { AvailabilitySelector } from '../../../shared/components/availability-selector/availability-selector';
 import {
