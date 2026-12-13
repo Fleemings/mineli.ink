@@ -8,6 +8,14 @@ import { FlashCatalogService } from './flash-catalog.service';
 import { MOCK_FLASHES } from './flash-catalog.mocks';
 
 const FLASH = { id: 'flash-1', name: 'Flash', size: '6cm', price: 100, status: 'available' };
+type FlashCatalogTheme = Parameters<FlashCatalogService['list']>[0];
+
+type UrlMappingCase = {
+  title: string;
+  theme?: FlashCatalogTheme;
+  imageUrls: string[];
+  expectedImageUrls: string[];
+};
 
 describe('FlashCatalogService', () => {
   let service: FlashCatalogService;
@@ -23,7 +31,7 @@ describe('FlashCatalogService', () => {
 
   afterEach(() => http.verify());
 
-  it.each([
+  const urlMappingCases: UrlMappingCase[] = [
     {
       title: 'maps all image URLs in their original order',
       theme: 'Oceano',
@@ -43,7 +51,9 @@ describe('FlashCatalogService', () => {
       imageUrls: ['flashes/botanica 1.jpeg'],
       expectedImageUrls: ['http://localhost:3000/api/media/flashes/botanica%201.jpeg']
     }
-  ])('$title', async ({ theme, imageUrls, expectedImageUrls }) => {
+  ];
+
+  it.each(urlMappingCases)('$title', async ({ theme, imageUrls, expectedImageUrls }) => {
     const result = service.list(theme);
     const querySuffix = theme ? `?theme=${theme}` : '';
     http.expectOne(`${environment.apiUrl}/flashes${querySuffix}`).flush({
