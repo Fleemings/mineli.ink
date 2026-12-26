@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../../../environments/environment';
 import { FlashRequestService } from './flash-request.service';
+import { FlashRequestPayload } from '../../api/openapi.types';
 
 describe('FlashRequestService', () => {
   let service: FlashRequestService;
@@ -23,13 +24,13 @@ describe('FlashRequestService', () => {
   });
 
   it('submits a flash request to the encoded flash endpoint', async () => {
-    const payload = {
+    const payload: FlashRequestPayload = {
       name: 'Jane',
       email: 'jane@example.com',
       phoneNumber: '+55 11 99999-0000',
       availabilityYear: 2027,
       availabilityMonths: [2, 3],
-      availabilityWeekdays: [1, 4],
+      availabilityWeekdays: [2, 5],
       availabilityDayPeriods: ['morning']
     };
 

@@ -1,7 +1,9 @@
 <div class="file-upload">
   <label [for]="id()" class="file-upload__label">
     {{ labelKey() | translate }}
-    <span class="file-upload__required-mark" aria-hidden="true">*</span>
+    @if (minFiles() > 0) {
+      <span class="file-upload__required-mark" aria-hidden="true">*</span>
+    }
   </label>
 
   @if (hintKey(); as hint) {

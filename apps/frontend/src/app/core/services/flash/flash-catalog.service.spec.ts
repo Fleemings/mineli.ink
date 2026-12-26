@@ -8,11 +8,11 @@ import { FlashCatalogService } from './flash-catalog.service';
 import { MOCK_FLASHES } from './flash-catalog.mocks';
 
 const FLASH = { id: 'flash-1', name: 'Flash', size: '6cm', price: 100, status: 'available' };
-type FlashCatalogTheme = Parameters<FlashCatalogService['list']>[0];
+type FlashCatalogSubCategory = Parameters<FlashCatalogService['list']>[0];
 
 type UrlMappingCase = {
   title: string;
-  theme?: FlashCatalogTheme;
+  subCategory?: FlashCatalogSubCategory;
   imageUrls: string[];
   expectedImageUrls: string[];
 };
@@ -34,7 +34,7 @@ describe('FlashCatalogService', () => {
   const urlMappingCases: UrlMappingCase[] = [
     {
       title: 'maps all image URLs in their original order',
-      theme: 'Oceano',
+      subCategory: 'Oceano',
       imageUrls: ['flashes/front.jpg', 'flashes/detail.jpg'],
       expectedImageUrls: [
         'http://localhost:3000/api/media/flashes/front.jpg',
@@ -53,9 +53,9 @@ describe('FlashCatalogService', () => {
     }
   ];
 
-  it.each(urlMappingCases)('$title', async ({ theme, imageUrls, expectedImageUrls }) => {
-    const result = service.list(theme);
-    const querySuffix = theme ? `?theme=${theme}` : '';
+  it.each(urlMappingCases)('$title', async ({ subCategory, imageUrls, expectedImageUrls }) => {
+    const result = service.list(subCategory);
+    const querySuffix = subCategory ? `?subCategory=${subCategory}` : '';
     http.expectOne(`${environment.apiUrl}/flashes${querySuffix}`).flush({
       success: true,
       data: [{ ...FLASH, imageUrls }]
@@ -94,7 +94,7 @@ describe('FlashCatalogService', () => {
   });
 
   it.each(
-    [[], [''], [null], null, undefined, '/invalid.jpg', ['gallery/image.jpg']].map((imageUrls) => ({
+    [[], [''], [null], null, undefined, '/invalid.jpg', ['gallery']].map((imageUrls) => ({
       imageUrls
     }))
   )(
@@ -118,5 +118,32 @@ describe('FlashCatalogService', () => {
   it('provides both single and multi-image fixtures in mocks', () => {
     expect(MOCK_FLASHES.some((flash) => flash.imageUrls.length > 1)).toBe(true);
     expect(MOCK_FLASHES.some((flash) => flash.imageUrls.length === 1)).toBe(true);
+  });
+
+  it('lists subCategories from backend and trims empty entries', async () => {
+    const result = service.listSubCategories();
+    http.expectOne(`${environment.apiUrl}/flashes/sub-categories`).flush({
+      success: true,
+      data: [' Botanica ', 'Oceano', '']
+    });
+
+    await expect(result).resolves.toEqual(['Botanica', 'Oceano']);
+  });
+
+  it('returns an empty list and logs when loading subCategories fails', async () => {
+    const logger = vi
+      .spyOn(TestBed.inject(LoggerService), 'error')
+      .mockImplementation(() => undefined);
+    const result = service.listSubCategories();
+    http.expectOne(`${environment.apiUrl}/flashes/sub-categories`).flush('error', {
+      status: 500,
+      statusText: 'Server Error'
+    });
+
+    await expect(result).resolves.toEqual([]);
+    expect(logger).toHaveBeenCalledWith(
+      'Failed to load flash subcategories from backend.',
+      expect.anything()
+    );
   });
 });

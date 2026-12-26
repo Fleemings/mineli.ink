@@ -1,0 +1,364 @@
+<section class="admin-board container py-4">
+  <div class="admin-board__heading mb-4">
+    <h1 class="h2 mb-2">{{ 'adminBoard.title' | translate }}</h1>
+    <p class="text-body-secondary mb-0">{{ 'adminBoard.subtitle' | translate }}</p>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner labelKey="adminBoard.loading" />
+  } @else {
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item">
+        <button
+          type="button"
+          class="nav-link"
+          [disabled]="saving()"
+          [class.active]="activeTab() === 'products'"
+          (click)="selectTab('products')"
+        >
+          {{ 'adminBoard.tabs.products' | translate }}
+        </button>
+      </li>
+      <li class="nav-item">
+        <button
+          type="button"
+          class="nav-link"
+          [disabled]="saving()"
+          [class.active]="activeTab() === 'configure'"
+          (click)="selectTab('configure')"
+        >
+          {{ 'adminBoard.tabs.configure' | translate }}
+        </button>
+      </li>
+    </ul>
+
+    @if (error(); as errorMessage) {
+      <div class="alert alert-danger" role="alert">
+        {{ errorMessage | translate }}
+        <app-api-error-details [details]="errorDetails()" />
+      </div>
+    }
+
+    @if (activeTab() === 'products') {
+      <div class="card shadow-sm admin-board__card">
+        <div class="card-body">
+          <div class="d-flex justify-content-end mb-3">
+            <button type="button" class="btn btn-primary" (click)="startCreate()">
+              {{ 'adminBoard.actions.newProduct' | translate }}
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>{{ 'adminBoard.table.name' | translate }}</th>
+                  <th>{{ 'adminBoard.table.category' | translate }}</th>
+                  <th>{{ 'adminBoard.table.subCategories' | translate }}</th>
+                  <th>{{ 'adminBoard.table.price' | translate }}</th>
+                  <th>{{ 'adminBoard.table.status' | translate }}</th>
+                  <th>{{ 'adminBoard.table.actions' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (products().length === 0) {
+                  <tr>
+                    <td colspan="6" class="text-center text-body-secondary py-4">
+                      {{ 'adminBoard.table.empty' | translate }}
+                    </td>
+                  </tr>
+                } @else {
+                  @for (product of products(); track product.id) {
+                    <tr>
+                      <td>{{ product.name }}</td>
+                      <td>{{ product.category.name }}</td>
+                      <td>{{ product.subCategoryNames.join(', ') }}</td>
+                      <td>{{ product.price | number: '1.2-2' }}</td>
+                      <td>{{ 'adminBoard.status.' + product.status | translate }}</td>
+                      <td>
+                        <div class="d-flex gap-2">
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm"
+                            (click)="startEdit(product)"
+                          >
+                            {{ 'adminBoard.actions.edit' | translate }}
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-danger btn-sm"
+                            (click)="deleteProduct(product)"
+                          >
+                            {{ 'adminBoard.actions.delete' | translate }}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="card shadow-sm admin-board__card">
+        <div class="card-body">
+          <form class="row g-3" (submit)="saveProduct($event)">
+            <fieldset class="row g-3 m-0 p-0 border-0" [disabled]="saving()">
+              <div class="col-md-6">
+                <label class="form-label" for="product-name">{{
+                  'adminBoard.form.name' | translate
+                }}</label>
+                <input
+                  id="product-name"
+                  class="form-control"
+                  [attr.placeholder]="'adminBoard.form.namePlaceholder' | translate"
+                  [value]="form().name"
+                  (input)="updateForm({ name: $any($event.target).value })"
+                  required
+                  maxlength="120"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="product-size">{{
+                  'adminBoard.form.size' | translate
+                }}</label>
+                <input
+                  id="product-size"
+                  class="form-control"
+                  [attr.placeholder]="'adminBoard.form.sizePlaceholder' | translate"
+                  [value]="form().size"
+                  (input)="updateForm({ size: $any($event.target).value })"
+                  required
+                  maxlength="120"
+                />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label" for="product-description">{{
+                  'adminBoard.form.description' | translate
+                }}</label>
+                <textarea
+                  id="product-description"
+                  class="form-control"
+                  rows="3"
+                  [attr.placeholder]="'adminBoard.form.descriptionPlaceholder' | translate"
+                  maxlength="1000"
+                  [value]="form().description"
+                  (input)="updateForm({ description: $any($event.target).value })"
+                ></textarea>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="product-price">{{
+                  'adminBoard.form.price' | translate
+                }}</label>
+                <input
+                  id="product-price"
+                  class="form-control"
+                  type="number"
+                  [attr.placeholder]="'adminBoard.form.pricePlaceholder' | translate"
+                  step="0.01"
+                  min="0.01"
+                  [value]="form().price"
+                  (input)="updateForm({ price: $any($event.target).value })"
+                  required
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="product-status">{{
+                  'adminBoard.form.status' | translate
+                }}</label>
+                <select
+                  id="product-status"
+                  class="form-select"
+                  (change)="updateForm({ status: $any($event.target).value })"
+                  required
+                >
+                  <option value="available" [selected]="form().status === 'available'">
+                    {{ 'adminBoard.status.available' | translate }}
+                  </option>
+                  <option value="reserved" [selected]="form().status === 'reserved'">
+                    {{ 'adminBoard.status.reserved' | translate }}
+                  </option>
+                  <option value="sold" [selected]="form().status === 'sold'">
+                    {{ 'adminBoard.status.sold' | translate }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label" for="product-category">{{
+                  'adminBoard.form.category' | translate
+                }}</label>
+                <select
+                  id="product-category"
+                  class="form-select"
+                  (change)="updateForm({ categoryId: $any($event.target).value })"
+                  [disabled]="showNewCategory()"
+                  required
+                >
+                  <option value="" disabled [selected]="!form().categoryId">
+                    {{ 'adminBoard.form.selectCategory' | translate }}
+                  </option>
+                  @for (category of categories(); track category.id) {
+                    <option [value]="category.id" [selected]="form().categoryId === category.id">
+                      {{ category.name }}
+                    </option>
+                  }
+                </select>
+              </div>
+
+              <div class="col-md-8 d-flex align-items-end">
+                <div class="input-group">
+                  @if (showNewCategory()) {
+                    <input
+                      id="new-product-category"
+                      class="form-control"
+                      [attr.aria-label]="'adminBoard.form.newCategoryPlaceholder' | translate"
+                      [attr.placeholder]="'adminBoard.form.newCategoryPlaceholder' | translate"
+                      [value]="newCategoryName()"
+                      (input)="newCategoryName.set($any($event.target).value)"
+                      required
+                      maxlength="120"
+                    />
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    [attr.aria-expanded]="showNewCategory()"
+                    [attr.aria-controls]="showNewCategory() ? 'new-product-category' : null"
+                    (click)="toggleNewCategory()"
+                  >
+                    {{
+                      (showNewCategory()
+                        ? 'adminBoard.actions.cancel'
+                        : 'adminBoard.actions.createCategory'
+                      ) | translate
+                    }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-8">
+                <label class="form-label" id="product-subcategories-label">
+                  {{ 'adminBoard.form.subCategories.label' | translate }}
+                </label>
+                <details class="admin-board__subcategories">
+                  <summary
+                    class="form-select"
+                    aria-labelledby="product-subcategories-label product-subcategories-value"
+                  >
+                    <span id="product-subcategories-value">
+                      {{
+                        form().subCategoryNames.length
+                          ? form().subCategoryNames.join(', ')
+                          : ('adminBoard.form.subCategories.select' | translate)
+                      }}
+                    </span>
+                  </summary>
+                  <div class="admin-board__subcategory-options">
+                    @for (name of subCategories(); track name) {
+                      <label class="form-check">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          [checked]="form().subCategoryNames.includes(name)"
+                          (change)="toggleSubCategory(name, $any($event.target).checked)"
+                        />
+                        {{ name }}
+                      </label>
+                    } @empty {
+                      <span>{{ 'adminBoard.form.subCategories.none' | translate }}</span>
+                    }
+                  </div>
+                </details>
+              </div>
+              <div class="col-md-4 d-flex align-items-end">
+                <div class="input-group">
+                  @if (showNewSubCategory()) {
+                    <input
+                      id="new-product-subcategory"
+                      class="form-control"
+                      [attr.aria-label]="'adminBoard.form.newSubCategoryPlaceholder' | translate"
+                      [attr.placeholder]="'adminBoard.form.newSubCategoryPlaceholder' | translate"
+                      [value]="newSubCategoryName()"
+                      (input)="newSubCategoryName.set($any($event.target).value)"
+                      required
+                      maxlength="120"
+                    />
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    [attr.aria-expanded]="showNewSubCategory()"
+                    [attr.aria-controls]="showNewSubCategory() ? 'new-product-subcategory' : null"
+                    (click)="toggleNewSubCategory()"
+                  >
+                    {{
+                      (showNewSubCategory()
+                        ? 'adminBoard.actions.cancel'
+                        : 'adminBoard.actions.createSubCategory'
+                      ) | translate
+                    }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-12">
+                @if (form().imageUrls.length) {
+                  <ul class="admin-board__images">
+                    @for (image of form().imageUrls; track $index; let index = $index) {
+                      <li>
+                        <img
+                          [src]="imageUrl(image)"
+                          [alt]="'adminBoard.form.existingImage' | translate"
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger btn-sm"
+                          (click)="removeImage(index)"
+                        >
+                          {{ 'adminBoard.actions.removeImage' | translate }}
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+                <app-file-upload
+                  #imageUpload
+                  id="product-images"
+                  labelKey="adminBoard.form.uploadLabel"
+                  hintKey="adminBoard.form.imageLimit"
+                  [multiple]="true"
+                  [minFiles]="form().imageUrls.length ? 0 : 1"
+                  [maxFiles]="remainingImageSlots()"
+                  [(files)]="selectedFiles"
+                />
+                @if (uploading()) {
+                  <div class="form-text">{{ 'adminBoard.uploading' | translate }}</div>
+                }
+              </div>
+
+              <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                  {{
+                    form().id
+                      ? ('adminBoard.actions.saveChanges' | translate)
+                      : ('adminBoard.actions.createProduct' | translate)
+                  }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary" (click)="startCreate()">
+                  {{ 'adminBoard.actions.clear' | translate }}
+                </button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </div>
+    }
+  }
+</section>

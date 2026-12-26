@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { vi } from 'vitest';
 
 import { AvailabilityWeekdayValue } from '../../../shared/components/availability-selector/availability-selector.model';
-import { inferAvailabilityYear } from '../../../shared/components/availability-selector/availability-selector.utils';
 import { Flash } from '../flashes.model';
 import { FlashRequestModal } from './flash-request-modal';
+import { AuthService } from '../../../core/services/auth/auth.service';
 
 const SAMPLE_FLASH: Flash = {
   id: 'flash-1',
@@ -18,17 +19,29 @@ const SAMPLE_FLASH: Flash = {
 describe('FlashRequestModal', () => {
   let fixture: ComponentFixture<FlashRequestModal>;
   let component: FlashRequestModal;
+  const userSignal = signal<{ name: string; email: string } | null>(null);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FlashRequestModal]
+      imports: [FlashRequestModal],
+      providers: [
+        {
+          provide: AuthService,
+          useValue: {
+            user: userSignal.asReadonly()
+          }
+        }
+      ]
     }).compileComponents();
 
+    vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
+    userSignal.set(null);
     fixture = TestBed.createComponent(FlashRequestModal);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('flash', SAMPLE_FLASH);
     fixture.detectChanges();
   });
+  afterEach(() => vi.useRealTimers());
 
   function getDialog(): HTMLDialogElement {
     return fixture.nativeElement.querySelector('dialog');
@@ -53,6 +66,16 @@ describe('FlashRequestModal', () => {
     expect(submittedSpy).not.toHaveBeenCalled();
   });
 
+  it('shows an accessible spinner and disables submission while submitting', () => {
+    fixture.componentRef.setInput('submitting', true);
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+    expect(button.disabled).toBe(true);
+    expect(button.querySelector('[role="status"] .spinner-border')).toBeTruthy();
+    expect(button.querySelector('.visually-hidden')?.textContent?.trim()).toBeTruthy();
+  });
+
   it('emits normalized payload on valid submission', () => {
     const submittedSpy = vi.fn();
     component.submitted.subscribe(submittedSpy);
@@ -61,6 +84,7 @@ describe('FlashRequestModal', () => {
       name: 'Jane Doe',
       email: 'jane@example.com',
       phoneNumber: '+55 11 99999-0000',
+      availabilityYear: new Date().getUTCFullYear(),
       availabilityMonths: [12],
       availabilityWeekdays: [2] as AvailabilityWeekdayValue[],
       availabilityDayPeriods: ['morning'] as const
@@ -71,16 +95,11 @@ describe('FlashRequestModal', () => {
     const submitEvent = new Event('submit', { cancelable: true });
     (component as any).onSubmit(submitEvent);
 
-    const today = new Date();
     expect(submittedSpy).toHaveBeenCalledWith({
       name: 'Jane Doe',
       email: 'jane@example.com',
       phoneNumber: '+55 11 99999-0000',
-      availabilityYear: inferAvailabilityYear(
-        model.availabilityMonths,
-        model.availabilityWeekdays,
-        today
-      ),
+      availabilityYear: model.availabilityYear,
       availabilityMonths: [12],
       availabilityWeekdays: [2] as AvailabilityWeekdayValue[],
       availabilityDayPeriods: ['morning']
@@ -110,5 +129,26 @@ describe('FlashRequestModal', () => {
     expect((component as any).formModel().availabilityMonths).toEqual([1, 2]);
     expect((component as any).formModel().availabilityWeekdays).toEqual([2, 5]);
     expect((component as any).formModel().availabilityDayPeriods).toEqual(['afternoon']);
+  });
+
+  it('prefills name and email from authenticated user while keeping fields editable', () => {
+    userSignal.set({ name: 'Logged User', email: 'logged@example.com' });
+    fixture.componentRef.setInput('flash', null);
+    fixture.detectChanges();
+
+    fixture.componentRef.setInput('flash', SAMPLE_FLASH);
+    fixture.detectChanges();
+
+    expect((component as any).formModel().name).toBe('Logged User');
+    expect((component as any).formModel().email).toBe('logged@example.com');
+
+    (component as any).formModel.update((current: any) => ({
+      ...current,
+      name: 'Edited Name',
+      email: 'edited@example.com'
+    }));
+
+    expect((component as any).formModel().name).toBe('Edited Name');
+    expect((component as any).formModel().email).toBe('edited@example.com');
   });
 });

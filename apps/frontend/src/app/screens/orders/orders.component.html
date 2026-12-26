@@ -1,0 +1,24 @@
+<section class="auth-page container py-5">
+  <div class="auth-page__card">
+    <h1>{{ 'auth.orders.title' | translate }}</h1>
+    @if (loading()) {
+      <p><app-loading-spinner labelKey="auth.orders.loading" /></p>
+    } @else if (error(); as errorKey) {
+      <div class="auth-page__error" role="alert">
+        <p>{{ errorKey | translate }}</p>
+        <app-api-error-details [details]="errorDetails()" />
+      </div>
+    } @else if (orders().length === 0) {
+      <p>{{ 'auth.orders.empty' | translate }}</p>
+    } @else {
+      <ul class="mb-0 ps-3">
+        @for (order of orders(); track order.id) {
+          <li>
+            <strong>{{ order.productName }}</strong>
+            — {{ 'auth.orders.intent.' + order.intent | translate }}
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>

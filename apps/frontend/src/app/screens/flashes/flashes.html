@@ -7,28 +7,27 @@
     ></h1>
     <p class="flashes__subtitle flashes__subtitle--desktop">{{ 'flashes.subtitle' | translate }}</p>
     <p class="flashes__subtitle flashes__subtitle--mobile">
-      Desenhos prontos para tatuar. Solicite os que mais gostar preenchendo o formulário - Quero
-      esse.
+      {{ 'flashes.subtitleMobile' | translate }}
     </p>
 
-    <app-design-theme-selector
-      [options]="themeOptions"
-      [selectedTheme]="selectedTheme()"
-      (themeSelected)="onThemeSelected($event)"
+    <app-design-sub-category-selector
+      [options]="subCategoryOptions()"
+      [selectedSubCategory]="selectedSubCategory()"
+      (subCategorySelected)="onSubCategorySelected($event)"
     />
 
     <button
       type="button"
       class="flashes__current-filter"
-      [class.flashes__current-filter--default]="selectedTheme() === null"
-      (click)="onThemeSelected(null)"
-      [attr.aria-label]="'flashes.themeSelector.all' | translate"
+      [class.flashes__current-filter--default]="selectedSubCategory() === null"
+      (click)="onSubCategorySelected(null)"
+      [attr.aria-label]="'flashes.subCategorySelector.all' | translate"
     >
-      <strong>{{ 'flashes.themeSelector.all' | translate }}</strong>
+      <strong>{{ 'flashes.subCategorySelector.all' | translate }}</strong>
     </button>
 
     @if (isLoading()) {
-      <p class="flashes__status">{{ 'flashes.loading' | translate }}</p>
+      <p class="flashes__status"><app-loading-spinner labelKey="flashes.loading" /></p>
     } @else if (allFlashes().length === 0) {
       <p class="flashes__status">{{ 'flashes.empty' | translate }}</p>
     } @else {
@@ -38,7 +37,7 @@
           class="flashes__back-to-top"
           [class.flashes__back-to-top--visible]="showBackToTopArrow()"
           (click)="onBackToTopClicked()"
-          aria-label="Voltar ao topo de flashes"
+          [attr.aria-label]="'flashes.backToTop' | translate"
         >
           <svg viewBox="0 0 32 32" focusable="false" aria-hidden="true">
             <path d="M16 25V7" />
@@ -47,7 +46,7 @@
           </svg>
         </button>
 
-        <div class="flashes__grid">
+        <div class="flashes__grid" [style.--flashes-grid-columns]="initialCount() / 2">
           @for (flash of displayedFlashes(); track flash.id) {
             <app-flash-card
               [flash]="flash"
@@ -58,9 +57,13 @@
         </div>
       </div>
 
-      @if (hasMoreFlashes()) {
-        <button type="button" class="flashes__load-more" (click)="onShowMore()">
-          {{ 'flashes.loadMore' | translate }}
+      @if (hasMoreFlashes() || canShowLess()) {
+        <button
+          type="button"
+          class="flashes__load-more"
+          (click)="hasMoreFlashes() ? onShowMore() : onShowLess()"
+        >
+          {{ (hasMoreFlashes() ? 'flashes.loadMore' : 'flashes.loadLess') | translate }}
         </button>
       }
     }
@@ -80,6 +83,7 @@
     [flash]="flashTarget"
     [submitting]="submitting()"
     [submitError]="submitError()"
+    [submitErrorDetails]="submitErrorDetails()"
     (closed)="onRequestModalClosed()"
     (submitted)="onRequestSubmitted($event)"
   />

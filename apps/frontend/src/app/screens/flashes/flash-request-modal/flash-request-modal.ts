@@ -27,7 +27,10 @@ import {
   AvailabilitySelection,
   AvailabilityWeekdayValue
 } from '../../../shared/components/availability-selector/availability-selector.model';
-import { inferAvailabilityYear } from '../../../shared/components/availability-selector/availability-selector.utils';
+import { AuthService } from '../../../core/services/auth/auth.service';
+import { LoadingSpinner } from '../../../shared/components/loading-spinner/loading-spinner';
+import type { ApiErrorDetailView } from '../../../core/api/api-error.utils';
+import { ApiErrorDetails } from '../../../shared/components/api-error-details/api-error-details';
 
 const PHONE_NUMBER_PATTERN = /^\+?[0-9 ()-]{7,20}$/;
 
@@ -35,21 +38,16 @@ interface FlashRequestFormModel {
   name: string;
   email: string;
   phoneNumber: string;
+  availabilityYear: number;
   availabilityMonths: number[];
   availabilityWeekdays: AvailabilityWeekdayValue[];
   availabilityDayPeriods: AvailabilityDayPeriodValue[];
 }
 
-/**
- * Accessible per-flash request dialog ("Quero esse"). Reuses the same native
- * `<dialog>` accessible-modal pattern as `ConfirmationModal`/`FlashLightbox`. The
- * selected flash's id/name are supplied via the `flash` input and always sent as part
- * of the submitted payload - never editable by the user.
- */
 @Component({
   selector: 'app-flash-request-modal',
   standalone: true,
-  imports: [TranslatePipe, FormField, AvailabilitySelector],
+  imports: [TranslatePipe, FormField, AvailabilitySelector, LoadingSpinner, ApiErrorDetails],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './flash-request-modal.html',
   styleUrl: './flash-request-modal.sass'
@@ -58,10 +56,12 @@ export class FlashRequestModal {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly authService = inject(AuthService);
 
   readonly flash = input<Flash | null>(null);
   readonly submitting = input(false);
   readonly submitError = input<string | null>(null);
+  readonly submitErrorDetails = input<readonly ApiErrorDetailView[]>([]);
 
   readonly closed = output<void>();
   readonly submitted = output<FlashRequestPayload>();
@@ -69,7 +69,6 @@ export class FlashRequestModal {
   private readonly dialogElementRef = viewChild<ElementRef<HTMLDialogElement>>('dialogElement');
   private readonly firstFieldRef = viewChild<ElementRef<HTMLInputElement>>('nameInput');
   protected readonly availabilitySelector = viewChild<AvailabilitySelector>('availabilitySelector');
-  private readonly today = new Date();
 
   private previouslyFocusedElement: HTMLElement | null = null;
 
@@ -77,6 +76,7 @@ export class FlashRequestModal {
     name: '',
     email: '',
     phoneNumber: '',
+    availabilityYear: new Date().getUTCFullYear(),
     availabilityMonths: [],
     availabilityWeekdays: [],
     availabilityDayPeriods: []
@@ -147,16 +147,11 @@ export class FlashRequestModal {
     }
 
     const model = this.formModel();
-    const availabilityYear = inferAvailabilityYear(
-      model.availabilityMonths,
-      model.availabilityWeekdays,
-      this.today
-    );
     this.submitted.emit({
       name: model.name.trim(),
       email: model.email.trim(),
       phoneNumber: model.phoneNumber.trim(),
-      availabilityYear,
+      availabilityYear: model.availabilityYear,
       availabilityMonths: model.availabilityMonths,
       availabilityWeekdays: model.availabilityWeekdays,
       availabilityDayPeriods: model.availabilityDayPeriods
@@ -168,10 +163,12 @@ export class FlashRequestModal {
   }
 
   resetForm(): void {
+    const user = this.authService.user();
     this.formModel.set({
-      name: '',
-      email: '',
+      name: user?.name ?? '',
+      email: user?.email ?? '',
       phoneNumber: '',
+      availabilityYear: new Date().getUTCFullYear(),
       availabilityMonths: [],
       availabilityWeekdays: [],
       availabilityDayPeriods: []
@@ -182,7 +179,7 @@ export class FlashRequestModal {
   protected availabilitySelection(): AvailabilitySelection {
     const model = this.formModel();
     return {
-      availabilityYear: this.today.getFullYear(),
+      availabilityYear: model.availabilityYear,
       availabilityMonths: model.availabilityMonths,
       availabilityWeekdays: model.availabilityWeekdays,
       availabilityDayPeriods: model.availabilityDayPeriods
@@ -192,6 +189,7 @@ export class FlashRequestModal {
   protected onAvailabilityChanged(selection: AvailabilitySelection): void {
     this.formModel.update((current) => ({
       ...current,
+      availabilityYear: selection.availabilityYear,
       availabilityMonths: selection.availabilityMonths,
       availabilityWeekdays: selection.availabilityWeekdays,
       availabilityDayPeriods: selection.availabilityDayPeriods
@@ -207,6 +205,7 @@ export class FlashRequestModal {
     if (!dialogEl || dialogEl.open) {
       return;
     }
+    this.prefillUserIdentity();
 
     if (this.isBrowser) {
       this.previouslyFocusedElement = this.document.activeElement as HTMLElement | null;
@@ -222,6 +221,19 @@ export class FlashRequestModal {
       queueMicrotask(() => this.firstFieldRef()?.nativeElement.focus());
       this.document.body.style.overflow = 'hidden';
     }
+  }
+
+  private prefillUserIdentity(): void {
+    const user = this.authService.user();
+    if (!user) {
+      return;
+    }
+
+    this.formModel.update((current) => ({
+      ...current,
+      name: current.name.trim() ? current.name : user.name,
+      email: current.email.trim() ? current.email : user.email
+    }));
   }
 
   private closeDialog(): void {
