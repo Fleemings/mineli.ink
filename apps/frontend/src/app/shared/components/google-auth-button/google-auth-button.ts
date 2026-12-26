@@ -112,36 +112,34 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
       return;
     }
 
-    if (!googleScriptPromise) {
-      googleScriptPromise = new Promise<void>((resolve, reject) => {
-        const script = document.createElement('script');
-        const timeout = window.setTimeout(() => {
+    googleScriptPromise ??= new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      const timeout = window.setTimeout(() => {
+        script.remove();
+        reject(new Error('Timed out loading Google script'));
+      }, 15000);
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        window.clearTimeout(timeout);
+        if (!window.google?.accounts?.id) {
           script.remove();
-          reject(new Error('Timed out loading Google script'));
-        }, 15000);
-        script.src = 'https://accounts.google.com/gsi/client';
-        script.async = true;
-        script.defer = true;
-        script.onload = () => {
-          window.clearTimeout(timeout);
-          if (!window.google?.accounts?.id) {
-            script.remove();
-            reject(new Error('Google Identity Services is unavailable'));
-            return;
-          }
-          resolve();
-        };
-        script.onerror = () => {
-          window.clearTimeout(timeout);
-          script.remove();
-          reject(new Error('Failed to load Google script'));
-        };
-        document.head.appendChild(script);
-      }).catch((error: unknown) => {
-        googleScriptPromise = null;
-        return Promise.reject(error);
-      });
-    }
+          reject(new Error('Google Identity Services is unavailable'));
+          return;
+        }
+        resolve();
+      };
+      script.onerror = () => {
+        window.clearTimeout(timeout);
+        script.remove();
+        reject(new Error('Failed to load Google script'));
+      };
+      document.head.appendChild(script);
+    }).catch((error: unknown) => {
+      googleScriptPromise = null;
+      throw error;
+    });
     await googleScriptPromise;
   }
 }

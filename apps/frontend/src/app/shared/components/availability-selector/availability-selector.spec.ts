@@ -113,8 +113,8 @@ describe('AvailabilitySelector', () => {
     controls[0].click();
     fixture.detectChanges();
     expect(
-      fixture.nativeElement.querySelectorAll('.availability-selector__multi-option').length
-    ).toBe(1);
+      fixture.nativeElement.querySelectorAll('.availability-selector__multi-option')
+    ).toHaveLength(1);
     controls[1].click();
     fixture.detectChanges();
     const weekdays = fixture.nativeElement.querySelectorAll(

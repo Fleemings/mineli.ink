@@ -19,5 +19,4 @@ export class AuthenticationShell {
   readonly subtitleCtaRoute = input.required<string>();
   readonly showSocial = input(true);
   readonly showDivider = input(true);
-  readonly showTerms = input(true);
 }

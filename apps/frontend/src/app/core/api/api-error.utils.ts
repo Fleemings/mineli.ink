@@ -51,6 +51,27 @@ const fields: ReadonlySet<string> = new Set([
   'snapshotId'
 ]);
 
+function readDetail(entry: unknown): ApiErrorDetailView | null {
+  if (typeof entry !== 'object' || entry === null) {
+    return null;
+  }
+  const detail = entry as Record<string, unknown>;
+  if (
+    typeof detail['field'] !== 'string' ||
+    typeof detail['code'] !== 'string' ||
+    typeof detail['message'] !== 'string'
+  ) {
+    return null;
+  }
+  const field = detail['field'].split('.')[0];
+  return {
+    fieldKey: fields.has(field) ? `apiErrors.fields.${field}` : 'apiErrors.fields.unknown',
+    messageKey: validationCodes.has(detail['code'])
+      ? `apiErrors.validation.${detail['code']}`
+      : 'apiErrors.validation.INVALID_INPUT'
+  };
+}
+
 export function readApiError(error: unknown): ApiErrorView {
   const fallback: ApiErrorView = { messageKey: 'apiErrors.generic', details: [] };
   if (!(error instanceof HttpErrorResponse)) {
@@ -77,24 +98,11 @@ export function readApiError(error: unknown): ApiErrorView {
   const details: ApiErrorDetailView[] = [];
   if (Array.isArray(body['details'])) {
     for (const entry of body['details'] as unknown[]) {
-      if (typeof entry !== 'object' || entry === null) {
+      const detail = readDetail(entry);
+      if (!detail) {
         return fallback;
       }
-      const detail = entry as Record<string, unknown>;
-      if (
-        typeof detail['field'] !== 'string' ||
-        typeof detail['code'] !== 'string' ||
-        typeof detail['message'] !== 'string'
-      ) {
-        return fallback;
-      }
-      const field = detail['field'].split('.')[0];
-      details.push({
-        fieldKey: fields.has(field) ? `apiErrors.fields.${field}` : 'apiErrors.fields.unknown',
-        messageKey: validationCodes.has(detail['code'])
-          ? `apiErrors.validation.${detail['code']}`
-          : 'apiErrors.validation.INVALID_INPUT'
-      });
+      details.push(detail);
     }
   }
   return {

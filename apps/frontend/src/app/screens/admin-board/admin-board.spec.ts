@@ -95,6 +95,20 @@ describe('AdminBoard', () => {
     }
   }
 
+  it('associates the subcategory selector with its visible label and value', () => {
+    startCreate();
+    const summary: HTMLElement = fixture.nativeElement.querySelector(
+      '.admin-board__subcategories summary'
+    );
+    expect(summary.getAttribute('aria-labelledby')).toBe(
+      'product-subcategories-label product-subcategories-value'
+    );
+    expect(
+      fixture.nativeElement.querySelector('#product-subcategories-label').textContent
+    ).toContain('adminBoard.form.subCategories.label');
+    expect(fixture.nativeElement.querySelector('#product-subcategories-value')).toBeTruthy();
+  });
+
   it('edits subcategories and keeps existing images while uploading new images on save', async () => {
     buttonContaining('adminBoard.actions.edit').click();
     fixture.detectChanges();

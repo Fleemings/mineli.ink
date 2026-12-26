@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { OrderService } from '../../core/services/order/order.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import type { UserOrder } from '../../core/api/openapi.types';
@@ -14,7 +14,7 @@ import { ApiErrorDetails } from '../../shared/components/api-error-details/api-e
   templateUrl: './orders.component.html',
   styleUrl: '../login/login.component.sass'
 })
-export class OrdersComponent {
+export class OrdersComponent implements OnInit {
   private readonly orderService = inject(OrderService);
 
   protected readonly loading = signal(true);
@@ -22,7 +22,7 @@ export class OrdersComponent {
   protected readonly error = signal<string | null>(null);
   protected readonly errorDetails = signal<ApiErrorDetailView[]>([]);
 
-  constructor() {
+  ngOnInit(): void {
     void this.load();
   }
 

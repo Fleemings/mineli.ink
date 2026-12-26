@@ -92,5 +92,20 @@ describe('GoogleAuthButton', () => {
     await vi.waitFor(() => expect(logger.error).toHaveBeenCalledOnce());
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
+
+    fixture.destroy();
+    const retry = TestBed.createComponent(GoogleAuthButton);
+    retry.detectChanges();
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('script[src="https://accounts.google.com/gsi/client"]')
+      ).toBeTruthy()
+    );
+    window.google = { accounts: { id: { initialize, renderButton } } };
+    document
+      .querySelector('script[src="https://accounts.google.com/gsi/client"]')
+      ?.dispatchEvent(new Event('load'));
+    await vi.waitFor(() => expect(initialize).toHaveBeenCalledOnce());
+    document.querySelector('script[src="https://accounts.google.com/gsi/client"]')?.remove();
   });
 });

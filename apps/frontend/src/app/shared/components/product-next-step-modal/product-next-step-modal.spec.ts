@@ -48,4 +48,21 @@ describe('ProductNextStepModal', () => {
 
     expect(spy).toHaveBeenCalledTimes(1);
   });
+
+  it('only dismisses for a click on the backdrop, not the panel', () => {
+    const closed = vi.fn();
+    component.closed.subscribe(closed);
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const panel = fixture.nativeElement.querySelector(
+      '.product-next-step-modal__panel'
+    ) as HTMLElement;
+
+    panel.click();
+    expect(dialog.open).toBe(true);
+    expect(closed).not.toHaveBeenCalled();
+
+    dialog.click();
+    expect(dialog.open).toBe(false);
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
 });

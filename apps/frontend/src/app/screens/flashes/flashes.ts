@@ -193,7 +193,14 @@ export class Flashes implements OnInit {
     const width = globalThis.innerWidth;
     const isMobile = width <= 768;
     this.isMobileViewport.set(isMobile);
-    const columns = width > 1200 ? 5 : width > 992 ? 4 : width > 820 ? 3 : 2;
+    let columns = 2;
+    if (width > 1200) {
+      columns = 5;
+    } else if (width > 992) {
+      columns = 4;
+    } else if (width > 820) {
+      columns = 3;
+    }
     this.initialCount.set(isMobile ? Flashes.MOBILE_PAGE_SIZE : columns * 2);
     if (!isMobile) {
       this.backToTopTriggerY = null;

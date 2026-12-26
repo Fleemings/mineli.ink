@@ -72,7 +72,7 @@ export type BookingSubmitResponse = {
 };
 export type ProductStatus = 'available' | 'reserved' | 'sold';
 
-type ProductBase = {
+export type Flash = {
   id: string;
   name: string;
   description?: string | null;
@@ -81,10 +81,6 @@ type ProductBase = {
   price: number;
   status: ProductStatus;
 };
-
-export type FlashStatus = ProductStatus;
-
-export type Flash = ProductBase;
 
 export type FlashRequestPayload = {
   name: string;
@@ -136,9 +132,7 @@ export type AdminCategory = {
   name: string;
 };
 
-export type AdminProductStatus = ProductStatus;
-
-export type AdminProduct = ProductBase & {
+export type AdminProduct = Flash & {
   category: AdminCategory;
   subCategoryNames: string[];
   createdAt: string;
@@ -151,7 +145,7 @@ export type UpsertAdminProductRequest = {
   imageUrls: string[];
   size: string;
   price: number;
-  status: AdminProductStatus;
+  status: ProductStatus;
   categoryId: string;
   subCategoryNames: string[];
 };

@@ -9,7 +9,7 @@
   (click)="onBackdropClick($event)"
 >
   @if (productLabel(); as label) {
-    <div class="product-next-step-modal__panel" (click)="$event.stopPropagation()">
+    <div class="product-next-step-modal__panel">
       <button
         #closeButton
         type="button"

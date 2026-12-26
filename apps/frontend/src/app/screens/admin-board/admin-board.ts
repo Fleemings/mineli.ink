@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  OnInit,
   signal,
   viewChild
 } from '@angular/core';
@@ -35,7 +36,7 @@ const MAX_PRODUCT_IMAGES = 5;
   styleUrl: './admin-board.sass',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AdminBoard {
+export class AdminBoard implements OnInit {
   private readonly adminBoard = inject(AdminBoardService);
 
   protected readonly activeTab = signal<BoardTab>('products');
@@ -72,7 +73,7 @@ export class AdminBoard {
   private readonly uploadedFiles = new Map<File, { categoryId: string; key: string }>();
   private readonly createdCategories = new Map<string, AdminCategory>();
 
-  constructor() {
+  ngOnInit(): void {
     void this.load();
   }
 
@@ -227,7 +228,7 @@ export class AdminBoard {
       const uploadedKeys: string[] = [];
       for (const file of this.selectedFiles()) {
         let uploaded = this.uploadedFiles.get(file);
-        if (!uploaded || uploaded.categoryId !== category.id) {
+        if (uploaded?.categoryId !== category.id) {
           const key = await this.adminBoard.uploadImage(file, category.name);
           uploaded = { categoryId: category.id, key };
           this.uploadedFiles.set(file, uploaded);
