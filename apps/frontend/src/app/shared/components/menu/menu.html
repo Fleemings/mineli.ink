@@ -1,0 +1,40 @@
+<nav
+  class="menu"
+  [class.menu--navigation]="variant() === 'navigation'"
+  [class.menu--panel]="variant() === 'panel'"
+  [class.menu--open]="open()"
+  [attr.aria-label]="label()"
+  [attr.aria-hidden]="!open() && !(variant() === 'navigation' && alwaysVisible()) ? 'true' : null"
+  [attr.inert]="!open() && !(variant() === 'navigation' && alwaysVisible()) ? '' : null"
+>
+  @if (heading()) {
+    <p class="menu__heading">{{ heading() }}</p>
+  }
+  <ul class="menu__list">
+    @if (showPrefix()) {
+      <li class="menu__prefix"><ng-content select="[menu-prefix]" /></li>
+    }
+    @for (item of items(); track item.id) {
+      <li class="menu__item">
+        @if (item.href) {
+          <a
+            class="menu__action"
+            [class.menu__action--active]="item.active"
+            [attr.aria-current]="item.active ? 'page' : null"
+            [href]="item.href"
+            (click)="selected.emit({ id: item.id, event: $event })"
+            >{{ item.label }}</a
+          >
+        } @else {
+          <button
+            type="button"
+            class="menu__action"
+            (click)="selected.emit({ id: item.id, event: $event })"
+          >
+            {{ item.label }}
+          </button>
+        }
+      </li>
+    }
+  </ul>
+</nav>

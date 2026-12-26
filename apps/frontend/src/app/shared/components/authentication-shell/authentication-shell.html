@@ -1,0 +1,32 @@
+<section class="auth-shell">
+  <app-unicorn-background class="auth-shell__unicorn" />
+  <div class="auth-shell__overlay" aria-hidden="true"></div>
+
+  <div class="auth-shell__card">
+    <p class="auth-shell__brand-mark" aria-hidden="true">Mineli Silva</p>
+    <h1>{{ titleKey() | translate }}</h1>
+    <p class="auth-shell__subtitle">
+      {{ subtitlePrefixKey() | translate }}
+      <a [routerLink]="subtitleCtaRoute()">{{ subtitleCtaKey() | translate }}</a>
+    </p>
+
+    @if (showSocial()) {
+      <div>
+        <ng-content select="[auth-social]"></ng-content>
+      </div>
+    }
+
+    @if (showDivider()) {
+      <div class="auth-shell__divider">
+        <span>{{ 'auth.or' | translate }}</span>
+      </div>
+    }
+
+    <ng-content select="[auth-form]"></ng-content>
+    <ng-content select="[auth-error]"></ng-content>
+
+    @if (showTerms()) {
+      <!-- <p class="auth-shell__terms">{{ 'auth.legalNotice' | translate }}</p> -->
+    }
+  </div>
+</section>

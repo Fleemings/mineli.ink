@@ -1,0 +1,163 @@
+:host
+  display: block
+
+.menu__list
+  list-style: none
+  display: flex
+  flex-wrap: wrap
+  justify-content: center
+  margin: 0
+  padding: 0
+
+.menu__item,
+.menu__prefix
+  list-style: none
+  padding: 0.5rem
+
+.menu__prefix
+  display: none
+
+.menu__heading
+  margin: 0
+  color: var(--color-text-primary)
+  font-weight: 600
+  text-align: center
+
+.menu__action
+  position: relative
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  padding: 0 0 0.2rem
+  border: 0
+  background: var(--color-transparent)
+  color: var(--color-text-primary)
+  text-decoration: none
+  font-family: inherit
+  font-size: 0.8rem
+  text-transform: uppercase
+  font-weight: 600
+  letter-spacing: 0.1em
+  cursor: pointer
+  transition: color 0.2s ease
+  -webkit-tap-highlight-color: var(--color-transparent)
+  touch-action: manipulation
+
+  &::after
+    content: ''
+    position: absolute
+    left: 0
+    right: 0
+    bottom: 0
+    height: 0.125rem
+    background: var(--color-accent)
+    transform: scaleX(0)
+    transform-origin: right center
+    transition: transform 0.25s ease
+
+  &:focus-visible
+    outline: 0.125rem solid var(--color-accent)
+    outline-offset: 0.2rem
+    border-radius: 0.2rem
+
+  &:focus-visible::after
+    transform: scaleX(1)
+
+  &:active
+    color: var(--color-accent)
+
+.menu__action--active
+  color: var(--color-accent)
+
+  &::after
+    transform: scaleX(1)
+
+@media (hover: hover) and (pointer: fine)
+  .menu__action:hover::after
+    transform: scaleX(1)
+
+@media (min-width: 40.0625rem)
+  .menu--navigation
+    margin-top: 1.2rem
+
+  .menu--panel
+    position: fixed
+    top: var(--menu-panel-top, 4rem)
+    right: 1rem
+    z-index: 1060
+    min-width: 10rem
+    padding: 0.75rem
+    border-radius: 0.75rem
+    background: var(--color-page-background)
+    box-shadow: 0 0.25rem 1rem var(--color-shadow-28)
+    opacity: 0
+    visibility: hidden
+    pointer-events: none
+    transform: translateY(-0.4rem) scale(0.985)
+    transform-origin: top right
+    transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s linear 0.28s
+
+    .menu__list
+      display: block
+      text-align: center
+
+  .menu--panel.menu--open
+    opacity: 1
+    visibility: visible
+    pointer-events: auto
+    transform: translateY(0) scale(1)
+    transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s linear 0s
+
+@media (max-width: 40rem)
+  .menu
+    max-height: 0
+    overflow: hidden
+    visibility: hidden
+    pointer-events: none
+    transition: max-height 0.45s cubic-bezier(0.4, 0.01, 0.165, 0.99), visibility 0s linear 0.45s
+
+  .menu--open
+    max-height: 40rem
+    visibility: visible
+    pointer-events: auto
+    transition: max-height 0.5s cubic-bezier(0.4, 0.01, 0.165, 0.99), visibility 0s linear 0s
+
+  .menu__list
+    display: block
+    padding: 0.75rem 0 0.5rem
+
+  .menu__item,
+  .menu__prefix
+    display: block
+    text-align: center
+    padding: 0.25rem 0.5rem
+    opacity: 0
+    transform: scale(1.15) translateY(-1.875rem)
+    transition: transform 0.5s cubic-bezier(0.4, 0.01, 0.165, 0.99), opacity 0.6s cubic-bezier(0.4, 0.01, 0.165, 0.99)
+
+  .menu--open .menu__item,
+  .menu--open .menu__prefix
+    opacity: 1
+    transform: scale(1) translateY(0)
+
+  @for $i from 1 through 5
+    .menu__list li:nth-child(#{$i})
+      transition-delay: #{0.56 - ($i * 0.07)}s
+
+    .menu--open .menu__list li:nth-child(#{$i})
+      transition-delay: #{0.07 * $i + 0.2}s
+
+  .menu__heading
+    padding-top: 0.75rem
+
+  .menu__action
+    min-height: 2.75rem
+    min-width: 7rem
+
+@media (prefers-reduced-motion: reduce)
+  .menu,
+  .menu__item,
+  .menu__prefix,
+  .menu__action,
+  .menu__action::after
+    transition: none

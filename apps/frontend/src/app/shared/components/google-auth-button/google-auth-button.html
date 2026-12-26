@@ -1,0 +1,9 @@
+<div class="d-flex flex-column align-items-center gap-2">
+  @if (loading()) {
+    <app-loading-spinner labelKey="auth.google.loading" />
+  }
+  @if (failed()) {
+    <p role="alert">{{ 'auth.errors.googleFailed' | translate }}</p>
+  }
+  <div #googleButtonHost></div>
+</div>

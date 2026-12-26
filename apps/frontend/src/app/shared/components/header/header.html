@@ -1,4 +1,4 @@
-<header class="app-header container-fluid">
+<header class="app-header container-fluid" [class.app-header--compact]="!showPageNavigation()">
   <div class="app-header__top">
     <a
       class="app-header__brand app-header__logo--centered"
@@ -17,8 +17,22 @@
     </a>
     <div class="app-header__controls">
       <app-theme-mode class="app-header__controls-theme" />
-      <app-language />
+      <app-language class="app-header__controls-language" />
       <button
+        #userToggle
+        type="button"
+        class="app-header__user-toggle"
+        [attr.aria-expanded]="isUserMenuOpen()"
+        aria-controls="app-header-user-menu"
+        [attr.aria-label]="'header.user.menu' | translate"
+        (click)="toggleUserMenu()"
+        (mouseenter)="openUserMenuOnHover()"
+        (mouseleave)="closeUserMenuOnHover()"
+      >
+        <i class="bi bi-person-circle" aria-hidden="true"></i>
+      </button>
+      <button
+        #menuToggle
         type="button"
         class="app-header__menu-toggle"
         [class.app-header__menu-toggle--open]="isMobileMenuOpen()"
@@ -36,61 +50,36 @@
       </button>
     </div>
   </div>
-  <nav
-    id="app-header-nav"
-    class="app-header__bottom"
-    [class.app-header__bottom--open]="isMobileMenuOpen()"
-    (click)="closeMobileMenu()"
-    (keydown.escape)="closeMobileMenu()"
-  >
-    <ul class="app-header__nav">
-      <li class="app-header__nav-item--theme">
-        <app-theme-mode />
-      </li>
-      <li>
-        <a
-          class="app-header__link"
-          [class.app-header__link--active]="sectionNavigation.activeSection() === 'landing'"
-          [attr.aria-current]="sectionNavigation.activeSection() === 'landing' ? 'page' : null"
-          href="#landing"
-          (click)="scrollToSection($event, 'landing')"
-        >
-          {{ 'header.nav.landing' | translate }}
-        </a>
-      </li>
-      <li>
-        <a
-          class="app-header__link"
-          [class.app-header__link--active]="sectionNavigation.activeSection() === 'flashes'"
-          [attr.aria-current]="sectionNavigation.activeSection() === 'flashes' ? 'page' : null"
-          href="#flashes"
-          (click)="scrollToSection($event, 'flashes')"
-        >
-          {{ 'header.nav.flashes' | translate }}
-        </a>
-      </li>
-      <li>
-        <a
-          class="app-header__link"
-          [class.app-header__link--active]="sectionNavigation.activeSection() === 'booking'"
-          [attr.aria-current]="sectionNavigation.activeSection() === 'booking' ? 'page' : null"
-          href="#booking"
-          (click)="scrollToSection($event, 'booking')"
-        >
-          {{ 'header.nav.booking' | translate }}
-        </a>
-      </li>
-      <li>
-        <a
-          class="app-header__link"
-          [class.app-header__link--active]="sectionNavigation.activeSection() === 'faq'"
-          [attr.aria-current]="sectionNavigation.activeSection() === 'faq' ? 'page' : null"
-          href="#faq"
-          (click)="scrollToSection($event, 'faq')"
-        >
-          {{ 'header.nav.faq' | translate }}
-        </a>
-      </li>
-    </ul>
-  </nav>
+
+  @if (showPageNavigation()) {
+    <app-menu
+      #navMenu
+      id="app-header-nav"
+      variant="navigation"
+      [label]="'header.nav.open' | translate"
+      [items]="navigationItems()"
+      [open]="isMobileMenuOpen()"
+      [alwaysVisible]="isDesktopViewport()"
+      [showPrefix]="true"
+      (selected)="selectNavigation($event)"
+    >
+      <app-theme-mode menu-prefix (click)="closeMobileMenu()" />
+    </app-menu>
+  }
+
+  <app-menu
+    #userMenu
+    id="app-header-user-menu"
+    variant="panel"
+    [label]="'header.user.menu' | translate"
+    [items]="userItems()"
+    [heading]="userGreeting()"
+    [open]="isUserMenuOpen()"
+    (selected)="selectUserAction($event)"
+    (mouseenter)="openUserMenuOnHover()"
+    (mouseleave)="closeUserMenuOnHover()"
+  />
+  @if (logoutError()) {
+    <div class="alert alert-danger" role="alert">{{ 'apiErrors.generic' | translate }}</div>
+  }
 </header>

@@ -1,0 +1,45 @@
+<app-authentication-shell
+  [titleKey]="'auth.register.title'"
+  [subtitlePrefixKey]="'auth.register.subtitlePrefix'"
+  [subtitleCtaKey]="'auth.login.cta'"
+  [subtitleCtaRoute]="'/login'"
+>
+  <div auth-social>
+    <app-google-auth-button (tokenReceived)="onGoogleToken($event)" />
+  </div>
+
+  <form auth-form class="auth-shell__form" (submit)="onSubmit($event)" novalidate>
+    <label class="auth-shell__label" for="register-name">{{
+      'auth.fields.name' | translate
+    }}</label>
+    <input id="register-name" type="text" autocomplete="name" [formField]="registerForm.name" />
+
+    <label class="auth-shell__label" for="register-email">{{
+      'auth.fields.email' | translate
+    }}</label>
+    <input id="register-email" type="email" autocomplete="email" [formField]="registerForm.email" />
+
+    <label class="auth-shell__label" for="register-password">{{
+      'auth.fields.password' | translate
+    }}</label>
+    <app-password-field
+      inputId="register-password"
+      autocomplete="new-password"
+      [field]="registerForm.password"
+      [showRequirements]="true"
+    />
+
+    <app-auth-submit
+      [submitting]="submitting()"
+      labelKey="auth.actions.register"
+      loadingKey="auth.actions.registering"
+    />
+  </form>
+
+  @if (error(); as errorKey) {
+    <div auth-error class="auth-shell__error" role="alert">
+      <p>{{ errorKey | translate }}</p>
+      <app-api-error-details [details]="errorDetails()" />
+    </div>
+  }
+</app-authentication-shell>
