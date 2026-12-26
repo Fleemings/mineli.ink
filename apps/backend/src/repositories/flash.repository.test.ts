@@ -1,4 +1,3 @@
-import { ProductCategoryEnum } from '../enums/ProductCategoryEnum';
 import { PrismaFlashRepository } from './flash.repository';
 
 describe('PrismaFlashRepository', () => {
@@ -11,28 +10,28 @@ describe('PrismaFlashRepository', () => {
             },
         } as any;
 
-        await repository.listByCategory(client, ProductCategoryEnum.FLASH);
+        await repository.listByCategoryName(client, 'FLASH');
         expect(client.product.findMany).toHaveBeenCalledWith({
-            where: { category: ProductCategoryEnum.FLASH },
+            where: { category: { name: 'FLASH' } },
             orderBy: { createdAt: 'desc' },
         });
     });
 
-    it('listByCategory applies a theme filter when provided', async () => {
+    it('listByCategory applies a subCategory filter when provided', async () => {
         const client = {
             product: {
                 findMany: jest.fn().mockResolvedValue([]),
             },
         } as any;
 
-        await repository.listByCategory(client, ProductCategoryEnum.FLASH, 'Botanica');
+        await repository.listByCategoryName(client, 'FLASH', 'Botanica');
         expect(client.product.findMany).toHaveBeenCalledWith({
             where: {
-                category: ProductCategoryEnum.FLASH,
-                productTags: {
+                category: { name: 'FLASH' },
+                productSubCategories: {
                     some: {
-                        tag: {
-                            tagName: 'Botanica',
+                        subCategory: {
+                            name: 'Botanica',
                         },
                     },
                 },
@@ -48,9 +47,35 @@ describe('PrismaFlashRepository', () => {
             },
         } as any;
 
-        await repository.findByIdAndCategory(client, 'flash-1', ProductCategoryEnum.FLASH);
+        await repository.findByIdAndCategoryName(client, 'flash-1', 'FLASH');
         expect(client.product.findFirst).toHaveBeenCalledWith({
-            where: { id: 'flash-1', category: ProductCategoryEnum.FLASH },
+            where: { id: 'flash-1', category: { name: 'FLASH' } },
+        });
+    });
+
+    it('listSubCategoryNamesByCategory returns sorted subCategory names linked to flash products', async () => {
+        const client = {
+            subCategory: {
+                findMany: jest.fn().mockResolvedValue([{ name: 'Botanica' }, { name: 'Oceano' }]),
+            },
+        } as any;
+
+        await expect(repository.listSubCategoryNamesByCategoryName(client, 'FLASH')).resolves.toEqual([
+            'Botanica',
+            'Oceano',
+        ]);
+        expect(client.subCategory.findMany).toHaveBeenCalledWith({
+            where: {
+                productSubCategories: {
+                    some: {
+                        product: {
+                            category: { name: 'FLASH' },
+                        },
+                    },
+                },
+            },
+            select: { name: true },
+            orderBy: { name: 'asc' },
         });
     });
 });
