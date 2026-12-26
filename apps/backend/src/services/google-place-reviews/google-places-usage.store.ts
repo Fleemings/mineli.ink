@@ -8,7 +8,7 @@ export class GooglePlacesUsageStore {
 
     async consume(month: string, units: number, limit: number): Promise<number | null> {
         const rows = await getPrismaClient().$queryRaw<{ count: number }[]>`
-            INSERT INTO "GooglePlacesUsage" ("month", "count")
+            INSERT INTO "google_places_usage" ("month", "count")
             SELECT ${month}, ${units} WHERE ${units} <= ${limit}
             ON CONFLICT ("month") DO UPDATE SET "count" = "count" + ${units}
             WHERE "count" + ${units} <= ${limit}

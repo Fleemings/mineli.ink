@@ -14,7 +14,7 @@ describe('InstagramGalleryCacheStore', () => {
         directory = mkdtempSync(join(tmpdir(), 'ig-cache-test-'));
         client = new PrismaClient({ datasourceUrl: `file:${join(directory, 'test.db')}` });
         setPrismaClient(client);
-        await client.$executeRaw`CREATE TABLE "InstagramGalleryCache" ("id" TEXT PRIMARY KEY, "payload" TEXT NOT NULL)`;
+        await client.$executeRaw`CREATE TABLE "instagram_gallery_cache" ("id" TEXT PRIMARY KEY, "payload" TEXT NOT NULL)`;
     });
 
     afterEach(async () => {

@@ -4,6 +4,9 @@ export type AppRuntimeEnv = Partial<{
     JWT_SECRET: string;
     JWT_EXPIRATION: string;
     GOOGLE_CLIENT_ID: string;
+    FRONTEND_BASE_URL: string;
+    PASSWORD_RESET_PATH: string;
+    PASSWORD_RESET_TOKEN_TTL_MINUTES: string;
     ADMIN_API_TOKEN: string;
     CORS_ORIGIN: string;
     BCRYPT_ROUNDS: string;
@@ -23,6 +26,8 @@ export type AppRuntimeEnv = Partial<{
     GOOGLE_PLACES_TEXT_QUERY: string;
     GOOGLE_PLACES_MONTHLY_LIMIT: string;
     GOOGLE_PLACES_FETCH_ENABLED: string;
+    GITHUB_DISPATCH_TOKEN: string;
+    GITHUB_DISPATCH_EVENT_TYPE: string;
 }>;
 
 let runtimeEnv: AppRuntimeEnv | null = null;
@@ -74,6 +79,7 @@ function trimTrailingSlashes(value: string): string {
 
 const DEFAULT_GOOGLE_PLACES_TEXT_QUERY = 'Mineli Silva Tattoo';
 const DEFAULT_GOOGLE_PLACES_MONTHLY_LIMIT = 900;
+const DEFAULT_GITHUB_REPOSITORY = 'Fleemings/mineli.ink';
 
 export const config = {
     get port() {
@@ -95,6 +101,14 @@ export const config = {
             return getEnv('GOOGLE_CLIENT_ID');
         },
     },
+    frontend: {
+        get baseUrl() {
+            return readEnv('FRONTEND_BASE_URL');
+        },
+        get passwordResetPath() {
+            return readEnv('PASSWORD_RESET_PATH') ?? '/reset-password';
+        },
+    },
     admin: {
         get apiToken() {
             return readEnv('ADMIN_API_TOKEN');
@@ -110,12 +124,17 @@ export const config = {
             return parseIntegerEnv('BCRYPT_ROUNDS', 10);
         },
     },
+    auth: {
+        get passwordResetTokenTtlMinutes() {
+            return parseIntegerEnv('PASSWORD_RESET_TOKEN_TTL_MINUTES', 60);
+        },
+    },
     resend: {
         get apiKey() {
             return readEnv('RESEND_API_KEY');
         },
         get fromEmail() {
-            return readEnv('RESEND_FROM_EMAIL') ?? 'onboarding@resend.dev';
+            return readEnv('RESEND_FROM_EMAIL');
         },
     },
     r2: {
@@ -154,6 +173,17 @@ export const config = {
         },
         get fetchEnabled() {
             return parseBooleanEnv('GOOGLE_PLACES_FETCH_ENABLED', true);
+        },
+    },
+    github: {
+        get repository() {
+            return DEFAULT_GITHUB_REPOSITORY;
+        },
+        get dispatchToken() {
+            return readEnv('GITHUB_DISPATCH_TOKEN');
+        },
+        get dispatchEventType() {
+            return readEnv('GITHUB_DISPATCH_EVENT_TYPE') ?? 'i18n_term_created';
         },
     },
 } as const;

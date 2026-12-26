@@ -1,6 +1,7 @@
 import {
     apiSuccessResponseSchema,
-    authPayloadSchema,
+    authSessionSchema,
+    authUserSchema,
     bookingSubmitSchema,
     BOOKING_ACCEPTED_IMAGE_MIME_TYPES,
     BOOKING_MAX_FILE_SIZE_BYTES,
@@ -9,20 +10,40 @@ import {
     flashListSchema,
     flashListQuerySchema,
     flashRequestSchema,
+    flashSubCategoryListSchema,
     googleLoginSchema,
+    googleAuthConfigSchema,
     googlePlaceReviewsPayloadSchema,
     HTTP_STATUS,
     ERROR_MESSAGES,
     instagramGalleryListSchema,
     instagramGalleryImportSnapshotRequestSchema,
     instagramGalleryImportSnapshotResponseSchema,
+    i18nAutomationTriggerSchema,
+    i18nAutomationTriggerResponseSchema,
     loginSchema,
+    forgotPasswordSchema,
+    resetPasswordSchema,
     registerSchema,
+    upsertOrderSchema,
+    userOrderListSchema,
     UnauthorizedError,
     ValidationFailedError,
+    jwtPayloadSchema,
     type ValidationError,
+    validationIssues,
+    toApiErrorResponse,
+    AppError,
+    categoryListSchema,
+    categorySchema,
+    createCategorySchema,
+    createSubCategorySchema,
+    productAdminListSchema,
+    upsertProductAdminSchema,
+    uploadedProductImageSchema,
+    ForbiddenError,
+    type AuthResponse,
 } from './contracts';
-import { AppError } from './contracts/error.contract';
 import { openApiSpec } from './openapi/spec';
 import { AuthService } from './services/auth/auth.service';
 import { BookingService, type UploadedFile } from './services/booking/booking.service';
@@ -37,6 +58,17 @@ import {
     type R2ObjectLike,
 } from './runtime/instagram-gallery-media.binding';
 import { z } from 'zod';
+import jwt from 'jsonwebtoken';
+import { OrderService } from './services/order/order.service';
+import { PrismaUserRepository } from './repositories/user.repository';
+import { logger } from './utils/logger';
+import { I18nAutomationService } from './services/i18n-automation/i18n-automation.service';
+import { assertAdminBearerToken } from './utils/admin-token.util';
+import { extractBearerToken } from './utils/auth-header.util';
+import { AdminBoardService } from './services/admin-board/admin-board.service';
+import { API_ERROR_CODES, VALIDATION_ERROR_CODES } from '@mineli-ink/shared';
+import { runRequestAuditCleanup } from './services/email/request-audit-retention';
+import { assertTrustedOrigin, expiredSessionCookie, readAuthCookie, requiresOriginCheck, sessionCookie } from './utils/auth-cookie.util';
 
 type D1LikeDatabase = {
     prepare: (query: string) => unknown;
@@ -52,6 +84,33 @@ export type WorkerEnv = AppRuntimeEnv & {
 
 const flashService = new FlashService();
 const bookingService = new BookingService();
+const orderService = new OrderService();
+const userRepository = new PrismaUserRepository();
+const authService = new AuthService();
+const i18nAutomationService = new I18nAutomationService();
+const adminBoardService = new AdminBoardService();
+
+const deliveredResponseSchema = z.object({ delivered: z.literal(true) });
+const savedResponseSchema = z.object({ saved: z.literal(true) });
+
+type RequestContext = {
+    request: Request;
+    env: WorkerEnv;
+    url: URL;
+    path: string;
+};
+
+type ExactRoute = {
+    method: string;
+    path: string;
+    handler: (context: RequestContext) => Promise<Response>;
+};
+
+type PatternRoute = {
+    method: string;
+    pattern: RegExp;
+    handler: (context: RequestContext, match: RegExpMatchArray) => Promise<Response>;
+};
 
 let prismaDatabaseBinding: D1LikeDatabase | null = null;
 
@@ -80,32 +139,41 @@ function json(data: unknown, status: number = HTTP_STATUS.OK): Response {
 }
 
 function jsonError(error: AppError): Response {
-    return json(
-        {
-            success: false,
-            error: error.message,
-            errors: error.errors,
-        },
-        error.statusCode,
-    );
+    return json(toApiErrorResponse(error), error.statusCode);
 }
 
 function validationErrorResponse(issues: ValidationError[]): Response {
     return jsonError(new ValidationFailedError(issues));
 }
 
-function toValidationIssues(error: z.ZodError): ValidationError[] {
-    return error.issues.map((issue) => ({
-        field: issue.path.join('.'),
-        message: issue.message,
-    }));
-}
-
 async function parseJsonBody(request: Request): Promise<unknown> {
     try {
         return await request.json();
     } catch {
-        throw new ValidationFailedError([{ field: 'body', message: 'Invalid JSON body.' }]);
+        throw new ValidationFailedError([{ field: 'body', code: VALIDATION_ERROR_CODES.INVALID_JSON, message: 'Invalid JSON body.' }]);
+    }
+}
+
+async function parseFormData(request: Request): Promise<FormData> {
+    try {
+        return await request.formData();
+    } catch {
+        throw new ValidationFailedError([
+            { field: 'files', code: VALIDATION_ERROR_CODES.FILE_UPLOAD_INVALID, message: 'Invalid form data.' },
+        ]);
+    }
+}
+
+function decodeRequestPathSegment(value: string): string {
+    try {
+        return decodeURIComponent(value);
+    } catch (error) {
+        if (!(error instanceof URIError)) {
+            throw error;
+        }
+        throw new ValidationFailedError([
+            { field: 'path', code: VALIDATION_ERROR_CODES.INVALID_FORMAT, message: 'Invalid request path.' },
+        ]);
     }
 }
 
@@ -113,7 +181,7 @@ async function parseBookingForm(request: Request): Promise<{
     payload: z.infer<typeof bookingSubmitSchema>;
     files: { referenceImages: UploadedFile[]; placementPhoto?: UploadedFile };
 } | Response> {
-    const formData = await request.formData();
+    const formData = await parseFormData(request);
     const body: Record<string, FormDataEntryValue | FormDataEntryValue[]> = {};
 
     for (const [key, value] of formData.entries()) {
@@ -145,32 +213,38 @@ async function parseBookingForm(request: Request): Promise<{
         return validationErrorResponse([
             {
                 field: 'referenceImages',
+                code: VALIDATION_ERROR_CODES.FILE_COUNT_INVALID,
                 message: `Must upload between ${BOOKING_MIN_REFERENCE_IMAGES} and ${BOOKING_MAX_REFERENCE_IMAGES} reference images.`,
             },
         ]);
     }
 
     const placementEntry = formData.get('placementPhoto');
+    if (formData.getAll('placementPhoto').length > 1) {
+        return validationErrorResponse([
+            { field: 'placementPhoto', code: VALIDATION_ERROR_CODES.FILE_COUNT_INVALID, message: 'Too many files.' },
+        ]);
+    }
     const placementFile = placementEntry instanceof File ? placementEntry : undefined;
 
     const allFiles = [...referenceFileCandidates, ...(placementFile ? [placementFile] : [])];
     for (const file of allFiles) {
         if (file.size > BOOKING_MAX_FILE_SIZE_BYTES) {
             return validationErrorResponse([
-                { field: 'files', message: `File "${file.name}" exceeds the ${BOOKING_MAX_FILE_SIZE_BYTES} bytes limit.` },
+                { field: 'files', code: VALIDATION_ERROR_CODES.FILE_TOO_LARGE, message: `File exceeds the ${BOOKING_MAX_FILE_SIZE_BYTES} bytes limit.` },
             ]);
         }
 
         if (!BOOKING_ACCEPTED_IMAGE_MIME_TYPES.has(file.type)) {
             return validationErrorResponse([
-                { field: 'files', message: `File "${file.name}" has unsupported mime type "${file.type}".` },
+                { field: 'files', code: VALIDATION_ERROR_CODES.FILE_TYPE_INVALID, message: 'File type is not supported.' },
             ]);
         }
     }
 
     const parsedPayload = bookingSubmitSchema.safeParse(body);
     if (!parsedPayload.success) {
-        return validationErrorResponse(toValidationIssues(parsedPayload.error));
+        return validationErrorResponse(validationIssues(parsedPayload.error));
     }
 
     const toUploadedFile = async (file: File): Promise<UploadedFile> => ({
@@ -213,17 +287,63 @@ function normalizeMediaKey(rawKey: string): string | null {
     return key;
 }
 
-function assertAdminToken(request: Request): void {
-    const configuredToken = config.admin.apiToken;
-    if (!configuredToken) {
-        throw new UnauthorizedError('Admin API token is not configured.');
+function getAuthenticatedClaims(request: Request) {
+    const token = extractBearerToken(request.headers.get('authorization')) ?? readAuthCookie(request.headers.get('cookie'));
+    if (!token) {
+        throw new UnauthorizedError(ERROR_MESSAGES.TOKEN_NOT_PROVIDED, API_ERROR_CODES.TOKEN_NOT_PROVIDED);
+    }
+    let decoded: unknown;
+    try {
+        decoded = jwt.verify(token, config.jwt.secret);
+    } catch {
+        throw new UnauthorizedError(ERROR_MESSAGES.TOKEN_INVALID_OR_EXPIRED, API_ERROR_CODES.TOKEN_INVALID_OR_EXPIRED);
     }
 
-    const authorization = request.headers.get('authorization') ?? '';
-    const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
-    if (!token || token !== configuredToken) {
-        throw new UnauthorizedError(ERROR_MESSAGES.TOKEN_INVALID_OR_EXPIRED);
+    const parsed = jwtPayloadSchema.safeParse(decoded);
+    if (!parsed.success) {
+        throw new UnauthorizedError(ERROR_MESSAGES.TOKEN_INVALID_PAYLOAD, API_ERROR_CODES.TOKEN_INVALID_PAYLOAD);
     }
+    return parsed.data;
+}
+
+function assertAdminAuthenticated(request: Request): void {
+    const claims = getAuthenticatedClaims(request);
+    if (claims.role !== 'admin') {
+        throw new ForbiddenError(ERROR_MESSAGES.FORBIDDEN);
+    }
+}
+
+function parseWithSchema<TSchema extends z.ZodType>(schema: TSchema, value: unknown): z.infer<TSchema> {
+    const parsed = schema.safeParse(value);
+    if (!parsed.success) {
+        throw new ValidationFailedError(validationIssues(parsed.error));
+    }
+
+    return parsed.data;
+}
+
+async function parseBodyWithSchema<TSchema extends z.ZodType>(request: Request, schema: TSchema): Promise<z.infer<TSchema>> {
+    const body = await parseJsonBody(request);
+    return parseWithSchema(schema, body);
+}
+
+function success<TSchema extends z.ZodType>(
+    schema: TSchema,
+    data: z.infer<TSchema>,
+    status: number = HTTP_STATUS.OK,
+): Response {
+    const response = apiSuccessResponseSchema(schema).parse({
+        success: true,
+        data,
+    });
+    return json(response, status);
+}
+
+function sessionResponse(request: Request, result: AuthResponse, status: number = HTTP_STATUS.OK): Response {
+    const response = success(authSessionSchema, { user: result.user }, status);
+    response.headers.set('set-cookie', sessionCookie(result.token, new URL(request.url).protocol === 'https:'));
+    response.headers.set('cache-control', 'no-store');
+    return response;
 }
 
 async function mediaResponseFromR2Object(object: R2ObjectLike): Promise<Response | null> {
@@ -256,176 +376,375 @@ export async function handleScheduledInstagramSync(env: WorkerEnv): Promise<void
     await instagramGalleryService.runScheduledSync();
 }
 
-export async function handleApiRequest(
-    request: Request,
-    env: WorkerEnv,
-): Promise<Response> {
+export async function handleScheduledRequestAuditCleanup(env: WorkerEnv): Promise<void> {
     initializeRuntime(env);
+    await runRequestAuditCleanup();
+}
 
-    const url = new URL(request.url);
-    const method = request.method.toUpperCase();
-    const path = parsePath(url);
-
-    try {
-        if (method === 'GET' && path === '/health') {
-            return json({ status: 'ok', timestamp: new Date().toISOString() });
-        }
-
-        if (method === 'GET' && path === '/api/openapi.json') {
-            return json(openApiSpec);
-        }
-
-        if (method === 'POST' && path === '/api/auth/register') {
-            const authService = new AuthService();
-            const parsed = registerSchema.safeParse(await parseJsonBody(request));
-            if (!parsed.success) {
-                return validationErrorResponse(toValidationIssues(parsed.error));
-            }
-
-            const result = await authService.register(parsed.data);
-            const response = apiSuccessResponseSchema(authPayloadSchema).parse({ success: true, data: result });
-            return json(response, HTTP_STATUS.CREATED);
-        }
-
-        if (method === 'POST' && path === '/api/auth/login') {
-            const authService = new AuthService();
-            const parsed = loginSchema.safeParse(await parseJsonBody(request));
-            if (!parsed.success) {
-                return validationErrorResponse(toValidationIssues(parsed.error));
-            }
-
-            const result = await authService.login(parsed.data);
-            const response = apiSuccessResponseSchema(authPayloadSchema).parse({ success: true, data: result });
-            return json(response);
-        }
-
-        if (method === 'POST' && path === '/api/auth/google') {
-            const authService = new AuthService();
-            const parsed = googleLoginSchema.safeParse(await parseJsonBody(request));
-            if (!parsed.success) {
-                return validationErrorResponse(toValidationIssues(parsed.error));
-            }
-
-            const result = await authService.googleLogin(parsed.data);
-            const response = apiSuccessResponseSchema(authPayloadSchema).parse({ success: true, data: result });
-            return json(response);
-        }
-
-        if (method === 'GET' && path === '/api/flashes') {
-            const query = flashListQuerySchema.safeParse({
-                theme: url.searchParams.get('theme') ?? undefined,
-            });
-            if (!query.success) {
-                return validationErrorResponse(toValidationIssues(query.error));
-            }
-
-            const flashes = await flashService.list(query.data.theme);
-            const response = apiSuccessResponseSchema(flashListSchema).parse({
-                success: true,
-                data: flashes,
-            });
-            return json(response);
-        }
-
-        const mediaMatch = path.match(/^\/api\/media\/(.+)$/);
-        if (method === 'GET' && mediaMatch) {
-            const mediaKey = normalizeMediaKey(decodeURIComponent(mediaMatch[1]));
-            if (!env.MINELI_MEDIA || !mediaKey) {
-                return json({ success: false, error: 'Media not found' }, HTTP_STATUS.NOT_FOUND);
-            }
-
-            const object = await env.MINELI_MEDIA.get(mediaKey);
-            if (!object) {
-                return json({ success: false, error: 'Media not found' }, HTTP_STATUS.NOT_FOUND);
-            }
-
-            const response = await mediaResponseFromR2Object(object);
-            if (!response) {
-                return json({ success: false, error: 'Media not found' }, HTTP_STATUS.NOT_FOUND);
-            }
+const exactRoutes: ExactRoute[] = [
+    {
+        method: 'GET',
+        path: '/health',
+        handler: async () => json({ status: 'ok', timestamp: new Date().toISOString() }),
+    },
+    {
+        method: 'GET',
+        path: '/api/openapi.json',
+        handler: async () => json(openApiSpec),
+    },
+    {
+        method: 'POST',
+        path: '/api/auth/register',
+        handler: async ({ request }) => {
+            const payload = await parseBodyWithSchema(request, registerSchema);
+            const data = await authService.register(payload);
+            return sessionResponse(request, data, HTTP_STATUS.CREATED);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/auth/login',
+        handler: async ({ request }) => {
+            const payload = await parseBodyWithSchema(request, loginSchema);
+            const data = await authService.login(payload);
+            return sessionResponse(request, data);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/auth/google',
+        handler: async ({ request }) => {
+            const payload = await parseBodyWithSchema(request, googleLoginSchema);
+            const data = await authService.googleLogin(payload);
+            return sessionResponse(request, data);
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/auth/google/config',
+        handler: async () => {
+            const response = success(googleAuthConfigSchema, authService.getGoogleAuthConfig());
+            response.headers.set('cache-control', 'no-store');
             return response;
-        }
-
-        const flashRequestMatch = path.match(/^\/api\/flashes\/([^/]+)\/request$/);
-        if (method === 'POST' && flashRequestMatch) {
-            const flashId = decodeURIComponent(flashRequestMatch[1]);
-            const parsed = flashRequestSchema.safeParse(await parseJsonBody(request));
-            if (!parsed.success) {
-                return validationErrorResponse(toValidationIssues(parsed.error));
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/auth/forgot-password',
+        handler: async ({ request }) => {
+            const payload = await parseBodyWithSchema(request, forgotPasswordSchema);
+            const data = await authService.forgotPassword(payload);
+            return json({ success: true, data });
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/auth/reset-password',
+        handler: async ({ request }) => {
+            const payload = await parseBodyWithSchema(request, resetPasswordSchema);
+            const data = await authService.resetPassword(payload);
+            return sessionResponse(request, data);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/auth/logout',
+        handler: async ({ request }) => {
+            const response = json({ success: true, data: { loggedOut: true } });
+            response.headers.set('set-cookie', expiredSessionCookie(new URL(request.url).protocol === 'https:'));
+            response.headers.set('cache-control', 'no-store');
+            return response;
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/auth/user',
+        handler: async ({ request }) => {
+            const claims = getAuthenticatedClaims(request);
+            const user = await userRepository.findById(getPrismaClient(), claims.userId);
+            if (!user) {
+                throw new UnauthorizedError(ERROR_MESSAGES.TOKEN_INVALID_OR_EXPIRED, API_ERROR_CODES.TOKEN_INVALID_OR_EXPIRED);
             }
 
-            await flashService.requestFlash(flashId, parsed.data);
-            const response = apiSuccessResponseSchema(z.object({ delivered: z.literal(true) })).parse({
-                success: true,
-                data: { delivered: true },
+            const response = success(authUserSchema, {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                phoneNumber: user.phoneNumber,
             });
-            return json(response);
-        }
-
-        if (method === 'GET' && path === '/api/instagram-gallery') {
-            const response = apiSuccessResponseSchema(instagramGalleryListSchema).parse({
-                success: true,
-                data: await instagramGalleryService.listCached(),
+            response.headers.set('cache-control', 'no-store');
+            return response;
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/orders',
+        handler: async ({ request }) => {
+            const claims = getAuthenticatedClaims(request);
+            const orders = await orderService.listForUser(claims.userId);
+            return success(userOrderListSchema, orders);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/orders',
+        handler: async ({ request }) => {
+            const claims = getAuthenticatedClaims(request);
+            const payload = await parseBodyWithSchema(request, upsertOrderSchema);
+            await orderService.upsertForUser(claims.userId, payload.productId, payload.intent);
+            return success(savedResponseSchema, { saved: true });
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/flashes/sub-categories',
+        handler: async () => {
+            const subCategories = await flashService.listSubCategories();
+            return success(flashSubCategoryListSchema, [...subCategories]);
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/admin/board/products',
+        handler: async ({ request }) => {
+            assertAdminAuthenticated(request);
+            const products = await adminBoardService.listProducts();
+            return success(productAdminListSchema, products);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/admin/board/products',
+        handler: async ({ request }) => {
+            assertAdminAuthenticated(request);
+            const payload = await parseBodyWithSchema(request, upsertProductAdminSchema);
+            await adminBoardService.createProduct(payload);
+            return success(savedResponseSchema, { saved: true });
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/admin/board/categories',
+        handler: async ({ request }) => {
+            assertAdminAuthenticated(request);
+            const categories = await adminBoardService.listCategories();
+            return success(categoryListSchema, categories);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/admin/board/categories',
+        handler: async ({ request }) => {
+            assertAdminAuthenticated(request);
+            const payload = await parseBodyWithSchema(request, createCategorySchema);
+            const created = await adminBoardService.createCategory(payload);
+            return success(categorySchema, created);
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/admin/board/sub-categories',
+        handler: async ({ request }) => {
+            assertAdminAuthenticated(request);
+            const subCategories = await adminBoardService.listSubCategories();
+            return success(z.array(z.string().min(1)), subCategories);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/admin/board/sub-categories',
+        handler: async ({ request }) => {
+            assertAdminAuthenticated(request);
+            const payload = await parseBodyWithSchema(request, createSubCategorySchema);
+            const created = await adminBoardService.createSubCategory(payload);
+            return success(z.object({ id: z.string().min(1), name: z.string().min(1) }), created);
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/flashes',
+        handler: async ({ url }) => {
+            const params = new Map<string, string | string[]>();
+            url.searchParams.forEach((value, key) => {
+                const previous = params.get(key);
+                params.set(key, previous === undefined ? value : Array.isArray(previous) ? [...previous, value] : [previous, value]);
             });
-            return json(response);
-        }
-
-        if (method === 'POST' && path === '/api/instagram-gallery/admin/import-snapshot') {
-            assertAdminToken(request);
-
-            const parsed = instagramGalleryImportSnapshotRequestSchema.safeParse(await parseJsonBody(request));
-            if (!parsed.success) {
-                return validationErrorResponse(toValidationIssues(parsed.error));
-            }
-
-            const importResult = await instagramGalleryService.importSnapshot(parsed.data.snapshotId);
-            const response = apiSuccessResponseSchema(instagramGalleryImportSnapshotResponseSchema).parse({
-                success: true,
-                data: importResult,
-            });
-            return json(response);
-        }
-
-        if (method === 'GET' && path === '/api/google-place-reviews') {
-            const response = apiSuccessResponseSchema(googlePlaceReviewsPayloadSchema).parse({
-                success: true,
-                data: await googlePlaceReviewsService.list(),
-            });
-            return json(response);
-        }
-
-        if (method === 'POST' && path === '/api/booking/submit') {
+            const query = parseWithSchema(flashListQuerySchema, Object.fromEntries(params));
+            const flashes = await flashService.list(query.subCategory);
+            return success(flashListSchema, [...flashes]);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/automation/i18n/entries',
+        handler: async ({ request }) => {
+            assertAdminBearerToken(request.headers.get('authorization'));
+            const payload = await parseBodyWithSchema(request, i18nAutomationTriggerSchema);
+            await i18nAutomationService.triggerTermCreated(payload);
+            return success(i18nAutomationTriggerResponseSchema, { dispatched: true });
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/instagram-gallery',
+        handler: async () => {
+            const data = await instagramGalleryService.listCached();
+            return success(instagramGalleryListSchema, [...data]);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/instagram-gallery/admin/import-snapshot',
+        handler: async ({ request }) => {
+            assertAdminBearerToken(request.headers.get('authorization'));
+            const payload = await parseBodyWithSchema(request, instagramGalleryImportSnapshotRequestSchema);
+            const data = await instagramGalleryService.importSnapshot(payload.snapshotId);
+            return success(instagramGalleryImportSnapshotResponseSchema, data);
+        },
+    },
+    {
+        method: 'GET',
+        path: '/api/google-place-reviews',
+        handler: async () => {
+            const data = await googlePlaceReviewsService.list();
+            return success(googlePlaceReviewsPayloadSchema, data);
+        },
+    },
+    {
+        method: 'POST',
+        path: '/api/booking/submit',
+        handler: async ({ request }) => {
             const parsedForm = await parseBookingForm(request);
             if (parsedForm instanceof Response) {
                 return parsedForm;
             }
 
             await bookingService.forwardSubmission(parsedForm.payload, parsedForm.files);
-            const response = apiSuccessResponseSchema(z.object({ delivered: z.literal(true) })).parse({
-                success: true,
-                data: { delivered: true },
+            return success(deliveredResponseSchema, { delivered: true });
+        },
+    },
+];
+
+const patternRoutes: PatternRoute[] = [
+    {
+        method: 'PATCH',
+        pattern: /^\/api\/admin\/board\/products\/([^/]+)$/,
+        handler: async ({ request }, match) => {
+            assertAdminAuthenticated(request);
+            const payload = await parseBodyWithSchema(request, upsertProductAdminSchema);
+            await adminBoardService.updateProduct(decodeRequestPathSegment(match[1]), payload);
+            return success(savedResponseSchema, { saved: true });
+        },
+    },
+    {
+        method: 'DELETE',
+        pattern: /^\/api\/admin\/board\/products\/([^/]+)$/,
+        handler: async ({ request }, match) => {
+            assertAdminAuthenticated(request);
+            await adminBoardService.deleteProduct(decodeRequestPathSegment(match[1]));
+            return success(z.object({ deleted: z.literal(true) }), { deleted: true });
+        },
+    },
+    {
+        method: 'POST',
+        pattern: /^\/api\/admin\/board\/upload-image$/,
+        handler: async ({ request }) => {
+            assertAdminAuthenticated(request);
+            const formData = await parseFormData(request);
+            const file = formData.get('file');
+            const category = String(formData.get('category') ?? '').trim();
+            if (!(file instanceof File)) {
+                throw new ValidationFailedError([{ field: 'file', code: VALIDATION_ERROR_CODES.FILE_REQUIRED, message: 'File is required.' }]);
+            }
+            if (!category) {
+                throw new ValidationFailedError([{ field: 'category', code: VALIDATION_ERROR_CODES.INVALID_INPUT, message: 'Category is required.' }]);
+            }
+
+            const uploaded = await adminBoardService.uploadProductImage({
+                category,
+                fileName: file.name,
+                contentType: file.type || 'application/octet-stream',
+                bytes: new Uint8Array(await file.arrayBuffer()),
             });
-            return json(response);
+            return success(uploadedProductImageSchema, uploaded);
+        },
+    },
+    {
+        method: 'GET',
+        pattern: /^\/api\/media\/(.+)$/,
+        handler: async ({ env }, match) => {
+            const mediaKey = normalizeMediaKey(decodeRequestPathSegment(match[1]));
+            if (!env.MINELI_MEDIA || !mediaKey) {
+                return jsonError(new AppError(HTTP_STATUS.NOT_FOUND, 'Media not found', API_ERROR_CODES.MEDIA_NOT_FOUND));
+            }
+
+            const object = await env.MINELI_MEDIA.get(mediaKey);
+            if (!object) {
+                return jsonError(new AppError(HTTP_STATUS.NOT_FOUND, 'Media not found', API_ERROR_CODES.MEDIA_NOT_FOUND));
+            }
+
+            const response = await mediaResponseFromR2Object(object);
+            if (!response) {
+                return jsonError(new AppError(HTTP_STATUS.NOT_FOUND, 'Media not found', API_ERROR_CODES.MEDIA_NOT_FOUND));
+            }
+
+            return response;
+        },
+    },
+    {
+        method: 'POST',
+        pattern: /^\/api\/flashes\/([^/]+)\/request$/,
+        handler: async ({ request }, match) => {
+            const flashId = decodeRequestPathSegment(match[1]);
+            const payload = await parseBodyWithSchema(request, flashRequestSchema);
+            await flashService.requestFlash(flashId, payload);
+            return success(deliveredResponseSchema, { delivered: true });
+        },
+    },
+];
+
+async function dispatchRequest(context: RequestContext, method: string): Promise<Response> {
+    const exactRoute = exactRoutes.find((route) => route.method === method && route.path === context.path);
+    if (exactRoute) {
+        return exactRoute.handler(context);
+    }
+
+    for (const route of patternRoutes) {
+        if (route.method !== method) {
+            continue;
         }
 
-        return json(
-            {
-                success: false,
-                error: 'Not found',
-            },
-            HTTP_STATUS.NOT_FOUND,
-        );
+        const match = context.path.match(route.pattern);
+        if (match) {
+            return route.handler(context, match);
+        }
+    }
+
+    return jsonError(new AppError(HTTP_STATUS.NOT_FOUND, 'Not found', API_ERROR_CODES.ROUTE_NOT_FOUND));
+}
+
+export async function handleApiRequest(
+    request: Request,
+    env: WorkerEnv,
+): Promise<Response> {
+    try {
+        initializeRuntime(env);
+        const url = new URL(request.url);
+        const method = request.method.toUpperCase();
+        const path = parsePath(url);
+        if (requiresOriginCheck(method, path, request.headers.get('cookie'))) {
+            assertTrustedOrigin(request.headers.get('origin'), request.headers.get('referer'), url.origin);
+        }
+        return await dispatchRequest({ request, env, url, path }, method);
     } catch (error) {
         if (error instanceof AppError) {
             return jsonError(error);
         }
 
-        return json(
-            {
-                success: false,
-                error: 'Internal server error',
-            },
-            HTTP_STATUS.INTERNAL_SERVER_ERROR,
-        );
+        logger.error('Unhandled Worker API error', {
+            message: error instanceof Error ? error.message : 'Unknown error',
+        });
+        return jsonError(new AppError(HTTP_STATUS.INTERNAL_SERVER_ERROR, 'Internal server error', API_ERROR_CODES.INTERNAL_SERVER_ERROR));
     }
 }

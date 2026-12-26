@@ -1,3 +1,5 @@
+import { API_ERROR_CODES, VALIDATION_ERROR_CODES } from '@mineli-ink/shared';
+
 export const openApiSpec = {
     openapi: '3.1.0',
     info: {
@@ -12,6 +14,7 @@ export const openApiSpec = {
         { name: 'Auth' },
         { name: 'Booking' },
         { name: 'Flash' },
+        { name: 'Admin' },
         { name: 'InstagramGallery' },
         { name: 'GooglePlaceReviews' },
     ],
@@ -23,23 +26,31 @@ export const openApiSpec = {
                 bearerFormat: 'JWT',
                 description: 'Use header Authorization: Bearer <token> on protected endpoints.',
             },
+            cookieAuth: {
+                type: 'apiKey',
+                in: 'cookie',
+                name: 'mineli_session',
+                description: 'HttpOnly session cookie issued by authentication endpoints.',
+            },
         },
         schemas: {
             ValidationError: {
                 type: 'object',
-                required: ['field', 'message'],
+                required: ['field', 'code', 'message'],
                 properties: {
-                    field: { type: 'string', minLength: 1 },
+                    field: { type: 'string', description: 'Dot-separated field path; empty for the root value.' },
+                    code: { type: 'string', enum: Object.values(VALIDATION_ERROR_CODES), description: 'Stable validation error code.' },
                     message: { type: 'string', minLength: 1 },
                 },
             },
             ErrorResponse: {
                 type: 'object',
-                required: ['success', 'error'],
+                required: ['success', 'code', 'message'],
                 properties: {
                     success: { type: 'boolean', const: false },
-                    error: { type: 'string', minLength: 1 },
-                    errors: {
+                    code: { type: 'string', enum: Object.values(API_ERROR_CODES), description: 'Stable API error code.' },
+                    message: { type: 'string', minLength: 1, description: 'Human-readable diagnostic, not a translation key.' },
+                    details: {
                         type: 'array',
                         items: { $ref: '#/components/schemas/ValidationError' },
                     },
@@ -47,11 +58,12 @@ export const openApiSpec = {
             },
             AuthUser: {
                 type: 'object',
-                required: ['name', 'email', 'password'],
+                required: ['id', 'name', 'email', 'role'],
                 properties: {
+                    id: { type: 'string', minLength: 1 },
                     name: { type: 'string', minLength: 1 },
                     email: { type: 'string', format: 'email' },
-                    password: { type: ['string', 'null'], minLength: 8 },
+                    role: { type: 'string', enum: ['client', 'admin'] },
                     phoneNumber: {
                         anyOf: [
                             { type: 'string', pattern: '^\\+?[0-9 ()-]{7,20}$' },
@@ -62,9 +74,8 @@ export const openApiSpec = {
             },
             AuthPayload: {
                 type: 'object',
-                required: ['token', 'user'],
+                required: ['user'],
                 properties: {
-                    token: { type: 'string', minLength: 1 },
                     user: { $ref: '#/components/schemas/AuthUser' },
                 },
             },
@@ -82,7 +93,11 @@ export const openApiSpec = {
                 properties: {
                     name: { type: 'string', minLength: 2, maxLength: 100 },
                     email: { type: 'string', format: 'email' },
-                    password: { type: 'string', minLength: 8 },
+                    password: {
+                        type: 'string',
+                        minLength: 12,
+                        description: 'At least 12 Unicode code points, including an uppercase letter, a decimal digit, and a punctuation or symbol character.',
+                    },
                     phoneNumber: { type: 'string', pattern: '^\\+?[0-9 ()-]{7,20}$' },
                 },
             },
@@ -100,6 +115,83 @@ export const openApiSpec = {
                 properties: {
                     idToken: { type: 'string', minLength: 1 },
                 },
+                GoogleAuthConfigResponse: {
+                    type: 'object',
+                    required: ['success', 'data'],
+                    properties: {
+                        success: { type: 'boolean', const: true },
+                        data: {
+                            type: 'object',
+                            required: ['clientId'],
+                            properties: { clientId: { type: 'string', minLength: 1 } },
+                        },
+                    },
+                },
+            },
+            ForgotPasswordRequest: {
+                type: 'object',
+                required: ['email'],
+                properties: {
+                    email: { type: 'string', format: 'email' },
+                },
+            },
+            ResetPasswordRequest: {
+                type: 'object',
+                required: ['token', 'password'],
+                properties: {
+                    token: { type: 'string', minLength: 1 },
+                    password: {
+                        type: 'string',
+                        minLength: 12,
+                        description: 'At least 12 Unicode code points, including an uppercase letter, a decimal digit, and a punctuation or symbol character.',
+                    },
+                },
+            },
+            ForgotPasswordResponse: {
+                type: 'object',
+                required: ['success', 'data'],
+                properties: {
+                    success: { type: 'boolean', const: true },
+                    data: {
+                        type: 'object',
+                        required: ['message'],
+                        properties: {
+                            message: { type: 'string', minLength: 1 },
+                        },
+                    },
+                },
+            },
+            UserOrder: {
+                type: 'object',
+                required: ['id', 'productId', 'productName', 'productStatus', 'intent', 'createdAt', 'updatedAt'],
+                properties: {
+                    id: { type: 'string', minLength: 1 },
+                    productId: { type: 'string', minLength: 1 },
+                    productName: { type: 'string', minLength: 1 },
+                    productStatus: { type: 'string', enum: ['available', 'reserved', 'sold'] },
+                    intent: { type: 'string', enum: ['requested', 'purchased'] },
+                    createdAt: { type: 'string', format: 'date-time' },
+                    updatedAt: { type: 'string', format: 'date-time' },
+                },
+            },
+            UserOrderListResponse: {
+                type: 'object',
+                required: ['success', 'data'],
+                properties: {
+                    success: { type: 'boolean', const: true },
+                    data: {
+                        type: 'array',
+                        items: { $ref: '#/components/schemas/UserOrder' },
+                    },
+                },
+            },
+            UpsertOrderRequest: {
+                type: 'object',
+                required: ['productId'],
+                properties: {
+                    productId: { type: 'string', minLength: 1 },
+                    intent: { type: 'string', enum: ['requested', 'purchased'], default: 'requested' },
+                },
             },
             BookingSubmitRequest: {
                 type: 'object',
@@ -112,6 +204,7 @@ export const openApiSpec = {
                     'availabilityYear',
                     'availabilityMonths',
                     'availabilityWeekdays',
+                    'availabilityDayPeriods',
                 ],
                 properties: {
                     name: { type: 'string', minLength: 3, description: 'Full name of the requester.' },
@@ -149,7 +242,7 @@ export const openApiSpec = {
                         type: 'integer',
                         minimum: 2000,
                         maximum: 2100,
-                        description: 'Selected year for booking availability.',
+                        description: 'Current UTC year. Dates must be from tomorrow onwards.',
                     },
                     availabilityMonths: {
                         type: 'array',
@@ -166,6 +259,9 @@ export const openApiSpec = {
                         items: {
                             type: 'integer',
                             enum: [2, 3, 5, 6],
+                        },
+                        availabilityDayPeriods: {
+                            type: 'array', minItems: 1, items: { type: 'string', enum: ['morning', 'afternoon'] },
                         },
                         minItems: 1,
                         description:
@@ -223,13 +319,68 @@ export const openApiSpec = {
                     },
                 },
             },
+            FlashSubCategoryListResponse: {
+                type: 'object',
+                required: ['success', 'data'],
+                properties: {
+                    success: { type: 'boolean', const: true },
+                    data: {
+                        type: 'array',
+                        items: { type: 'string', minLength: 1 },
+                    },
+                },
+            },
+            AdminCategory: {
+                type: 'object',
+                required: ['id', 'name'],
+                properties: {
+                    id: { type: 'string', minLength: 1 },
+                    name: { type: 'string', minLength: 1, maxLength: 120 },
+                },
+            },
+            AdminProduct: {
+                type: 'object',
+                required: ['id', 'name', 'imageUrls', 'size', 'price', 'status', 'category', 'subCategoryNames', 'createdAt', 'updatedAt'],
+                properties: {
+                    id: { type: 'string', minLength: 1 },
+                    name: { type: 'string', minLength: 1 },
+                    description: { type: ['string', 'null'] },
+                    imageUrls: { type: 'array', minItems: 1, items: { type: 'string', minLength: 1 } },
+                    size: { type: 'string', minLength: 1 },
+                    price: { type: 'number', exclusiveMinimum: 0 },
+                    status: { $ref: '#/components/schemas/FlashStatus' },
+                    category: { $ref: '#/components/schemas/AdminCategory' },
+                    subCategoryNames: { type: 'array', items: { type: 'string', minLength: 1 } },
+                    createdAt: { type: 'string', format: 'date-time' },
+                    updatedAt: { type: 'string', format: 'date-time' },
+                },
+            },
+            UpsertAdminProductRequest: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['name', 'imageUrls', 'size', 'price', 'status', 'categoryId'],
+                properties: {
+                    name: { type: 'string', minLength: 1, maxLength: 120 },
+                    description: { type: ['string', 'null'], maxLength: 1000 },
+                    imageUrls: { type: 'array', minItems: 1, items: { type: 'string', minLength: 1 } },
+                    size: { type: 'string', minLength: 1, maxLength: 120 },
+                    price: { type: 'number', exclusiveMinimum: 0 },
+                    status: { $ref: '#/components/schemas/FlashStatus' },
+                    categoryId: { type: 'string', minLength: 1 },
+                    subCategoryNames: { type: 'array', items: { type: 'string', minLength: 1 }, default: [] },
+                },
+            },
             FlashRequestPayload: {
                 type: 'object',
-                required: ['name', 'email', 'phoneNumber'],
+                required: ['name', 'email', 'phoneNumber', 'availabilityYear', 'availabilityMonths', 'availabilityWeekdays', 'availabilityDayPeriods'],
                 properties: {
                     name: { type: 'string', minLength: 2, maxLength: 100, description: 'Full name of the requester.' },
                     email: { type: 'string', format: 'email' },
                     phoneNumber: { type: 'string', pattern: '^\\+?[0-9 ()-]{7,20}$' },
+                    availabilityYear: { type: 'integer', description: 'Current UTC year; dates must be from tomorrow onwards.' },
+                    availabilityMonths: { type: 'array', minItems: 1, items: { type: 'integer', minimum: 1, maximum: 12 } },
+                    availabilityWeekdays: { type: 'array', minItems: 1, items: { type: 'integer', enum: [2, 3, 5, 6] } },
+                    availabilityDayPeriods: { type: 'array', minItems: 1, items: { type: 'string', enum: ['morning', 'afternoon'] } },
                     description: {
                         type: 'string',
                         maxLength: 1000,
@@ -247,6 +398,33 @@ export const openApiSpec = {
                         type: 'object',
                         required: ['delivered'],
                         properties: { delivered: { type: 'boolean', const: true } },
+                    },
+                },
+            },
+            I18nAutomationTriggerRequest: {
+                type: 'object',
+                required: ['entityType', 'value'],
+                properties: {
+                    entityType: { type: 'string', enum: ['sub-category', 'category'] },
+                    value: { type: 'string', minLength: 1, maxLength: 120 },
+                    key: {
+                        type: 'string',
+                        maxLength: 120,
+                        pattern: '^[a-zA-Z0-9_][a-zA-Z0-9_-]*$',
+                        description: 'Optional stable key slug. When omitted, the automation workflow derives one from value.',
+                    },
+                    sourceLocale: { type: 'string', enum: ['pt-BR', 'en-GB', 'es-MX'], default: 'pt-BR' },
+                },
+            },
+            I18nAutomationTriggerResponse: {
+                type: 'object',
+                required: ['success', 'data'],
+                properties: {
+                    success: { type: 'boolean', const: true },
+                    data: {
+                        type: 'object',
+                        required: ['dispatched'],
+                        properties: { dispatched: { type: 'boolean', const: true } },
                     },
                 },
             },
@@ -357,7 +535,7 @@ export const openApiSpec = {
                                     value: {
                                         name: 'Jane Doe',
                                         email: 'jane@example.com',
-                                        password: 'supersecure123',
+                                        password: 'Supersecure123!',
                                         phoneNumber: '+351912345678',
                                     },
                                 },
@@ -407,7 +585,7 @@ export const openApiSpec = {
                                 basic: {
                                     value: {
                                         email: 'jane@example.com',
-                                        password: 'supersecure123',
+                                        password: 'Supersecure123!',
                                     },
                                 },
                             },
@@ -442,6 +620,31 @@ export const openApiSpec = {
                 },
             },
         },
+        '/api/auth/google/config': {
+            get: {
+                tags: ['Auth'],
+                summary: 'Get the public Google OAuth client ID',
+                security: [],
+                responses: {
+                    '200': {
+                        description: 'Public Google authentication configuration',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/GoogleAuthConfigResponse' },
+                            },
+                        },
+                    },
+                    '500': {
+                        description: 'Google authentication configuration unavailable',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/ErrorResponse' },
+                            },
+                        },
+                    },
+                },
+            },
+        },
         '/api/auth/google': {
             post: {
                 tags: ['Auth'],
@@ -456,6 +659,215 @@ export const openApiSpec = {
                                 basic: {
                                     value: {
                                         idToken: 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjE2In0...',
+                                    },
+                                },
+                            },
+                            '/api/auth/forgot-password': {
+                                post: {
+                                    tags: ['Auth'],
+                                    summary: 'Send password reset link',
+                                    security: [],
+                                    requestBody: {
+                                        required: true,
+                                        content: {
+                                            'application/json': {
+                                                schema: { $ref: '#/components/schemas/ForgotPasswordRequest' },
+                                            },
+                                        },
+                                    },
+                                    responses: {
+                                        '200': {
+                                            description: 'Reset request accepted',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/ForgotPasswordResponse' },
+                                                },
+                                            },
+                                        },
+                                        '400': {
+                                            description: 'Validation failed',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/ErrorResponse' },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                            '/api/auth/reset-password': {
+                                post: {
+                                    tags: ['Auth'],
+                                    summary: 'Reset password using reset token',
+                                    security: [],
+                                    requestBody: {
+                                        required: true,
+                                        content: {
+                                            'application/json': {
+                                                schema: { $ref: '#/components/schemas/ResetPasswordRequest' },
+                                            },
+                                        },
+                                    },
+                                    responses: {
+                                        '200': {
+                                            description: 'Password reset and authenticated',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/AuthResponse' },
+                                                },
+                                            },
+                                        },
+                                        '400': {
+                                            description: 'Validation failed',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/ErrorResponse' },
+                                                },
+                                            },
+                                        },
+                                        '401': {
+                                            description: 'Token invalid or expired',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/ErrorResponse' },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                            '/api/auth/logout': {
+                                post: {
+                                    tags: ['Auth'],
+                                    summary: 'Clear the session cookie',
+                                    description: 'Requires a trusted Origin or Referer.',
+                                    security: [],
+                                    responses: {
+                                        '200': {
+                                            description: 'Session cookie cleared',
+                                            content: { 'application/json': { schema: {
+                                                type: 'object',
+                                                required: ['success', 'data'],
+                                                properties: {
+                                                    success: { type: 'boolean', const: true },
+                                                    data: {
+                                                        type: 'object',
+                                                        required: ['loggedOut'],
+                                                        properties: { loggedOut: { type: 'boolean', const: true } },
+                                                    },
+                                                },
+                                            } } },
+                                        },
+                                        '403': { description: 'Untrusted origin' },
+                                    },
+                                },
+                            },
+                            '/api/auth/user': {
+                                get: {
+                                    tags: ['Auth'],
+                                    summary: 'Get current authenticated user',
+                                    security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                                    responses: {
+                                        '200': {
+                                            description: 'Authenticated user profile',
+                                            content: {
+                                                'application/json': {
+                                                    schema: {
+                                                        type: 'object',
+                                                        required: ['success', 'data'],
+                                                        properties: {
+                                                            success: { type: 'boolean', const: true },
+                                                            data: { $ref: '#/components/schemas/AuthUser' },
+                                                        },
+                                                    },
+                                                },
+                                            },
+                                        },
+                                        '401': {
+                                            description: 'Unauthorized',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/ErrorResponse' },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                            '/api/orders': {
+                                get: {
+                                    tags: ['Auth'],
+                                    summary: 'List current user orders/wishlist intents',
+                                    security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                                    responses: {
+                                        '200': {
+                                            description: 'User orders',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/UserOrderListResponse' },
+                                                },
+                                            },
+                                        },
+                                        '401': {
+                                            description: 'Unauthorized',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/ErrorResponse' },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                                post: {
+                                    tags: ['Auth'],
+                                    summary: 'Create or update current user product intent',
+                                    security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                                    requestBody: {
+                                        required: true,
+                                        content: {
+                                            'application/json': {
+                                                schema: { $ref: '#/components/schemas/UpsertOrderRequest' },
+                                            },
+                                        },
+                                    },
+                                    responses: {
+                                        '200': {
+                                            description: 'Saved',
+                                            content: {
+                                                'application/json': {
+                                                    schema: {
+                                                        type: 'object',
+                                                        required: ['success', 'data'],
+                                                        properties: {
+                                                            success: { type: 'boolean', const: true },
+                                                            data: {
+                                                                type: 'object',
+                                                                required: ['saved'],
+                                                                properties: {
+                                                                    saved: { type: 'boolean', const: true },
+                                                                },
+                                                            },
+                                                        },
+                                                    },
+                                                },
+                                            },
+                                        },
+                                        '400': {
+                                            description: 'Validation failed',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/ErrorResponse' },
+                                                },
+                                            },
+                                        },
+                                        '401': {
+                                            description: 'Unauthorized',
+                                            content: {
+                                                'application/json': {
+                                                    schema: { $ref: '#/components/schemas/ErrorResponse' },
+                                                },
+                                            },
+                                        },
                                     },
                                 },
                             },
@@ -561,6 +973,124 @@ export const openApiSpec = {
                 },
             },
         },
+        '/api/admin/board/products': {
+            get: {
+                tags: ['Admin'],
+                summary: 'List products',
+                description: 'Requires an authenticated admin.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                responses: {
+                    '200': {
+                        description: 'Products fetched',
+                        content: { 'application/json': { schema: {
+                            type: 'object',
+                            required: ['success', 'data'],
+                            properties: {
+                                success: { type: 'boolean', const: true },
+                                data: { type: 'array', items: { $ref: '#/components/schemas/AdminProduct' } },
+                            },
+                        } } },
+                    },
+                },
+            },
+            post: {
+                tags: ['Admin'],
+                summary: 'Create a product',
+                description: 'Requires an authenticated admin.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                requestBody: {
+                    required: true,
+                    content: { 'application/json': { schema: { $ref: '#/components/schemas/UpsertAdminProductRequest' } } },
+                },
+                responses: {
+                    '200': { description: 'Product created (Worker)' },
+                    '201': { description: 'Product created (Express)' },
+                    '400': { description: 'Invalid product' },
+                },
+            },
+        },
+        '/api/admin/board/products/{productId}': {
+            parameters: [{ name: 'productId', in: 'path', required: true, schema: { type: 'string' } }],
+            patch: {
+                tags: ['Admin'],
+                summary: 'Update a product',
+                description: 'Requires an authenticated admin.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                requestBody: {
+                    required: true,
+                    content: { 'application/json': { schema: { $ref: '#/components/schemas/UpsertAdminProductRequest' } } },
+                },
+                responses: { '200': { description: 'Product updated' }, '400': { description: 'Invalid product' } },
+            },
+            delete: {
+                tags: ['Admin'],
+                summary: 'Delete a product',
+                description: 'Requires an authenticated admin.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                responses: { '200': { description: 'Product deleted' } },
+            },
+        },
+        '/api/admin/board/categories': {
+            get: {
+                tags: ['Admin'],
+                summary: 'List product categories',
+                description: 'Requires an authenticated admin.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                responses: { '200': { description: 'Categories fetched', content: { 'application/json': { schema: {
+                    type: 'object',
+                    required: ['success', 'data'],
+                    properties: {
+                        success: { type: 'boolean', const: true },
+                        data: { type: 'array', items: { $ref: '#/components/schemas/AdminCategory' } },
+                    },
+                } } } } },
+            },
+            post: {
+                tags: ['Admin'],
+                summary: 'Create a category',
+                description: 'Requires an authenticated admin.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                requestBody: { required: true, content: { 'application/json': { schema: {
+                    type: 'object', required: ['name'], properties: { name: { type: 'string', minLength: 1, maxLength: 120 } },
+                } } } },
+                responses: { '200': { description: 'Category created (Worker)' }, '201': { description: 'Category created (Express)' } },
+            },
+        },
+        '/api/admin/board/sub-categories': {
+            get: {
+                tags: ['Admin'],
+                summary: 'List subcategories',
+                description: 'Requires an authenticated admin. Subcategories are shared and may be linked to multiple products.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                responses: { '200': { description: 'Subcategories fetched', content: { 'application/json': {
+                    schema: { $ref: '#/components/schemas/FlashSubCategoryListResponse' },
+                } } } },
+            },
+            post: {
+                tags: ['Admin'],
+                summary: 'Create or return a subcategory',
+                description: 'Requires an authenticated admin.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                requestBody: { required: true, content: { 'application/json': { schema: {
+                    type: 'object', required: ['name'], properties: { name: { type: 'string', minLength: 1, maxLength: 120 } },
+                } } } },
+                responses: { '200': { description: 'Subcategory saved (Worker)' }, '201': { description: 'Subcategory saved (Express)' } },
+            },
+        },
+        '/api/admin/board/upload-image': {
+            post: {
+                tags: ['Admin'],
+                summary: 'Upload a product image',
+                description: 'Requires an authenticated admin.',
+                security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: {
+                    type: 'object',
+                    required: ['category', 'file'],
+                    properties: { category: { type: 'string' }, file: { type: 'string', format: 'binary' } },
+                } } } },
+                responses: { '200': { description: 'Image uploaded (Worker)' }, '201': { description: 'Image uploaded (Express)' } },
+            },
+        },
         '/api/flashes': {
             get: {
                 tags: ['Flash'],
@@ -570,15 +1100,15 @@ export const openApiSpec = {
                 security: [],
                 parameters: [
                     {
-                        name: 'theme',
+                        name: 'subCategory',
                         in: 'query',
                         required: false,
                         schema: {
                             type: 'string',
-                            enum: ['Botanica', 'Criaturas', 'borboletas', 'Oceano'],
+                            minLength: 1,
                         },
                         description:
-                            'Optional flash theme flag. When provided, returns only products from category FLASH that belong to this theme.',
+                            'Optional subcategory name. Returns only FLASH products linked to this subcategory.',
                     },
                 ],
                 responses: {
@@ -604,6 +1134,41 @@ export const openApiSpec = {
                                                     status: 'available',
                                                 },
                                             ],
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                    '429': {
+                        description: 'Rate limit exceeded',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/ErrorResponse' },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        '/api/flashes/sub-categories': {
+            get: {
+                tags: ['Flash'],
+                summary: 'List available flash subcategories',
+                description:
+                    'Public endpoint. Returns distinct subcategory names currently linked to FLASH products.',
+                security: [],
+                responses: {
+                    '200': {
+                        description: 'Flash subcategories fetched',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/FlashSubCategoryListResponse' },
+                                examples: {
+                                    subCategories: {
+                                        value: {
+                                            success: true,
+                                            data: ['Botanica', 'Criaturas', 'Oceano'],
                                         },
                                     },
                                 },
@@ -649,6 +1214,10 @@ export const openApiSpec = {
                                         email: 'jane@example.com',
                                         phoneNumber: '+55 11 99999-0000',
                                         description: 'Quero esse na coxa, em preto e cinza.',
+                                        availabilityYear: 2026,
+                                        availabilityMonths: [12],
+                                        availabilityWeekdays: [2, 5],
+                                        availabilityDayPeriods: ['morning'],
                                     },
                                 },
                             },
@@ -706,6 +1275,49 @@ export const openApiSpec = {
                     },
                     '500': {
                         description: 'Forwarding failed',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/ErrorResponse' },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        '/api/automation/i18n/entries': {
+            post: {
+                tags: ['Admin'],
+                summary: 'Trigger i18n automation for a new subcategory/category term',
+                description:
+                    'Protected endpoint (ADMIN_API_TOKEN). Sends a repository_dispatch event to GitHub so CI can generate translations, commit, push, and open PRs.',
+                security: [{ bearerAuth: [] }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/json': {
+                            schema: { $ref: '#/components/schemas/I18nAutomationTriggerRequest' },
+                        },
+                    },
+                },
+                responses: {
+                    '200': {
+                        description: 'Dispatch accepted',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/I18nAutomationTriggerResponse' },
+                            },
+                        },
+                    },
+                    '401': {
+                        description: 'Invalid or missing admin token',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/ErrorResponse' },
+                            },
+                        },
+                    },
+                    '503': {
+                        description: 'Dispatch integration unavailable',
                         content: {
                             'application/json': {
                                 schema: { $ref: '#/components/schemas/ErrorResponse' },

@@ -9,7 +9,7 @@ describe('validate middleware', () => {
             body: {
                 name: 'Jane',
                 email: 'JANE@EXAMPLE.COM',
-                password: 'password123',
+                password: 'Password123!',
             },
         } as any;
         const next = jest.fn();
