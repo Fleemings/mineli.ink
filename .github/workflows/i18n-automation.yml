@@ -70,6 +70,10 @@ jobs:
         id: generate
         run: npm run i18n:auto-entry --workspace @mineli-ink/frontend
 
+      - name: Format translated entries
+        if: steps.generate.outputs.changed == 'true'
+        run: npm exec --workspace @mineli-ink/frontend -- prettier --write 'src/app/assets/i18n/*.json'
+
       - name: Validate i18n shape
         if: steps.generate.outputs.changed == 'true'
         run: npm run i18n:check --workspace @mineli-ink/frontend
