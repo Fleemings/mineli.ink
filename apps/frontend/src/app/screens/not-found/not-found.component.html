@@ -1,0 +1,20 @@
+<section class="not-found-page">
+  <app-unicorn-background class="not-found-page__background" />
+
+  <div class="not-found-page__overlay" aria-hidden="true"></div>
+
+  <div class="not-found-page__content">
+    <h1 class="not-found-page__title">{{ 'notFound.message' | translate }}</h1>
+    <button
+      type="button"
+      class="not-found-page__back-button"
+      [attr.aria-label]="'notFound.backAriaLabel' | translate"
+      (click)="goHome()"
+    >
+      <span class="not-found-page__back-row">
+        <span class="not-found-page__arrow" aria-hidden="true">←</span>
+        <span class="not-found-page__back-label">{{ 'notFound.back' | translate }}</span>
+      </span>
+    </button>
+  </div>
+</section>

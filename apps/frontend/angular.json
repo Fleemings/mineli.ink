@@ -84,7 +84,8 @@
               "buildTarget": "mineli-ink:build:production"
             },
             "development": {
-              "buildTarget": "mineli-ink:build:development"
+              "buildTarget": "mineli-ink:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

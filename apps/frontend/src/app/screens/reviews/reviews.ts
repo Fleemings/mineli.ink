@@ -11,6 +11,7 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { GooglePlaceReviewsService } from '../../core/services/google-place-reviews/google-place-reviews.service';
 import { GooglePlaceReview } from '../../core/api/openapi.types';
 import { clampSlideIndex } from '../../shared/utils/carousel.utils';
+import { LoadingSpinner } from '../../shared/components/loading-spinner/loading-spinner';
 
 const REVIEWS_PER_SLIDE = 3;
 
@@ -28,7 +29,7 @@ function chunkReviews(
 @Component({
   selector: 'app-reviews',
   standalone: true,
-  imports: [ScrambleTitleDirective, TranslatePipe],
+  imports: [ScrambleTitleDirective, TranslatePipe, LoadingSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reviews.html',
   styleUrl: './reviews.sass'

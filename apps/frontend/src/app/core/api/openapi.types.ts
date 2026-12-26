@@ -1,13 +1,4 @@
-export type ValidationError = {
-  field: string;
-  message: string;
-};
-
-export type ApiErrorResponse = {
-  success: false;
-  error: string;
-  errors?: ValidationError[];
-};
+export type { ApiErrorResponse } from '@mineli-ink/shared';
 
 export type ApiSuccessResponse<T> = {
   success: true;
@@ -15,15 +6,19 @@ export type ApiSuccessResponse<T> = {
 };
 
 export type AuthUser = {
+  id: string;
   name: string;
   email: string;
-  password: string | null;
+  role: 'client' | 'admin';
   phoneNumber?: string | null;
 };
 
 export type AuthPayload = {
-  token: string;
   user: AuthUser;
+};
+
+export type GoogleAuthConfig = {
+  clientId: string;
 };
 
 export type RegisterRequest = {
@@ -42,32 +37,54 @@ export type GoogleLoginRequest = {
   idToken: string;
 };
 
+export type ForgotPasswordRequest = {
+  email: string;
+};
+
+export type ResetPasswordRequest = {
+  token: string;
+  password: string;
+};
+
+export type ForgotPasswordResponse = {
+  message: string;
+};
+
+export type ProductOrderIntent = 'requested' | 'purchased';
+
+export type UpsertOrderRequest = {
+  productId: string;
+  intent?: ProductOrderIntent;
+};
+
+export type UserOrder = {
+  id: string;
+  productId: string;
+  productName: string;
+  productStatus: ProductStatus;
+  intent: ProductOrderIntent;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type BookingSubmitResponse = {
   delivered: true;
 };
+export type ProductStatus = 'available' | 'reserved' | 'sold';
 
-export type BookingSubmitRequest = {
-  name: string;
-  email: string;
-  placement: string;
-  approximateSize: string;
-  likedWorkReason: string;
-  availabilityYear: number;
-  availabilityMonths: number[];
-  availabilityWeekdays: number[];
-};
-
-export type FlashStatus = 'available' | 'reserved' | 'sold';
-
-export type Flash = {
+type ProductBase = {
   id: string;
   name: string;
   description?: string | null;
   imageUrls: string[];
   size: string;
   price: number;
-  status: FlashStatus;
+  status: ProductStatus;
 };
+
+export type FlashStatus = ProductStatus;
+
+export type Flash = ProductBase;
 
 export type FlashRequestPayload = {
   name: string;
@@ -75,8 +92,8 @@ export type FlashRequestPayload = {
   phoneNumber: string;
   availabilityYear: number;
   availabilityMonths: number[];
-  availabilityWeekdays: number[];
-  availabilityDayPeriods: string[];
+  availabilityWeekdays: (2 | 3 | 5 | 6)[];
+  availabilityDayPeriods: ('morning' | 'afternoon')[];
   description?: string;
 };
 
@@ -112,4 +129,29 @@ export type GooglePlaceReviewsPayload = {
     month: string;
   };
   reviews: GooglePlaceReview[];
+};
+
+export type AdminCategory = {
+  id: string;
+  name: string;
+};
+
+export type AdminProductStatus = ProductStatus;
+
+export type AdminProduct = ProductBase & {
+  category: AdminCategory;
+  subCategoryNames: string[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type UpsertAdminProductRequest = {
+  name: string;
+  description?: string | null;
+  imageUrls: string[];
+  size: string;
+  price: number;
+  status: AdminProductStatus;
+  categoryId: string;
+  subCategoryNames: string[];
 };

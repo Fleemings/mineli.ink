@@ -1,4 +1,235 @@
 {
+  "adminBoard": {
+    "actions": {
+      "cancel": "Cancelar",
+      "clear": "Limpiar",
+      "createCategory": "Crear categoría",
+      "createProduct": "Crear producto",
+      "createSubCategory": "Crear subcategoría",
+      "delete": "Eliminar",
+      "edit": "Editar",
+      "newProduct": "Nuevo producto",
+      "removeImage": "Eliminar imagen",
+      "saveChanges": "Guardar cambios"
+    },
+    "errors": {
+      "createCategory": "No se pudo crear la categoría.",
+      "createSubCategory": "No se pudo crear la subcategoría.",
+      "deleteProduct": "No se pudo eliminar el producto.",
+      "invalidProduct": "Completa los campos obligatorios y selecciona de una a cinco imágenes válidas.",
+      "loadBoard": "No se pudo cargar el panel de administración.",
+      "saveProduct": "No se pudo guardar el producto.",
+      "uploadImage": "No se pudieron subir imágenes a R2."
+    },
+    "form": {
+      "category": "Categoría",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Describe el producto",
+      "existingImage": "Imagen actual del producto",
+      "imageLimit": "Máximo cinco imágenes en total, con hasta 10 MB por archivo.",
+      "name": "Nombre",
+      "namePlaceholder": "Nombre del producto",
+      "newCategoryPlaceholder": "Nueva categoría",
+      "newSubCategoryPlaceholder": "Nueva subcategoría",
+      "price": "Precio",
+      "pricePlaceholder": "Ej.: 150.00",
+      "selectCategory": "Selecciona una categoría",
+      "size": "Tamaño",
+      "sizePlaceholder": "Ej.: 8 cm",
+      "status": "Estado",
+      "subCategories": {
+        "label": "Subcategorías",
+        "none": "ninguno",
+        "select": "Selecciona subcategorías"
+      },
+      "uploadLabel": "Subir imágenes"
+    },
+    "loading": "Cargando panel...",
+    "status": {
+      "available": "Disponible",
+      "reserved": "Reservado",
+      "sold": "Vendido"
+    },
+    "subtitle": "Administra productos, categorías y subcategorías de la plataforma.",
+    "table": {
+      "actions": "Acciones",
+      "category": "Categoría",
+      "empty": "No hay productos registrados.",
+      "name": "Nombre",
+      "price": "Precio",
+      "status": "Estado",
+      "subCategories": "Subcategorías"
+    },
+    "tabs": {
+      "configure": "Configurar un producto",
+      "products": "Productos"
+    },
+    "title": "Panel de creación",
+    "uploading": "Subiendo imágenes..."
+  },
+  "apiErrors": {
+    "codes": {
+      "ADMIN_TOKEN_NOT_CONFIGURED": "El servicio de autenticación no está disponible.",
+      "EMAIL_ALREADY_REGISTERED": "Este correo ya está registrado.",
+      "EMAIL_UNAVAILABLE": "El servicio de correo no está disponible.",
+      "FLASH_NOT_FOUND": "No se encontró el diseño.",
+      "FLASH_REQUEST_DUPLICATE": "Ya se envió una solicitud para este diseño. Espera antes de volver a intentarlo.",
+      "FLASH_UNAVAILABLE": "Este diseño ya no está disponible.",
+      "FORBIDDEN": "No tienes permiso para esta acción.",
+      "GOOGLE_PLACES_NOT_CONFIGURED": "Las reseñas no están disponibles.",
+      "GOOGLE_PLACES_QUOTA_EXCEEDED": "Se alcanzó el límite de consultas de reseñas.",
+      "GOOGLE_PLACES_UNAVAILABLE": "Las reseñas no están disponibles temporalmente.",
+      "GOOGLE_PLACE_NOT_FOUND": "No se encontró el lugar de las reseñas.",
+      "I18N_AUTOMATION_DISPATCH_FAILED": "No se pudo iniciar la traducción.",
+      "I18N_AUTOMATION_NOT_CONFIGURED": "El servicio de traducción no está disponible.",
+      "INTERNAL_SERVER_ERROR": "Ocurrió un error en el servidor. Inténtalo de nuevo.",
+      "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
+      "INVALID_GOOGLE_TOKEN": "No se pudo iniciar sesión con Google.",
+      "MEDIA_NOT_FOUND": "No se encontró la imagen.",
+      "MEDIA_UNAVAILABLE": "El servicio de imágenes no está disponible.",
+      "PASSWORD_RESET_UNAVAILABLE": "La recuperación de contraseña no está disponible. Inténtalo de nuevo.",
+      "PRODUCT_NOT_FOUND": "No se encontró el producto.",
+      "RESET_TOKEN_INVALID_OR_EXPIRED": "El enlace de recuperación no es válido o expiró.",
+      "ROUTE_NOT_FOUND": "No se encontró el servicio solicitado.",
+      "TOKEN_INVALID_OR_EXPIRED": "Tu sesión expiró. Inicia sesión de nuevo.",
+      "TOKEN_INVALID_PAYLOAD": "Tu sesión no es válida. Inicia sesión de nuevo.",
+      "TOKEN_NOT_PROVIDED": "Inicia sesión para continuar.",
+      "UPLOAD_UNAVAILABLE": "La carga de imágenes no está disponible.",
+      "VALIDATION_FAILED": "Revisa los datos proporcionados."
+    },
+    "fields": {
+      "approximateSize": "Tamaño aproximado",
+      "availabilityMonths": "Meses",
+      "availabilityWeekdays": "Días de la semana",
+      "availabilityYear": "Año",
+      "body": "Datos",
+      "category": "Categoría",
+      "categoryId": "Categoría",
+      "createdAt": "Fecha",
+      "description": "Descripción",
+      "email": "Correo",
+      "entityType": "Tipo",
+      "file": "Archivo",
+      "files": "Archivos",
+      "idToken": "Inicio de sesión con Google",
+      "imageUrls": "Imágenes",
+      "intent": "Interés",
+      "key": "Clave",
+      "likedWorkReason": "Motivo",
+      "name": "Nombre",
+      "password": "Contraseña",
+      "path": "Ruta",
+      "phoneNumber": "Teléfono",
+      "placement": "Zona",
+      "placementPhoto": "Foto de la zona",
+      "price": "Precio",
+      "productId": "Producto",
+      "referenceImages": "Imágenes de referencia",
+      "size": "Tamaño",
+      "snapshotId": "Identificador",
+      "sourceLocale": "Idioma",
+      "status": "Estado",
+      "subCategory": "Subcategoría",
+      "subCategoryNames": "Subcategorías",
+      "token": "Token",
+      "unknown": "Campo",
+      "value": "Valor"
+    },
+    "generic": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+    "validation": {
+      "FILE_COUNT_INVALID": "La cantidad de archivos no es válida.",
+      "FILE_REQUIRED": "Selecciona un archivo.",
+      "FILE_TOO_LARGE": "El archivo supera el tamaño permitido.",
+      "FILE_TYPE_INVALID": "El tipo de archivo no está permitido.",
+      "FILE_UPLOAD_INVALID": "No se pudo procesar el archivo.",
+      "INVALID_FORMAT": "Formato inválido.",
+      "INVALID_INPUT": "Valor inválido.",
+      "INVALID_JSON": "Los datos enviados tienen un formato inválido.",
+      "INVALID_TYPE": "Tipo de valor inválido.",
+      "INVALID_VALUE": "Valor no permitido.",
+      "PASSWORD_MIN_LENGTH": "Usa al menos 12 caracteres.",
+      "PASSWORD_NUMBER": "Incluye un número.",
+      "PASSWORD_SYMBOL": "Incluye un símbolo.",
+      "PASSWORD_UPPERCASE": "Incluye una letra mayúscula.",
+      "TOO_BIG": "El valor supera el máximo permitido.",
+      "TOO_SMALL": "El valor es menor que el mínimo permitido.",
+      "UNRECOGNIZED_KEYS": "Contiene campos no reconocidos."
+    }
+  },
+  "auth": {
+    "actions": {
+      "register": "Registrarse",
+      "registering": "Registrando...",
+      "signIn": "Iniciar sesión",
+      "signingIn": "Iniciando..."
+    },
+    "errors": {
+      "emailAlreadyRegistered": "Este correo ya está registrado.",
+      "forgotFailed": "No se pudo enviar el enlace de restablecimiento en este momento.",
+      "googleFailed": "No se pudo autenticar con Google.",
+      "invalidCredentials": "Credenciales inválidas.",
+      "loginFailed": "No se pudo iniciar sesión en este momento.",
+      "registerFailed": "No se pudo crear tu cuenta.",
+      "resetFailed": "No se pudo restablecer tu contraseña.",
+      "resetTokenMissing": "Falta el token de restablecimiento."
+    },
+    "fields": {
+      "email": "Correo",
+      "name": "Nombre",
+      "newPassword": "Nueva contraseña",
+      "password": "Contraseña"
+    },
+    "forgot": {
+      "link": "Olvidé mi contraseña",
+      "sending": "Enviando...",
+      "submit": "Enviar enlace de restablecimiento",
+      "subtitlePrefix": "¿Recordaste tu contraseña?",
+      "success": "Si el correo existe, recibirás un enlace para restablecer tu contraseña.",
+      "title": "Olvidé mi contraseña"
+    },
+    "google": {
+      "loading": "Cargando inicio de sesión con Google..."
+    },
+    "legalNotice": "Al continuar, aceptas nuestros Términos y Política de Privacidad.",
+    "login": {
+      "cta": "Ir al login",
+      "subtitlePrefix": "¿No tienes una cuenta?",
+      "title": "Login"
+    },
+    "or": "o",
+    "orders": {
+      "empty": "Aún no tienes pedidos.",
+      "intent": {
+        "purchased": "Comprado",
+        "requested": "Quiero este"
+      },
+      "loadFailed": "No se pudieron cargar tus pedidos.",
+      "loading": "Cargando pedidos...",
+      "title": "Mis pedidos"
+    },
+    "password": {
+      "hide": "Ocultar contraseña",
+      "length": "Al menos 12 caracteres",
+      "met": "Requisito cumplido",
+      "notMet": "Requisito no cumplido",
+      "number": "Un número",
+      "pending": "Requisito pendiente",
+      "show": "Mostrar contraseña",
+      "symbol": "Un símbolo o signo de puntuación",
+      "uppercase": "Una letra mayúscula"
+    },
+    "register": {
+      "cta": "Crear cuenta",
+      "subtitlePrefix": "¿Ya tienes una cuenta?",
+      "title": "Registro"
+    },
+    "reset": {
+      "saving": "Guardando...",
+      "submit": "Guardar nueva contraseña",
+      "subtitlePrefix": "¿Ya terminaste de restablecerla?",
+      "title": "Restablecer contraseña"
+    }
+  },
   "booking": {
     "form": {
       "actions": {
@@ -138,6 +369,7 @@
     "title": "Sin Misterio"
   },
   "flashes": {
+    "backToTop": "Volver al inicio de flashes",
     "card": {
       "cta": "Quiero este",
       "priceLabel": "Precio",
@@ -153,6 +385,7 @@
     "lightbox": {
       "closeAriaLabel": "Cerrar imagen ampliada"
     },
+    "loadLess": "ver menos",
     "loadMore": "ver más",
     "loading": "Cargando diseños disponibles...",
     "requestModal": {
@@ -201,32 +434,22 @@
       },
       "title": "Quiero el flash \"{name}\""
     },
-    "subtitle": "Diseños listos para tatuar. Abre la imagen que te guste para ver más detalles.",
-    "successModal": {
-      "message": "Recibimos tu interés. Pronto nos pondremos en contacto.",
-      "title": "¡Solicitud enviada!"
-    },
-    "themeSelector": {
+    "subCategorySelector": {
       "all": "Todos",
-      "themes": {
+      "subCategories": {
         "Botanica": "Botánica",
         "Criaturas": "Criaturas",
         "Oceano": "Océano",
         "borboletas": "Mariposas"
       }
     },
+    "subtitle": "Diseños listos para tatuar. Abre la imagen que te guste para ver más detalles.",
+    "subtitleMobile": "Diseños listos para tatuar. Solicita los que más te gusten llenando el formulario — Quiero este.",
+    "successModal": {
+      "message": "Recibimos tu interés. Pronto nos pondremos en contacto.",
+      "title": "¡Solicitud enviada!"
+    },
     "title": "Diseños"
-  },
-  "reviews": {
-    "commentImageAlt": "Imagen del comentario de {name}",
-    "empty": "Aún no hay reseñas para mostrar.",
-    "loading": "Cargando reseñas...",
-    "nextAriaLabel": "Mostrar siguientes reseñas",
-    "previousAriaLabel": "Mostrar reseñas anteriores",
-    "ratingAria": "Calificación {rating} de 5",
-    "ratingSummary": "Calificación {rating} · {count} reseñas",
-    "subtitle": "Voces de quienes transformaron una idea en tatuaje.",
-    "title": "RESEÑAS"
   },
   "header": {
     "brandName": "Mineli",
@@ -238,6 +461,13 @@
       "flashes": "Flashes",
       "landing": "Inicio",
       "open": "Abrir menú"
+    },
+    "user": {
+      "adminBoard": "Panel admin",
+      "greeting": "Hola, {name}",
+      "logout": "Cerrar sesión",
+      "menu": "Abrir menú de usuario",
+      "signIn": "Iniciar sesión"
     }
   },
   "landingArea": {
@@ -257,6 +487,25 @@
       "title": "Trabajos"
     }
   },
+  "notFound": {
+    "back": "Volver",
+    "backAriaLabel": "Volver a la página de inicio",
+    "message": "404 ¡Ups! No encontramos esta página"
+  },
+  "products": {
+    "flash": "flash"
+  },
+  "reviews": {
+    "commentImageAlt": "Imagen del comentario de {name}",
+    "empty": "Aún no hay reseñas para mostrar.",
+    "loading": "Cargando reseñas...",
+    "nextAriaLabel": "Mostrar siguientes reseñas",
+    "previousAriaLabel": "Mostrar reseñas anteriores",
+    "ratingAria": "Calificación {rating} de 5",
+    "ratingSummary": "Calificación {rating} · {count} reseñas",
+    "subtitle": "Voces de quienes transformaron una idea en tatuaje.",
+    "title": "RESEÑAS"
+  },
   "shared": {
     "availabilitySelector": {
       "placeholder": "¿Qué te queda mejor?"
@@ -272,7 +521,16 @@
       "select": "Seleccionar archivos",
       "selectedFilesListLabel": "Archivos seleccionados"
     },
-    "opensInNewTab": "se abre en una pestaña nueva"
+    "opensInNewTab": "se abre en una pestaña nueva",
+    "productNextStepModal": {
+      "actions": {
+        "continue": "Continuar",
+        "onlyThis": "Quiero solo este"
+      },
+      "ariaLabel": "Pregunta de siguiente paso del producto",
+      "closeAriaLabel": "Cerrar pregunta de siguiente paso del producto",
+      "question": "¿Deseas agregar más {product}?"
+    }
   },
   "temporaryBuilding": {
     "social": {
