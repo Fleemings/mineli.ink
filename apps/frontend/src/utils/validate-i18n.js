@@ -18,76 +18,6 @@ function logError(message) {
   console.error(`[i18n:check] ${message}`);
 }
 
-function normalize(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-function listFolderNames(rootDir) {
-  const folderNames = new Set();
-
-  function walk(currentDir) {
-    const entries = fs.readdirSync(currentDir, { withFileTypes: true });
-    for (const entry of entries) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-
-      if (entry.name.startsWith('.')) {
-        continue;
-      }
-
-      const fullPath = path.join(currentDir, entry.name);
-      folderNames.add(entry.name);
-      walk(fullPath);
-    }
-  }
-
-  walk(rootDir);
-  return [...folderNames].sort((a, b) => a.localeCompare(b));
-}
-
-function folderMatchForKey(key, sortedFolderNames) {
-  const keyNorm = normalize(key);
-  for (const folderName of sortedFolderNames) {
-    const folderNorm = normalize(folderName);
-    if (
-      folderNorm.length > 0 &&
-      (keyNorm === folderNorm || keyNorm.includes(folderNorm) || folderNorm.includes(keyNorm))
-    ) {
-      return folderName;
-    }
-  }
-
-  return null;
-}
-
-function reorderTopLevelKeysByFolder(objectValue, sortedFolderNames) {
-  const keys = Object.keys(objectValue);
-  const sortedKeys = [...keys].sort((left, right) => {
-    const leftMatch = folderMatchForKey(left, sortedFolderNames);
-    const rightMatch = folderMatchForKey(right, sortedFolderNames);
-
-    if (leftMatch && rightMatch) {
-      const folderOrder = leftMatch.localeCompare(rightMatch);
-      if (folderOrder !== 0) {
-        return folderOrder;
-      }
-    } else if (leftMatch && !rightMatch) {
-      return -1;
-    } else if (!leftMatch && rightMatch) {
-      return 1;
-    }
-
-    return left.localeCompare(right);
-  });
-
-  const reordered = {};
-  for (const key of sortedKeys) {
-    reordered[key] = objectValue[key];
-  }
-  return reordered;
-}
-
 function flattenKeyPaths(objectValue, prefix = '', output = new Set()) {
   if (!objectValue || typeof objectValue !== 'object' || Array.isArray(objectValue)) {
     if (prefix) {
@@ -140,11 +70,7 @@ function main() {
     throw new Error(`No i18n JSON files found in: ${I18N_DIR}`);
   }
 
-  const sortedFolderNames = listFolderNames(APP_ROOT);
-  logInfo(`Found ${i18nFiles.length} locale files and ${sortedFolderNames.length} app folders.`);
-
   const parsedByFile = new Map();
-  let reorderedCount = 0;
 
   for (const fileName of i18nFiles) {
     const absolutePath = path.join(I18N_DIR, fileName);
@@ -154,16 +80,7 @@ function main() {
       throw new Error(`Expected top-level object in ${fileName}`);
     }
 
-    const reordered = reorderTopLevelKeysByFolder(parsed, sortedFolderNames);
-    const nextRaw = `${JSON.stringify(reordered, null, 2)}\n`;
-
-    if (nextRaw !== raw) {
-      fs.writeFileSync(absolutePath, nextRaw, 'utf8');
-      reorderedCount += 1;
-      logInfo(`Reordered top-level keys: ${fileName}`);
-    }
-
-    parsedByFile.set(fileName, reordered);
+    parsedByFile.set(fileName, parsed);
   }
 
   const allKeyPaths = new Set();
@@ -200,9 +117,7 @@ function main() {
     process.exit(1);
   }
 
-  logInfo(
-    `✅ i18n validation passed for ${i18nFiles.length} files. Reordered files: ${reorderedCount}.`
-  );
+  logInfo(`✅ i18n validation passed for ${i18nFiles.length} files.`);
 }
 
 try {
