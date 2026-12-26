@@ -18,15 +18,23 @@ export interface CreateGoogleUserInput {
 
 export interface IUserRepository {
     findByEmail(client: DatabaseClient, email: string): Promise<User | null>;
+    findById(client: DatabaseClient, id: string): Promise<User | null>;
     createLocal(client: DatabaseClient, input: CreateLocalUserInput): Promise<User>;
     createGoogle(client: DatabaseClient, input: CreateGoogleUserInput): Promise<User>;
     updateGoogleId(client: DatabaseClient, userId: string, googleId: string): Promise<User>;
+    updatePassword(client: DatabaseClient, userId: string, password: string): Promise<User>;
 }
 
 export class PrismaUserRepository implements IUserRepository {
     async findByEmail(client: DatabaseClient, email: string): Promise<User | null> {
         return client.user.findUnique({
             where: { email },
+        });
+    }
+
+    async findById(client: DatabaseClient, id: string): Promise<User | null> {
+        return client.user.findUnique({
+            where: { id },
         });
     }
 
@@ -56,6 +64,13 @@ export class PrismaUserRepository implements IUserRepository {
         return client.user.update({
             where: { id: userId },
             data: { googleId },
+        });
+    }
+
+    async updatePassword(client: DatabaseClient, userId: string, password: string): Promise<User> {
+        return client.user.update({
+            where: { id: userId },
+            data: { password },
         });
     }
 }
