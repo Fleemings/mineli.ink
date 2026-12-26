@@ -9,6 +9,7 @@
     >
       <p class="submission-status__title">{{ titleKey() | translate }}</p>
       <p class="submission-status__message">{{ messageKey() | translate }}</p>
+      <app-api-error-details [details]="errorDetails()" />
     </div>
   </div>
 }

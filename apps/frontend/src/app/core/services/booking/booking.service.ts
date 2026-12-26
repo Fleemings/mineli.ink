@@ -5,14 +5,6 @@ import { environment } from '../../../../environments/environment';
 import { ApiSuccessResponse, BookingSubmitResponse } from '../../api/openapi.types';
 import { BookingSubmitPayload } from '../../../screens/booking/booking.model';
 
-/**
- * Single service for the booking screen's backend interaction: forwarding a completed
- * submission as `multipart/form-data`. The uploaded reference images/placement photo
- * are sent as real file parts (not just file names) so the backend can forward them
- * as genuine email attachments. There's no "form options" fetch here: the set of
- * selectable approximate-size values is owned entirely by the frontend — see
- * `APPROXIMATE_SIZE_OPTIONS` in `booking.model.ts`.
- */
 @Injectable({
   providedIn: 'root'
 })
