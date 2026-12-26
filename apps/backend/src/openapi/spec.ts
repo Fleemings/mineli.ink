@@ -530,16 +530,6 @@ export const openApiSpec = {
                     content: {
                         'application/json': {
                             schema: { $ref: '#/components/schemas/RegisterRequest' },
-                            examples: {
-                                basic: {
-                                    value: {
-                                        name: 'Jane Doe',
-                                        email: 'jane@example.com',
-                                        password: 'Supersecure123!',
-                                        phoneNumber: '+351912345678',
-                                    },
-                                },
-                            },
                         },
                     },
                 },
@@ -581,14 +571,6 @@ export const openApiSpec = {
                     content: {
                         'application/json': {
                             schema: { $ref: '#/components/schemas/LoginRequest' },
-                            examples: {
-                                basic: {
-                                    value: {
-                                        email: 'jane@example.com',
-                                        password: 'Supersecure123!',
-                                    },
-                                },
-                            },
                         },
                     },
                 },

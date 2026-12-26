@@ -124,7 +124,8 @@ recuperar um estado anterior, restaure o backup e mantenha o journal de
 migrations consistente com o schema restaurado.
 
 No painel de criação, as imagens são enviadas somente ao salvar um produto
-válido; até cinco imagens podem ser mantidas por produto. Imagens existentes
+válido; até cinco imagens podem ser mantidas por produto, com limite de 10 MiB
+por ficheiro enviado. Imagens existentes
 removidas do formulário são apenas desvinculadas. O R2 e o banco não compartilham
 transação: um envio concluído é reutilizado ao tentar salvar novamente na mesma
 sessão, mas abandonar uma tentativa ou alterar ficheiros/categoria pode deixar

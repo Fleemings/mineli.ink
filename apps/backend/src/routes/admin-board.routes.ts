@@ -9,6 +9,7 @@ import {
     createCategorySchema,
     createSubCategorySchema,
     HTTP_STATUS,
+    PRODUCT_IMAGE_MAX_SIZE_BYTES,
     productAdminListSchema,
     upsertProductAdminSchema,
     uploadedProductImageSchema,
@@ -18,14 +19,19 @@ import { AdminBoardService } from '../services/admin-board/admin-board.service';
 import { z } from 'zod';
 
 const router = Router();
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: PRODUCT_IMAGE_MAX_SIZE_BYTES + 1, files: 1, fields: 1, parts: 3, fieldSize: 1024 },
+});
 const adminBoardService = new AdminBoardService();
 
 function uploadProductFile(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
     upload.single('file')(req, res, (error: unknown) => {
         if (error instanceof multer.MulterError) {
             next(new ValidationFailedError([{
-                field: 'file', code: VALIDATION_ERROR_CODES.FILE_UPLOAD_INVALID, message: 'Invalid file upload.',
+                field: 'file',
+                code: error.code === 'LIMIT_FILE_SIZE' ? VALIDATION_ERROR_CODES.FILE_TOO_LARGE : VALIDATION_ERROR_CODES.FILE_UPLOAD_INVALID,
+                message: 'Invalid file upload.',
             }]));
             return;
         }
@@ -192,6 +198,9 @@ router.post(
             const file = req.file;
             if (!file) {
                 throw new ValidationFailedError([{ field: 'file', code: VALIDATION_ERROR_CODES.FILE_REQUIRED, message: 'File is required.' }]);
+            }
+            if (file.size > PRODUCT_IMAGE_MAX_SIZE_BYTES) {
+                throw new ValidationFailedError([{ field: 'file', code: VALIDATION_ERROR_CODES.FILE_TOO_LARGE, message: 'Invalid file upload.' }]);
             }
 
             const category = String(req.body.category ?? '').trim();

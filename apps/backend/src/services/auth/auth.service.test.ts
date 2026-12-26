@@ -155,7 +155,12 @@ describe('AuthService', () => {
         expect(result.token).toBeTruthy();
     });
 
-    it('creates reset token and sends email for known user', async () => {
+    it.each([
+        ['without a trailing slash', ''],
+        ['with a trailing slash', '/'],
+        ['with many trailing slashes', '/'.repeat(10000)],
+    ])('creates reset token and sends email %s', async (_label, suffix) => {
+        process.env.FRONTEND_BASE_URL = `http://localhost:4200${suffix}`;
         const db = makeDb();
         const repo = {
             findByEmail: jest.fn().mockResolvedValue(makeUser()),
@@ -180,6 +185,7 @@ describe('AuthService', () => {
             }),
         );
         expect(result.message).toBeTruthy();
+        expect(mailer.send.mock.calls[0][0].html).toContain('http://localhost:4200/reset-password?token=');
     });
 
     it('returns success without token creation when forgot password email does not exist', async () => {

@@ -155,7 +155,11 @@ export class AuthService {
         const resetPath = config.frontend.passwordResetPath.startsWith('/')
             ? config.frontend.passwordResetPath
             : `/${config.frontend.passwordResetPath}`;
-        const resetLink = `${frontendBaseUrl.replace(/\/+$/, '')}${resetPath}?token=${encodeURIComponent(rawToken)}`;
+        let baseUrlEnd = frontendBaseUrl.length;
+        while (frontendBaseUrl[baseUrlEnd - 1] === '/') {
+            baseUrlEnd -= 1;
+        }
+        const resetLink = `${frontendBaseUrl.slice(0, baseUrlEnd)}${resetPath}?token=${encodeURIComponent(rawToken)}`;
 
         try {
             await this.mailer.send({

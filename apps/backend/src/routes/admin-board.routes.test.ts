@@ -1,7 +1,10 @@
 import express from 'express';
 import request from 'supertest';
-import { HTTP_STATUS } from '../contracts';
+import jwt from 'jsonwebtoken';
+import { HTTP_STATUS, PRODUCT_IMAGE_MAX_SIZE_BYTES } from '../contracts';
 import { httpErrorMiddleware } from '../middleware';
+import { setRuntimeEnv } from '../config';
+import type { WorkerEnv } from '../worker-app';
 
 const listProductsMock = jest.fn();
 const createProductMock = jest.fn();
@@ -55,6 +58,8 @@ describe('admin-board routes', () => {
         createSubCategoryMock.mockReset();
         uploadProductImageMock.mockReset();
     });
+
+    afterEach(() => setRuntimeEnv(null));
 
     it('lists products for admin', async () => {
         listProductsMock.mockResolvedValue([
@@ -161,5 +166,58 @@ describe('admin-board routes', () => {
             message: 'Validation error',
             details: [{ field: 'file', code: 'FILE_REQUIRED', message: 'File is required.' }],
         });
+    });
+
+    it('rejects a file supplied as the category in the Worker', async () => {
+        const { handleApiRequest } = require('../worker-app') as typeof import('../worker-app');
+        const secret = 'admin-board-test-secret';
+        const token = jwt.sign({ userId: 'admin-1', email: 'admin@example.com', role: 'admin' }, secret);
+        const env: WorkerEnv = { JWT_SECRET: secret, ASSETS: { fetch: async () => new Response() } };
+        const form = new FormData();
+        form.append('category', new Blob(['FLASH']), 'category.txt');
+        form.append('file', new Blob(['image'], { type: 'image/jpeg' }), 'front.jpg');
+        const response = await handleApiRequest(new Request('https://example.test/api/admin/board/upload-image', {
+            method: 'POST', headers: { authorization: `Bearer ${token}` }, body: form,
+        }), env);
+
+        expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
+        expect(await response.json()).toMatchObject({
+            details: [{ field: 'category', code: 'INVALID_INPUT' }],
+        });
+        expect(uploadProductImageMock).not.toHaveBeenCalled();
+    });
+
+    it('accepts an image at the size limit and rejects an oversized image in both runtimes', async () => {
+        const { handleApiRequest } = require('../worker-app') as typeof import('../worker-app');
+        uploadProductImageMock.mockResolvedValue({ key: 'flash/front.jpg' });
+        const valid = await request(app)
+            .post('/api/admin/board/upload-image')
+            .field('category', 'FLASH')
+            .attach('file', Buffer.alloc(PRODUCT_IMAGE_MAX_SIZE_BYTES), 'front.jpg');
+        expect(valid.status).toBe(HTTP_STATUS.CREATED);
+        uploadProductImageMock.mockClear();
+
+        const oversized = Buffer.alloc(PRODUCT_IMAGE_MAX_SIZE_BYTES + 1);
+        const expressResponse = await request(app)
+            .post('/api/admin/board/upload-image')
+            .field('category', 'FLASH')
+            .attach('file', oversized, 'front.jpg');
+
+        const secret = 'admin-board-test-secret';
+        const token = jwt.sign({ userId: 'admin-1', email: 'admin@example.com', role: 'admin' }, secret);
+        const env: WorkerEnv = { JWT_SECRET: secret, ASSETS: { fetch: async () => new Response() } };
+        const form = new FormData();
+        form.append('category', 'FLASH');
+        form.append('file', new Blob([oversized], { type: 'image/jpeg' }), 'front.jpg');
+        const workerResponse = await handleApiRequest(new Request('https://example.test/api/admin/board/upload-image', {
+            method: 'POST', headers: { authorization: `Bearer ${token}` }, body: form,
+        }), env);
+
+        const expected = { details: [{ field: 'file', code: 'FILE_TOO_LARGE' }] };
+        expect(expressResponse.status).toBe(HTTP_STATUS.BAD_REQUEST);
+        expect(expressResponse.body).toMatchObject(expected);
+        expect(workerResponse.status).toBe(HTTP_STATUS.BAD_REQUEST);
+        expect(await workerResponse.json()).toMatchObject(expected);
+        expect(uploadProductImageMock).not.toHaveBeenCalled();
     });
 });

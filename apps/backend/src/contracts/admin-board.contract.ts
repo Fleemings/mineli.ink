@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { productStatusSchema } from './product.contract';
 
+export const PRODUCT_IMAGE_MAX_SIZE_BYTES = 10 * 1024 * 1024;
+
 export const categorySchema = z.object({
     id: z.string().min(1),
     name: z.string().trim().min(1).max(120),

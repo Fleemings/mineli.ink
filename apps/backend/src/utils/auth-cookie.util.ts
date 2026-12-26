@@ -44,7 +44,11 @@ export function assertTrustedOrigin(origin: string | null | undefined, referer: 
 
 export function requiresOriginCheck(method: string, path: string, cookie: string | null | undefined): boolean {
     if (['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())) return false;
-    const normalizedPath = path.replace(/\/+$/, '').toLowerCase();
+    let pathEnd = path.length;
+    while (pathEnd > 0 && path[pathEnd - 1] === '/') {
+        pathEnd -= 1;
+    }
+    const normalizedPath = path.slice(0, pathEnd).toLowerCase();
     return Boolean(readAuthCookie(cookie)) || [
         '/api/auth/login',
         '/api/auth/register',

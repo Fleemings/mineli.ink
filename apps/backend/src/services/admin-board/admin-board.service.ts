@@ -20,17 +20,15 @@ type UploadedProductImageInput = {
 };
 
 function normalizeFolderSegment(value: string): string {
-    return value
+    const normalized = value
         .normalize('NFD')
         .replace(/\p{Diacritic}/gu, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9-]+/g, '-')
-        .replace(/--+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'item';
+        .toLowerCase();
+    return normalized.match(/[a-z0-9]+/g)?.join('-') || 'item';
 }
 
 function sanitizeFileName(name: string): string {
-    const raw = name.trim().replace(/\\/g, '/').split('/').pop() ?? '';
+    const raw = name.trim().replaceAll('\\', '/').split('/').pop() ?? '';
     const normalized = normalizeFolderSegment(raw.replace(/\.[^.]+$/, ''));
     const extension = raw.includes('.') ? raw.slice(raw.lastIndexOf('.') + 1).toLowerCase() : 'bin';
     const safeExtension = extension.replace(/[^a-z0-9]+/g, '') || 'bin';

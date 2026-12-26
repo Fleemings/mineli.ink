@@ -136,4 +136,18 @@ describe('AdminBoardService', () => {
         expect(second.key).not.toBe(result.key);
         fetchMock.mockRestore();
     });
+
+    it('normalizes separators and Windows paths when creating image keys', async () => {
+        r2OriginUrlMock.mockReturnValue('https://r2-origin.example.com/mineli');
+        const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true } as Response);
+        const result = await new AdminBoardService().uploadProductImage({
+            category: `---Flásh${'-'.repeat(10000)}Fine---`,
+            fileName: 'C:\\images\\--Minha Imagem--.JPG',
+            contentType: 'image/jpeg',
+            bytes: new Uint8Array([1]),
+        });
+
+        expect(result.key).toMatch(/^flash-fine\/[a-f0-9-]{36}-minha-imagem\.jpg$/);
+        fetchMock.mockRestore();
+    });
 });

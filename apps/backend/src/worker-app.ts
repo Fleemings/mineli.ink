@@ -39,6 +39,7 @@ import {
     createCategorySchema,
     createSubCategorySchema,
     productAdminListSchema,
+    PRODUCT_IMAGE_MAX_SIZE_BYTES,
     upsertProductAdminSchema,
     uploadedProductImageSchema,
     ForbiddenError,
@@ -177,13 +178,8 @@ function decodeRequestPathSegment(value: string): string {
     }
 }
 
-async function parseBookingForm(request: Request): Promise<{
-    payload: z.infer<typeof bookingSubmitSchema>;
-    files: { referenceImages: UploadedFile[]; placementPhoto?: UploadedFile };
-} | Response> {
-    const formData = await parseFormData(request);
+function bookingFields(formData: FormData): Record<string, FormDataEntryValue | FormDataEntryValue[]> {
     const body: Record<string, FormDataEntryValue | FormDataEntryValue[]> = {};
-
     for (const [key, value] of formData.entries()) {
         if (value instanceof File) {
             continue;
@@ -202,6 +198,15 @@ async function parseBookingForm(request: Request): Promise<{
 
         body[key] = [current, value];
     }
+    return body;
+}
+
+async function parseBookingForm(request: Request): Promise<{
+    payload: z.infer<typeof bookingSubmitSchema>;
+    files: { referenceImages: UploadedFile[]; placementPhoto?: UploadedFile };
+} | Response> {
+    const formData = await parseFormData(request);
+    const body = bookingFields(formData);
 
     const referenceFileEntries = formData.getAll('referenceImages');
     const referenceFileCandidates = referenceFileEntries.filter((entry): entry is File => entry instanceof File);
@@ -568,7 +573,11 @@ const exactRoutes: ExactRoute[] = [
             const params = new Map<string, string | string[]>();
             url.searchParams.forEach((value, key) => {
                 const previous = params.get(key);
-                params.set(key, previous === undefined ? value : Array.isArray(previous) ? [...previous, value] : [previous, value]);
+                if (previous === undefined) {
+                    params.set(key, value);
+                    return;
+                }
+                params.set(key, Array.isArray(previous) ? [...previous, value] : [previous, value]);
             });
             const query = parseWithSchema(flashListQuerySchema, Object.fromEntries(params));
             const flashes = await flashService.list(query.subCategory);
@@ -653,16 +662,19 @@ const patternRoutes: PatternRoute[] = [
             assertAdminAuthenticated(request);
             const formData = await parseFormData(request);
             const file = formData.get('file');
-            const category = String(formData.get('category') ?? '').trim();
+            const category = formData.get('category');
             if (!(file instanceof File)) {
                 throw new ValidationFailedError([{ field: 'file', code: VALIDATION_ERROR_CODES.FILE_REQUIRED, message: 'File is required.' }]);
             }
-            if (!category) {
+            if (file.size > PRODUCT_IMAGE_MAX_SIZE_BYTES) {
+                throw new ValidationFailedError([{ field: 'file', code: VALIDATION_ERROR_CODES.FILE_TOO_LARGE, message: 'Invalid file upload.' }]);
+            }
+            if (typeof category !== 'string' || !category.trim()) {
                 throw new ValidationFailedError([{ field: 'category', code: VALIDATION_ERROR_CODES.INVALID_INPUT, message: 'Category is required.' }]);
             }
 
             const uploaded = await adminBoardService.uploadProductImage({
-                category,
+                category: category.trim(),
                 fileName: file.name,
                 contentType: file.type || 'application/octet-stream',
                 bytes: new Uint8Array(await file.arrayBuffer()),
@@ -715,7 +727,7 @@ async function dispatchRequest(context: RequestContext, method: string): Promise
             continue;
         }
 
-        const match = context.path.match(route.pattern);
+        const match = route.pattern.exec(context.path);
         if (match) {
             return route.handler(context, match);
         }

@@ -11,6 +11,7 @@ import {
     bookingSubmitSchema,
     HTTP_STATUS,
     ValidationFailedError,
+    type ValidationError,
 } from '../contracts';
 import { validate } from '../middleware';
 import { BookingService } from '../services/booking/booking.service';
@@ -56,15 +57,17 @@ function handleBookingUpload(req: Request, res: Response, next: NextFunction): v
                 next(err);
                 return;
             }
+            let code: ValidationError['code'] = VALIDATION_ERROR_CODES.FILE_UPLOAD_INVALID;
+            if (err.code === 'LIMIT_FILE_SIZE') {
+                code = VALIDATION_ERROR_CODES.FILE_TOO_LARGE;
+            } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+                code = VALIDATION_ERROR_CODES.FILE_COUNT_INVALID;
+            }
             next(new ValidationFailedError([{
                 field: err.code === 'LIMIT_UNEXPECTED_FILE'
                     ? (err.field ?? 'files')
                     : 'files',
-                code: err.code === 'LIMIT_FILE_SIZE'
-                    ? VALIDATION_ERROR_CODES.FILE_TOO_LARGE
-                    : err.code === 'LIMIT_UNEXPECTED_FILE'
-                    ? VALIDATION_ERROR_CODES.FILE_COUNT_INVALID
-                    : VALIDATION_ERROR_CODES.FILE_UPLOAD_INVALID,
+                code,
                 message: err.message,
             }]));
             return;
