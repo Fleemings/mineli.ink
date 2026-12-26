@@ -1,3 +1,4 @@
+import { setRuntimeEnv } from '../../config';
 import { ResendEmailService } from './email.service';
 
 describe('ResendEmailService', () => {
@@ -6,7 +7,9 @@ describe('ResendEmailService', () => {
     beforeEach(() => {
         fetchMock.mockReset();
         (global as any).fetch = fetchMock;
+        setRuntimeEnv({ RESEND_API_KEY: '', RESEND_FROM_EMAIL: '' });
     });
+    afterEach(() => setRuntimeEnv(null));
 
     it('throws when API key is missing', async () => {
         const service = new ResendEmailService(undefined, 'sender@example.com');
@@ -17,7 +20,7 @@ describe('ResendEmailService', () => {
                 subject: 'Test',
                 html: '<p>Hello</p>',
             }),
-        ).rejects.toThrow('Resend is not configured. Set RESEND_API_KEY.');
+        ).rejects.toThrow('Email provider is not configured.');
     });
 
     it('sends payload with attachments and reply-to when configured', async () => {
@@ -59,11 +62,20 @@ describe('ResendEmailService', () => {
         ]);
     });
 
-    it('throws with provider details when the request fails', async () => {
+    it.each([undefined, '', '   '])(
+        'refuses a missing sender: %s', async (sender) => {
+            const service = new ResendEmailService('api-key', sender);
+            await expect(service.send({ to: 'artist@example.com', subject: 'Test', html: 'Hello' }))
+                .rejects.toMatchObject({ code: 'not_configured' });
+            expect(fetchMock).not.toHaveBeenCalled();
+        },
+    );
+
+    it('retains a safe provider code and status without echoing provider content', async () => {
         fetchMock.mockResolvedValue({
             ok: false,
             status: 401,
-            text: async () => 'unauthorized',
+            json: async () => ({ name: 'invalid_api_key', message: 'secret from provider' }),
         });
 
         const service = new ResendEmailService('api-key', 'sender@example.com');
@@ -74,6 +86,22 @@ describe('ResendEmailService', () => {
                 subject: 'Test',
                 html: '<p>Hello</p>',
             }),
-        ).rejects.toThrow('Resend request failed (401): unauthorized');
+        ).rejects.toMatchObject({ status: 401, code: 'invalid_api_key', message: expect.not.stringContaining('secret') });
+    });
+
+    it('reads runtime credentials at send time', async () => {
+        const service = new ResendEmailService();
+        setRuntimeEnv({ RESEND_API_KEY: 'runtime-key', RESEND_FROM_EMAIL: 'runtime@example.com' });
+        fetchMock.mockResolvedValue({ ok: true });
+        await service.send({ to: 'artist@example.com', subject: 'Test', html: 'Hello' });
+        expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer runtime-key');
+        expect(JSON.parse(fetchMock.mock.calls[0][1].body).from).toBe('runtime@example.com');
+    });
+
+    it('retains the HTTP status when the provider error body cannot be read', async () => {
+        fetchMock.mockResolvedValue({ ok: false, status: 503, json: async () => { throw new Error('unreadable'); } });
+        const service = new ResendEmailService('api-key', 'sender@example.com');
+        await expect(service.send({ to: 'artist@example.com', subject: 'Test', html: 'Hello' }))
+            .rejects.toMatchObject({ status: 503, code: 'provider_rejected' });
     });
 });

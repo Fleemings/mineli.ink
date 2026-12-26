@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import multer from 'multer';
+import { VALIDATION_ERROR_CODES } from '@mineli-ink/shared';
 import { z } from 'zod';
 import {
     apiSuccessResponseSchema,
@@ -26,7 +27,13 @@ const uploadBookingFiles = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: BOOKING_MAX_FILE_SIZE_BYTES },
     fileFilter: (_req, file, callback) => {
-        callback(null, BOOKING_ACCEPTED_IMAGE_MIME_TYPES.has(file.mimetype));
+        if (!BOOKING_ACCEPTED_IMAGE_MIME_TYPES.has(file.mimetype)) {
+            callback(new ValidationFailedError([{
+                field: 'files', code: VALIDATION_ERROR_CODES.FILE_TYPE_INVALID, message: 'File type is not supported.',
+            }]));
+            return;
+        }
+        callback(null, true);
     },
 }).fields([
     { name: 'referenceImages', maxCount: BOOKING_MAX_REFERENCE_IMAGES },
@@ -41,8 +48,25 @@ const uploadBookingFiles = multer({
 function handleBookingUpload(req: Request, res: Response, next: NextFunction): void {
     uploadBookingFiles(req, res, (err: unknown) => {
         if (err) {
-            const message = err instanceof Error ? err.message : 'File upload failed.';
-            next(new ValidationFailedError([{ field: 'files', message }]));
+            if (err instanceof ValidationFailedError) {
+                next(err);
+                return;
+            }
+            if (!(err instanceof multer.MulterError)) {
+                next(err);
+                return;
+            }
+            next(new ValidationFailedError([{
+                field: err.code === 'LIMIT_UNEXPECTED_FILE'
+                    ? (err.field ?? 'files')
+                    : 'files',
+                code: err.code === 'LIMIT_FILE_SIZE'
+                    ? VALIDATION_ERROR_CODES.FILE_TOO_LARGE
+                    : err.code === 'LIMIT_UNEXPECTED_FILE'
+                    ? VALIDATION_ERROR_CODES.FILE_COUNT_INVALID
+                    : VALIDATION_ERROR_CODES.FILE_UPLOAD_INVALID,
+                message: err.message,
+            }]));
             return;
         }
         next();
@@ -61,6 +85,7 @@ function requireReferenceImages(req: Request, _res: Response, next: NextFunction
             new ValidationFailedError([
                 {
                     field: 'referenceImages',
+                    code: VALIDATION_ERROR_CODES.FILE_COUNT_INVALID,
                     message: `Must upload between ${BOOKING_MIN_REFERENCE_IMAGES} and ${BOOKING_MAX_REFERENCE_IMAGES} reference images.`,
                 },
             ]),

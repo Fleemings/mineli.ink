@@ -1,7 +1,9 @@
 import { config } from '../../config';
 import { BookingSubmitRequest } from '../../contracts';
-import { EmailAttachment, EmailService, emailService } from '../email/email.service';
+import { EmailAttachment, EmailProviderError, EmailService, emailService } from '../email/email.service';
 import { buildEmailBody, buildEmailFieldGroup, buildEmailNote, buildEmailSection } from '../../utils/email-template.util';
+import { AuditedEmailService } from '../email/audited-email.service';
+import { formatAvailability } from '../email/availability-email.util';
 
 export interface UploadedFile {
     originalname: string;
@@ -15,7 +17,10 @@ export interface BookingSubmissionFiles {
 }
 
 export class BookingService {
-    constructor(private readonly mailer: EmailService = emailService) {}
+    constructor(
+        private readonly mailer: EmailService = emailService,
+        private readonly audit: AuditedEmailService = new AuditedEmailService(),
+    ) {}
 
     /**
      * Forwards a booking request by email, attaching the uploaded reference images
@@ -23,17 +28,28 @@ export class BookingService {
      * ever receives/forwards the raw bytes, it never persists them.
      */
     async forwardSubmission(payload: BookingSubmitRequest, files: BookingSubmissionFiles): Promise<void> {
-        if (!config.resend.fromEmail) {
-            throw new Error('Resend is not configured. Set RESEND_FROM_EMAIL.');
-        }
-
-        await this.mailer.send({
-            to: config.resend.fromEmail,
+        const recipient = config.resend.fromEmail?.trim();
+        const email = {
             subject: `Novo pedido de orçamento: ${payload.name}`,
             html: this.buildEmailHtml(payload, files),
-            attachments: this.buildAttachments(files),
             replyTo: payload.email,
+        };
+        const metadata = (file: UploadedFile, role: string) => ({
+            name: file.originalname, type: file.mimetype, size: file.buffer.length, role,
         });
+        await this.audit.send('booking', {
+            version: 1, request: payload,
+            email: { to: recipient ?? null, subject: email.subject, html: email.html, replyTo: email.replyTo },
+            attachments: [
+                ...files.referenceImages.map((file) => metadata(file, 'reference')),
+                ...(files.placementPhoto ? [metadata(files.placementPhoto, 'placement')] : []),
+            ],
+        }, () => {
+            if (!recipient) {
+                throw new EmailProviderError(null, 'not_configured', 'Email provider is not configured.');
+            }
+            return { ...email, to: recipient, attachments: this.buildAttachments(files) };
+        }, this.mailer);
     }
 
     private buildAttachments(files: BookingSubmissionFiles): EmailAttachment[] {
@@ -66,11 +82,7 @@ export class BookingService {
                 { label: 'Tamanho aproximado', value: payload.approximateSize },
                 {
                     label: 'Disponibilidade',
-                    value: formatAvailability(
-                        payload.availabilityYear,
-                        payload.availabilityMonths,
-                        payload.availabilityWeekdays,
-                    ),
+                    value: formatAvailability(payload),
                 },
             ]),
             buildEmailSection('O que o cliente mais gostou', payload.likedWorkReason || '-'),
@@ -82,27 +94,4 @@ export class BookingService {
             buildEmailNote('As imagens enviadas pelo cliente encontram-se anexadas a este email.'),
         ]);
     }
-}
-
-function formatAvailability(
-    year: number,
-    months: readonly number[],
-    weekdays: readonly number[],
-): string {
-    const monthFormatter = new Intl.DateTimeFormat('pt-BR', { month: 'long' });
-    const weekdayLabelByNumber: Record<number, string> = {
-        2: 'terça-feira',
-        3: 'quarta-feira',
-        5: 'sexta-feira',
-        6: 'sábado',
-    };
-
-    const monthLabels = months
-        .map((month) => monthFormatter.format(new Date(year, month - 1, 1)))
-        .join(', ');
-    const weekdayLabels = weekdays
-        .map((weekday) => weekdayLabelByNumber[weekday] ?? String(weekday))
-        .join(', ');
-
-    return `Ano ${year} | Meses: ${monthLabels} | Dias: ${weekdayLabels}`;
 }
