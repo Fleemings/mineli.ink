@@ -18,6 +18,7 @@
     "i18n:unused": "node src/utils/check-unused-i18n.js",
     "i18n:language": "node src/utils/check-i18n-language.js",
     "i18n:auto-entry": "node src/utils/generate-i18n-entry.js",
+    "i18n:format": "prettier --write \"src/app/assets/i18n/*.json\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,html}\" && npm run i18n:check",
     "check": "npm run format && npm run lint:fix"
   },

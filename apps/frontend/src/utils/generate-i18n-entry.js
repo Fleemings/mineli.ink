@@ -24,22 +24,17 @@ function assertEnv(name) {
 }
 
 function toSlug(value) {
-  return value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .replace(/__+/g, '_');
+  const normalized = value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  return normalized.match(/[a-z0-9]+/g)?.join('_') ?? '';
 }
 
 function decodeHtmlEntities(value) {
   return value
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+    .replaceAll('&#39;', "'")
+    .replaceAll('&quot;', '"')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>');
 }
 
 function getNested(target, keyPath) {
@@ -170,7 +165,9 @@ async function main() {
   console.log(`[i18n:auto] ${changed ? 'Updated' : 'No changes'} key ${fullPath}`);
 }
 
-main().catch((error) => {
+try {
+  await main();
+} catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
-});
+}

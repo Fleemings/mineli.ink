@@ -72,7 +72,7 @@ jobs:
 
       - name: Format translated entries
         if: steps.generate.outputs.changed == 'true'
-        run: npm exec --workspace @mineli-ink/frontend -- prettier --write 'src/app/assets/i18n/*.json'
+        run: npm run i18n:format --workspace @mineli-ink/frontend
 
       - name: Validate i18n shape
         if: steps.generate.outputs.changed == 'true'

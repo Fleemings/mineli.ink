@@ -26,15 +26,19 @@ describe('subcategory translation generation', () => {
 
     afterEach(() => rmSync(directory, { recursive: true, force: true }));
 
-    it('writes generated subcategory translations to the renamed key path', () => {
+    it.each([
+        ['plain text', 'Arte Solar'],
+        ['accented text with surrounding separators', '__Árte---Solar___'],
+        ['long separator run', `Arte${'-'.repeat(10000)}Solar`],
+    ])('derives the subcategory translation key from %s', (_label, value) => {
         const result = spawnSync(process.execPath, [
             '--import', join(directory, 'fetch.mjs'), join(directory, 'utils/generate-i18n-entry.mjs'),
         ], {
             env: {
                 ...process.env,
                 I18N_ENTITY_TYPE: 'sub-category',
-                I18N_VALUE: 'Arte Solar',
-                I18N_KEY: 'arte_solar',
+                I18N_VALUE: value,
+                I18N_KEY: '',
                 I18N_SOURCE_LOCALE: 'pt-BR',
                 GOOGLE_TRANSLATE_API_KEY: 'test-key',
             },
