@@ -39,10 +39,12 @@ describe('Booking', () => {
       providers: [provideHttpClient(), provideHttpClientTesting()]
     }).compileComponents();
 
+    vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
     fixture = TestBed.createComponent(Booking);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+  afterEach(() => vi.useRealTimers());
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -193,7 +195,7 @@ describe('Booking', () => {
     fixture.detectChanges();
 
     expect((component as any).submitted()).toBe(false);
-    expect((component as any).submitError()).toBe('booking.form.errors.submit.failed');
+    expect((component as any).submitError()).toBe('apiErrors.generic');
 
     expect(fixture.nativeElement.querySelector('.submission-status')).not.toBeNull();
 

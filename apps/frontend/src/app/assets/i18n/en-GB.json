@@ -1,4 +1,235 @@
 {
+  "adminBoard": {
+    "actions": {
+      "cancel": "Cancel",
+      "clear": "Clear",
+      "createCategory": "Create category",
+      "createProduct": "Create product",
+      "createSubCategory": "Create subcategory",
+      "delete": "Delete",
+      "edit": "Edit",
+      "newProduct": "New product",
+      "removeImage": "Remove image",
+      "saveChanges": "Save changes"
+    },
+    "errors": {
+      "createCategory": "Could not create category.",
+      "createSubCategory": "Could not create subcategory.",
+      "deleteProduct": "Could not delete product.",
+      "invalidProduct": "Complete the required fields and select one to five valid images.",
+      "loadBoard": "Could not load the admin board.",
+      "saveProduct": "Could not save product.",
+      "uploadImage": "Could not upload images to R2."
+    },
+    "form": {
+      "category": "Category",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe the product",
+      "existingImage": "Current product image",
+      "imageLimit": "Up to five images in total, with a maximum of 10 MB per file.",
+      "name": "Name",
+      "namePlaceholder": "Product name",
+      "newCategoryPlaceholder": "New category",
+      "newSubCategoryPlaceholder": "New subcategory",
+      "price": "Price",
+      "pricePlaceholder": "e.g. 150.00",
+      "selectCategory": "Select a category",
+      "size": "Size",
+      "sizePlaceholder": "e.g. 8 cm",
+      "status": "Status",
+      "subCategories": {
+        "label": "Subcategories",
+        "none": "none",
+        "select": "Select subcategories"
+      },
+      "uploadLabel": "Upload images"
+    },
+    "loading": "Loading admin board...",
+    "status": {
+      "available": "Available",
+      "reserved": "Reserved",
+      "sold": "Sold"
+    },
+    "subtitle": "Manage products, categories, and subcategories across the platform.",
+    "table": {
+      "actions": "Actions",
+      "category": "Category",
+      "empty": "No products found.",
+      "name": "Name",
+      "price": "Price",
+      "status": "Status",
+      "subCategories": "Subcategories"
+    },
+    "tabs": {
+      "configure": "Configure a product",
+      "products": "Products"
+    },
+    "title": "Creation Board",
+    "uploading": "Uploading images..."
+  },
+  "apiErrors": {
+    "codes": {
+      "ADMIN_TOKEN_NOT_CONFIGURED": "The authentication service is unavailable.",
+      "EMAIL_ALREADY_REGISTERED": "This email is already registered.",
+      "EMAIL_UNAVAILABLE": "The email service is unavailable.",
+      "FLASH_NOT_FOUND": "The design was not found.",
+      "FLASH_REQUEST_DUPLICATE": "A request for this design was already sent. Please wait before trying again.",
+      "FLASH_UNAVAILABLE": "This design is no longer available.",
+      "FORBIDDEN": "You do not have permission for this action.",
+      "GOOGLE_PLACES_NOT_CONFIGURED": "Reviews are unavailable.",
+      "GOOGLE_PLACES_QUOTA_EXCEEDED": "The review request limit has been reached.",
+      "GOOGLE_PLACES_UNAVAILABLE": "Reviews are temporarily unavailable.",
+      "GOOGLE_PLACE_NOT_FOUND": "The review location was not found.",
+      "I18N_AUTOMATION_DISPATCH_FAILED": "Unable to start translation.",
+      "I18N_AUTOMATION_NOT_CONFIGURED": "The translation service is unavailable.",
+      "INTERNAL_SERVER_ERROR": "A server error occurred. Please try again.",
+      "INVALID_CREDENTIALS": "Invalid email or password.",
+      "INVALID_GOOGLE_TOKEN": "Google sign-in failed.",
+      "MEDIA_NOT_FOUND": "The image was not found.",
+      "MEDIA_UNAVAILABLE": "The image service is unavailable.",
+      "PASSWORD_RESET_UNAVAILABLE": "Password reset is unavailable. Please try again.",
+      "PRODUCT_NOT_FOUND": "The product was not found.",
+      "RESET_TOKEN_INVALID_OR_EXPIRED": "The password reset link is invalid or expired.",
+      "ROUTE_NOT_FOUND": "The requested service was not found.",
+      "TOKEN_INVALID_OR_EXPIRED": "Your session has expired. Please sign in again.",
+      "TOKEN_INVALID_PAYLOAD": "Your session is invalid. Please sign in again.",
+      "TOKEN_NOT_PROVIDED": "Please sign in to continue.",
+      "UPLOAD_UNAVAILABLE": "Image upload is unavailable.",
+      "VALIDATION_FAILED": "Please review the information provided."
+    },
+    "fields": {
+      "approximateSize": "Approximate size",
+      "availabilityMonths": "Months",
+      "availabilityWeekdays": "Weekdays",
+      "availabilityYear": "Year",
+      "body": "Data",
+      "category": "Category",
+      "categoryId": "Category",
+      "createdAt": "Date",
+      "description": "Description",
+      "email": "Email",
+      "entityType": "Type",
+      "file": "File",
+      "files": "Files",
+      "idToken": "Google sign-in",
+      "imageUrls": "Images",
+      "intent": "Interest",
+      "key": "Key",
+      "likedWorkReason": "Reason",
+      "name": "Name",
+      "password": "Password",
+      "path": "Path",
+      "phoneNumber": "Phone",
+      "placement": "Placement",
+      "placementPhoto": "Placement photo",
+      "price": "Price",
+      "productId": "Product",
+      "referenceImages": "Reference images",
+      "size": "Size",
+      "snapshotId": "Identifier",
+      "sourceLocale": "Language",
+      "status": "Status",
+      "subCategory": "Subcategory",
+      "subCategoryNames": "Subcategories",
+      "token": "Token",
+      "unknown": "Field",
+      "value": "Value"
+    },
+    "generic": "Unable to complete the request. Please try again.",
+    "validation": {
+      "FILE_COUNT_INVALID": "The number of files is invalid.",
+      "FILE_REQUIRED": "Select a file.",
+      "FILE_TOO_LARGE": "The file exceeds the permitted size.",
+      "FILE_TYPE_INVALID": "The file type is not allowed.",
+      "FILE_UPLOAD_INVALID": "Unable to process the file.",
+      "INVALID_FORMAT": "Invalid format.",
+      "INVALID_INPUT": "Invalid value.",
+      "INVALID_JSON": "The submitted data has an invalid format.",
+      "INVALID_TYPE": "Invalid value type.",
+      "INVALID_VALUE": "Value not allowed.",
+      "PASSWORD_MIN_LENGTH": "Use at least 12 characters.",
+      "PASSWORD_NUMBER": "Include a number.",
+      "PASSWORD_SYMBOL": "Include a symbol.",
+      "PASSWORD_UPPERCASE": "Include an uppercase letter.",
+      "TOO_BIG": "The value exceeds the permitted maximum.",
+      "TOO_SMALL": "The value is below the permitted minimum.",
+      "UNRECOGNIZED_KEYS": "Contains unrecognised fields."
+    }
+  },
+  "auth": {
+    "actions": {
+      "register": "Register",
+      "registering": "Registering...",
+      "signIn": "Sign in",
+      "signingIn": "Signing in..."
+    },
+    "errors": {
+      "emailAlreadyRegistered": "This email is already registered.",
+      "forgotFailed": "Could not send the reset link right now.",
+      "googleFailed": "Could not authenticate with Google.",
+      "invalidCredentials": "Invalid credentials.",
+      "loginFailed": "Could not sign in right now.",
+      "registerFailed": "Could not create your account.",
+      "resetFailed": "Could not reset your password.",
+      "resetTokenMissing": "Missing reset token."
+    },
+    "fields": {
+      "email": "Email",
+      "name": "Name",
+      "newPassword": "New password",
+      "password": "Password"
+    },
+    "forgot": {
+      "link": "Forgot password",
+      "sending": "Sending...",
+      "submit": "Send reset link",
+      "subtitlePrefix": "Remembered your password?",
+      "success": "If the email exists, you will receive a reset link.",
+      "title": "Forgot password"
+    },
+    "google": {
+      "loading": "Loading Google sign-in..."
+    },
+    "legalNotice": "By continuing, you agree to our Terms and Privacy Policy.",
+    "login": {
+      "cta": "Go to login",
+      "subtitlePrefix": "Don't have an account?",
+      "title": "Login"
+    },
+    "or": "or",
+    "orders": {
+      "empty": "You have no orders yet.",
+      "intent": {
+        "purchased": "Purchased",
+        "requested": "I want this"
+      },
+      "loadFailed": "Could not load your orders.",
+      "loading": "Loading orders...",
+      "title": "My orders"
+    },
+    "password": {
+      "hide": "Hide password",
+      "length": "At least 12 characters",
+      "met": "Requirement met",
+      "notMet": "Requirement not met",
+      "number": "A number",
+      "pending": "Requirement pending",
+      "show": "Show password",
+      "symbol": "A symbol or punctuation mark",
+      "uppercase": "An uppercase letter"
+    },
+    "register": {
+      "cta": "Create account",
+      "subtitlePrefix": "Already have an account?",
+      "title": "Register"
+    },
+    "reset": {
+      "saving": "Saving...",
+      "submit": "Save new password",
+      "subtitlePrefix": "Finished resetting your password?",
+      "title": "Reset password"
+    }
+  },
   "booking": {
     "form": {
       "actions": {
@@ -138,6 +369,7 @@
     "title": "No Mystery"
   },
   "flashes": {
+    "backToTop": "Back to top of flashes",
     "card": {
       "cta": "I want this one",
       "priceLabel": "Price",
@@ -153,6 +385,7 @@
     "lightbox": {
       "closeAriaLabel": "Close enlarged image"
     },
+    "loadLess": "view less",
     "loadMore": "view more",
     "loading": "Loading available designs...",
     "requestModal": {
@@ -201,32 +434,22 @@
       },
       "title": "I want the \"{name}\" flash"
     },
-    "subtitle": "Ready-to-tattoo designs. Open the image you like to see more details.",
-    "successModal": {
-      "message": "We've received your interest and will get back to you soon.",
-      "title": "Request sent!"
-    },
-    "themeSelector": {
+    "subCategorySelector": {
       "all": "All",
-      "themes": {
+      "subCategories": {
         "Botanica": "Botanica",
         "Criaturas": "Creatures",
         "Oceano": "Ocean",
         "borboletas": "Butterflies"
       }
     },
+    "subtitle": "Ready-to-tattoo designs. Open the image you like to see more details.",
+    "subtitleMobile": "Ready-to-tattoo designs. Request your favorites by submitting the form — I want this.",
+    "successModal": {
+      "message": "We've received your interest and will get back to you soon.",
+      "title": "Request sent!"
+    },
     "title": "Flash designs"
-  },
-  "reviews": {
-    "commentImageAlt": "Review image from {name}",
-    "empty": "There are no reviews to show yet.",
-    "loading": "Loading reviews...",
-    "nextAriaLabel": "Show next reviews",
-    "previousAriaLabel": "Show previous reviews",
-    "ratingAria": "Rating {rating} out of 5",
-    "ratingSummary": "Rating {rating} · {count} reviews",
-    "subtitle": "Voices of those who turned an idea into a tattoo.",
-    "title": "Reviews"
   },
   "header": {
     "brandName": "Mineli",
@@ -238,6 +461,13 @@
       "flashes": "Flashes",
       "landing": "Home",
       "open": "Open menu"
+    },
+    "user": {
+      "adminBoard": "Admin board",
+      "greeting": "Hello, {name}",
+      "logout": "Log out",
+      "menu": "Open user menu",
+      "signIn": "Sign in"
     }
   },
   "landingArea": {
@@ -257,6 +487,25 @@
       "title": "Works"
     }
   },
+  "notFound": {
+    "back": "Back",
+    "backAriaLabel": "Go back to the home page",
+    "message": "404 Oops! We couldn't find this page"
+  },
+  "products": {
+    "flash": "flash"
+  },
+  "reviews": {
+    "commentImageAlt": "Review image from {name}",
+    "empty": "There are no reviews to show yet.",
+    "loading": "Loading reviews...",
+    "nextAriaLabel": "Show next reviews",
+    "previousAriaLabel": "Show previous reviews",
+    "ratingAria": "Rating {rating} out of 5",
+    "ratingSummary": "Rating {rating} · {count} reviews",
+    "subtitle": "Voices of those who turned an idea into a tattoo.",
+    "title": "Reviews"
+  },
   "shared": {
     "availabilitySelector": {
       "placeholder": "What works best for you?"
@@ -272,7 +521,16 @@
       "select": "Select files",
       "selectedFilesListLabel": "Selected files"
     },
-    "opensInNewTab": "opens in a new tab"
+    "opensInNewTab": "opens in a new tab",
+    "productNextStepModal": {
+      "actions": {
+        "continue": "Continue",
+        "onlyThis": "I want only this one"
+      },
+      "ariaLabel": "Product next step question",
+      "closeAriaLabel": "Close product next step question",
+      "question": "Would you like to add more {product}?"
+    }
   },
   "temporaryBuilding": {
     "social": {

@@ -93,19 +93,19 @@
         </div>
 
         @if (submitError(); as submitErrorKey) {
-          <p class="flash-request-modal__error flash-request-modal__error--submit">
-            {{ submitErrorKey | translate }}
-          </p>
+          <div class="flash-request-modal__error flash-request-modal__error--submit" role="alert">
+            <p>{{ submitErrorKey | translate }}</p>
+            <app-api-error-details [details]="submitErrorDetails()" />
+          </div>
         }
 
         <div class="flash-request-modal__actions">
           <button type="submit" class="flash-request-modal__submit" [disabled]="submitting()">
-            {{
-              (submitting()
-                ? 'flashes.requestModal.actions.submitting'
-                : 'flashes.requestModal.actions.submit'
-              ) | translate
-            }}
+            @if (submitting()) {
+              <app-loading-spinner labelKey="flashes.requestModal.actions.submitting" />
+            } @else {
+              {{ 'flashes.requestModal.actions.submit' | translate }}
+            }
           </button>
         </div>
       </form>

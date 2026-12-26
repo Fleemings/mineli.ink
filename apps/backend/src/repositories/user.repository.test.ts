@@ -16,6 +16,19 @@ describe('PrismaUserRepository', () => {
         });
     });
 
+    it('findById delegates to findUnique with id filter', async () => {
+        const client = {
+            user: {
+                findUnique: jest.fn().mockResolvedValue(null),
+            },
+        } as any;
+
+        await repository.findById(client, 'u-1');
+        expect(client.user.findUnique).toHaveBeenCalledWith({
+            where: { id: 'u-1' },
+        });
+    });
+
     it('createLocal delegates to create with local fields', async () => {
         const client = {
             user: {
@@ -67,6 +80,20 @@ describe('PrismaUserRepository', () => {
         expect(client.user.update).toHaveBeenCalledWith({
             where: { id: 'u-2' },
             data: { googleId: 'gid-1' },
+        });
+    });
+
+    it('updatePassword delegates with expected payload', async () => {
+        const client = {
+            user: {
+                update: jest.fn().mockResolvedValue({ id: 'u-2' }),
+            },
+        } as any;
+
+        await repository.updatePassword(client, 'u-2', 'hashed-password');
+        expect(client.user.update).toHaveBeenCalledWith({
+            where: { id: 'u-2' },
+            data: { password: 'hashed-password' },
         });
     });
 });

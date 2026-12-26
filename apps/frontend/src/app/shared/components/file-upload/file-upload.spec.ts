@@ -41,6 +41,15 @@ describe('FileUpload', () => {
     expect(emptyHint).toBeTruthy();
   });
 
+  it('allows an optional empty selection while still rejecting invalid files', () => {
+    fixture.componentRef.setInput('minFiles', 0);
+    fixture.detectChanges();
+    expect(component.valid()).toBe(true);
+    expect(fixture.nativeElement.querySelector('.file-upload__required-mark')).toBeNull();
+    selectFiles(fixture, [createFile('invalid.txt', { type: 'text/plain' })]);
+    expect(component.valid()).toBe(false);
+  });
+
   it('accepts a single valid file', () => {
     selectFiles(fixture, [createFile('ref-1.jpg')]);
 

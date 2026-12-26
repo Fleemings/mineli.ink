@@ -48,6 +48,7 @@ export class FileUpload {
     return null;
   });
 
+  readonly valid = computed(() => this.errorCode() === null);
   readonly hasError = computed(() => this.touched() && this.errorCode() !== null);
 
   protected readonly errorMessageKey = computed(() => {

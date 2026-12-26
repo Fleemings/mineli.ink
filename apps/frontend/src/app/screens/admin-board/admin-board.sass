@@ -1,0 +1,151 @@
+.admin-board
+  color: var(--color-text-primary)
+  min-height: calc(100dvh - var(--layout-footer-height))
+  padding-top: clamp(7rem, 11vw, 9.5rem) !important
+  padding-bottom: 2rem !important
+
+.admin-board__heading
+  text-align: center
+
+.admin-board .text-body-secondary
+  color: var(--color-text-secondary) !important
+
+.admin-board .alert-danger
+  background: color-mix(in srgb, var(--color-feedback-danger) 20%, var(--color-surface-background))
+  color: var(--color-text-primary)
+  border-color: color-mix(in srgb, var(--color-feedback-danger) 46%, transparent)
+
+.admin-board__card
+  background: color-mix(in srgb, var(--color-surface-background) 86%, var(--color-alt-page-background))
+  border: 1px solid color-mix(in srgb, var(--color-border-muted) 50%, transparent)
+  box-shadow: 0 0.75rem 1.6rem var(--color-shadow-16) !important
+
+.admin-board .nav-tabs
+  border-bottom-color: color-mix(in srgb, var(--color-border-muted) 50%, transparent)
+
+.admin-board .nav-link
+  cursor: pointer
+  color: var(--color-text-secondary)
+  border: 1px solid transparent
+  border-bottom: 0
+
+.admin-board .nav-link:hover
+  color: var(--color-text-primary)
+
+.admin-board .nav-link.active
+  color: var(--color-text-primary)
+  background: color-mix(in srgb, var(--color-surface-background) 82%, var(--color-control-background))
+  border-color: color-mix(in srgb, var(--color-border-muted) 55%, transparent)
+
+.admin-board .table
+  --bs-table-bg: transparent
+  --bs-table-striped-bg: color-mix(in srgb, var(--color-control-background) 45%, transparent)
+  --bs-table-hover-bg: color-mix(in srgb, var(--color-accent) 11%, transparent)
+  --bs-table-color: var(--color-text-primary)
+  --bs-table-striped-color: var(--color-text-primary)
+  --bs-table-hover-color: var(--color-text-primary)
+  --bs-border-color: color-mix(in srgb, var(--color-border-muted) 45%, transparent)
+
+.admin-board .table thead th
+  color: var(--color-text-primary)
+  border-bottom-color: color-mix(in srgb, var(--color-border-muted) 55%, transparent)
+
+.admin-board .form-control,
+.admin-board .form-select
+  background-color: color-mix(in srgb, var(--color-control-background) 74%, var(--color-surface-background))
+  border-color: color-mix(in srgb, var(--color-border-muted) 55%, transparent)
+  color: var(--color-text-primary)
+
+.admin-board .form-select
+  cursor: pointer
+  appearance: none
+  background-image: linear-gradient(45deg, var(--color-transparent) 50%, var(--color-text-primary) 50%), linear-gradient(135deg, var(--color-text-primary) 50%, var(--color-transparent) 50%)
+  background-position: calc(100% - 1.35rem) center, calc(100% - 1rem) center
+  background-size: 0.35rem 0.35rem, 0.35rem 0.35rem
+  background-repeat: no-repeat
+  padding-right: 2.25rem
+
+.admin-board__subcategories
+  position: relative
+
+  summary
+    list-style: none
+
+  summary::-webkit-details-marker
+    display: none
+
+.admin-board__subcategory-options
+  position: absolute
+  z-index: 3
+  width: 100%
+  max-height: 15rem
+  overflow-y: auto
+  padding: 0.75rem
+  border: 1px solid var(--color-border-muted)
+  border-radius: 0.375rem
+  background: var(--color-control-background)
+
+.admin-board__images
+  display: flex
+  flex-wrap: wrap
+  gap: 1rem
+  padding: 0
+  list-style: none
+
+  li
+    display: grid
+    gap: 0.5rem
+
+  img
+    width: 8rem
+    height: 8rem
+    object-fit: cover
+    border-radius: 0.375rem
+
+.admin-board .form-control::placeholder
+  color: var(--color-text-secondary)
+
+.admin-board .form-control:focus,
+.admin-board .form-select:focus
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 28%, transparent)
+  border-color: color-mix(in srgb, var(--color-accent) 62%, transparent)
+
+.admin-board .form-text
+  color: var(--color-text-secondary)
+
+.admin-board .btn-primary
+  --bs-btn-bg: var(--color-accent)
+  --bs-btn-border-color: var(--color-accent)
+  --bs-btn-hover-bg: color-mix(in srgb, var(--color-accent) 88%, #111)
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--color-accent) 88%, #111)
+  --bs-btn-active-bg: color-mix(in srgb, var(--color-accent) 80%, #111)
+  --bs-btn-active-border-color: color-mix(in srgb, var(--color-accent) 80%, #111)
+  --bs-btn-color: var(--color-text-on-accent)
+  --bs-btn-disabled-bg: color-mix(in srgb, var(--color-accent) 45%, #777)
+  --bs-btn-disabled-border-color: color-mix(in srgb, var(--color-accent) 45%, #777)
+  --bs-btn-disabled-color: var(--color-text-on-accent)
+
+.admin-board .btn-outline-primary
+  --bs-btn-color: var(--color-accent)
+  --bs-btn-border-color: color-mix(in srgb, var(--color-accent) 76%, transparent)
+  --bs-btn-hover-bg: color-mix(in srgb, var(--color-accent) 18%, transparent)
+  --bs-btn-hover-border-color: var(--color-accent)
+  --bs-btn-hover-color: var(--color-text-primary)
+
+.admin-board .btn-outline-secondary
+  --bs-btn-color: var(--color-text-primary)
+  --bs-btn-border-color: color-mix(in srgb, var(--color-border-muted) 62%, transparent)
+  --bs-btn-hover-bg: color-mix(in srgb, var(--color-control-background) 50%, transparent)
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--color-border-strong) 72%, transparent)
+  --bs-btn-hover-color: var(--color-text-primary)
+
+.admin-board .btn-outline-danger
+  --bs-btn-color: var(--color-feedback-danger)
+  --bs-btn-border-color: color-mix(in srgb, var(--color-feedback-danger) 70%, transparent)
+  --bs-btn-hover-bg: color-mix(in srgb, var(--color-feedback-danger) 20%, transparent)
+  --bs-btn-hover-border-color: var(--color-feedback-danger)
+  --bs-btn-hover-color: var(--color-text-primary)
+
+@media (max-width: 40rem)
+  .admin-board
+    padding-top: 5.5rem !important

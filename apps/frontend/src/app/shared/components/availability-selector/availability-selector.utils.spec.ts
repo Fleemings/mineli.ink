@@ -4,14 +4,13 @@ import {
   AVAILABILITY_MONTH_OPTIONS,
   AVAILABILITY_WEEKDAY_OPTIONS,
   getAvailabilityValidationErrorCode,
-  inferAvailabilityYear,
   hasRemainingDateForAvailability,
   hasRemainingDateForMonthWeekday,
   isMonthSelectableForYear
 } from './availability-selector.utils';
 
 describe('availability selector helpers', () => {
-  const today = new Date(2026, 0, 10); // Jan 10, 2026
+  const today = new Date('2026-01-10T12:00:00Z');
 
   it('exposes fixed month, weekday, and day-period options', () => {
     expect(AVAILABILITY_MONTH_OPTIONS).toHaveLength(12);
@@ -23,28 +22,38 @@ describe('availability selector helpers', () => {
     expect(ALLOWED_AVAILABILITY_WEEKDAYS).toEqual([2, 3, 5, 6]);
   });
 
-  it('infers an availability year with remaining valid dates', () => {
-    expect(inferAvailabilityYear([1], [2], today, 2)).toBe(2026);
-  });
-
   it('blocks past months when current year is selected', () => {
     expect(isMonthSelectableForYear(2026, 1, today)).toBe(true);
     expect(isMonthSelectableForYear(2026, 2, today)).toBe(true);
     expect(isMonthSelectableForYear(2026, 0, today)).toBe(false);
   });
 
-  it('allows all months for future years', () => {
-    expect(isMonthSelectableForYear(2027, 1, today)).toBe(true);
+  it('rejects future years', () => {
+    expect(isMonthSelectableForYear(2027, 1, today)).toBe(false);
   });
 
   it('detects whether a month still has a specific weekday available', () => {
     expect(hasRemainingDateForMonthWeekday(2026, 1, 2, today)).toBe(true);
-    expect(hasRemainingDateForMonthWeekday(2026, 1, 2, new Date(2026, 0, 31))).toBe(false);
+    expect(hasRemainingDateForMonthWeekday(2026, 1, 2, new Date('2026-01-31T12:00:00Z'))).toBe(
+      false
+    );
   });
 
   it('detects at least one valid future date for year+months+weekdays', () => {
     expect(hasRemainingDateForAvailability(2026, [1], [2], today)).toBe(true);
-    expect(hasRemainingDateForAvailability(2026, [1], [2], new Date(2026, 0, 31))).toBe(false);
+    expect(hasRemainingDateForAvailability(2026, [1], [2], new Date('2026-01-31T12:00:00Z'))).toBe(
+      false
+    );
+  });
+
+  it('excludes today and accepts leap-day tomorrow in UTC', () => {
+    expect(hasRemainingDateForMonthWeekday(2028, 2, 2, new Date('2028-02-28T23:59:59Z'))).toBe(
+      true
+    );
+    expect(hasRemainingDateForMonthWeekday(2028, 2, 2, new Date('2028-02-29T00:00:00Z'))).toBe(
+      false
+    );
+    expect(isMonthSelectableForYear(2026, 12, new Date('2026-12-31T00:00:00Z'))).toBe(false);
   });
 
   it('returns required errors and then null for valid selections', () => {

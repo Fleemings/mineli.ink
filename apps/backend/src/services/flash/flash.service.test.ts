@@ -2,7 +2,7 @@ jest.mock('../../config', () => ({
     config: {
         resend: {
             apiKey: 'resend-key',
-            fromEmail: 'onboarding@resend.dev',
+            fromEmail: 'studio@example.com',
         },
     },
 }));
@@ -16,7 +16,7 @@ import { EmailService } from '../email/email.service';
 import { FlashRequestPayload } from '../../contracts';
 import { IFlashRepository } from '../../repositories/flash.repository';
 import { Product } from '@prisma/client';
-import { ProductCategoryEnum } from '../../enums/ProductCategoryEnum';
+import { config } from '../../config';
 
 const CATALOG: Product[] = [
     {
@@ -27,7 +27,7 @@ const CATALOG: Product[] = [
         size: '6cm',
         price: 250,
         status: 'available',
-        category: ProductCategoryEnum.FLASH,
+        categoryId: 'cat-flash',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
         updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     },
@@ -39,7 +39,7 @@ const CATALOG: Product[] = [
         size: '8cm',
         price: 300,
         status: 'reserved',
-        category: ProductCategoryEnum.FLASH,
+        categoryId: 'cat-flash',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
         updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     },
@@ -50,15 +50,20 @@ const VALID_PAYLOAD: FlashRequestPayload = {
     email: 'jane@example.com',
     phoneNumber: '+55 11 99999-0000',
     description: 'Quero esse na coxa',
+    availabilityYear: 2026,
+    availabilityMonths: [12],
+    availabilityWeekdays: [2],
+    availabilityDayPeriods: ['morning'],
 };
 
 describe('FlashService', () => {
     const createRepository = (): IFlashRepository => ({
-        listByCategory: jest.fn(async (_client, category: ProductCategoryEnum) =>
-            CATALOG.filter((item) => item.category === category)
+        listByCategoryName: jest.fn(async (_client, categoryName: string) =>
+            categoryName === 'FLASH' ? CATALOG : []
         ),
-        findByIdAndCategory: jest.fn(async (_client, id: string, category: ProductCategoryEnum) =>
-            CATALOG.find((item) => item.id === id && item.category === category) ?? null
+        listSubCategoryNamesByCategoryName: jest.fn(async () => ['Botanica', ' Oceano ', '']),
+        findByIdAndCategoryName: jest.fn(async (_client, id: string, categoryName: string) =>
+            categoryName === 'FLASH' ? CATALOG.find((item) => item.id === id) ?? null : null
         ),
     });
 
@@ -90,22 +95,30 @@ describe('FlashService', () => {
                 status: 'reserved',
             },
         ]);
-        expect(repository.listByCategory).toHaveBeenCalledWith(expect.anything(), ProductCategoryEnum.FLASH, undefined);
+        expect(repository.listByCategoryName).toHaveBeenCalledWith(expect.anything(), 'FLASH', undefined);
     });
 
-    it('forwards theme filter to repository when listing flashes', async () => {
+    it('forwards subCategory filter to repository when listing flashes', async () => {
         const mailer: EmailService = { send: jest.fn() };
         const repository = createRepository();
         const service = new FlashService(repository, mailer);
 
         await service.list('Oceano');
-        expect(repository.listByCategory).toHaveBeenCalledWith(expect.anything(), ProductCategoryEnum.FLASH, 'Oceano');
+        expect(repository.listByCategoryName).toHaveBeenCalledWith(expect.anything(), 'FLASH', 'Oceano');
+    });
+
+    it('lists normalized subcategories from the repository', async () => {
+        const repository = createRepository();
+        const service = new FlashService(repository, { send: jest.fn() });
+
+        await expect(service.listSubCategories()).resolves.toEqual(['Botanica', 'Oceano']);
+        expect(repository.listSubCategoryNamesByCategoryName).toHaveBeenCalledWith(expect.anything(), 'FLASH');
     });
 
     it.each([null, [], 'flashes/old.jpg', [''], ['../secret'], ['/outside/scope.jpg']].map((imageUrls) => ({ imageUrls })))(
         'rejects invalid stored image paths: $imageUrls', async ({ imageUrls }) => {
             const repository = createRepository();
-            repository.listByCategory = jest.fn().mockResolvedValue([{ ...CATALOG[0], imageUrls }]);
+            repository.listByCategoryName = jest.fn().mockResolvedValue([{ ...CATALOG[0], imageUrls }]);
             const service = new FlashService(repository, { send: jest.fn() });
 
             await expect(service.list()).rejects.toThrow('Invalid image paths for product flash-1');
@@ -114,7 +127,7 @@ describe('FlashService', () => {
 
     it('trims keys without changing image order', async () => {
         const repository = createRepository();
-        repository.listByCategory = jest.fn().mockResolvedValue([{
+        repository.listByCategoryName = jest.fn().mockResolvedValue([{
             ...CATALOG[0], imageUrls: ['flashes/detail #1.jpg', 'flashes/front.jpg '],
         }]);
         const result = await new FlashService(repository, { send: jest.fn() }).list();
@@ -128,7 +141,7 @@ describe('FlashService', () => {
 
     it('rejects non-canonical stored image paths', async () => {
         const repository = createRepository();
-        repository.listByCategory = jest.fn().mockResolvedValue([{
+        repository.listByCategoryName = jest.fn().mockResolvedValue([{
             ...CATALOG[0],
             imageUrls: [
                 'https://example-bucket.r2.cloudflarestorage.com/mineli/flashes/a.jpg',
@@ -148,9 +161,10 @@ describe('FlashService', () => {
 
         expect(mailer.send).toHaveBeenCalledTimes(1);
         const [message] = (mailer.send as jest.Mock).mock.calls[0];
-        expect(message.to).toBe('onboarding@resend.dev');
+        expect(message.to).toBe('studio@example.com');
         expect(message.subject).toContain('Borboleta');
         expect(message.html).toContain('Jane Doe');
+        expect(message.html).toContain('Períodos: manhã');
     });
 
     it('throws NotFoundError for an unknown flash id', async () => {
@@ -199,5 +213,17 @@ describe('FlashService', () => {
         });
         await expect(service.requestFlash('flash-1', VALID_PAYLOAD)).resolves.toBeUndefined();
         expect(mailer.send).toHaveBeenCalledTimes(2);
+    });
+
+    it('returns 503 without sending when the sender is missing', async () => {
+        jest.replaceProperty(config.resend, 'fromEmail', undefined);
+        const mailer: EmailService = { send: jest.fn() };
+        try {
+            await expect(new FlashService(createRepository(), mailer).requestFlash('flash-1', VALID_PAYLOAD))
+                .rejects.toMatchObject({ statusCode: 503, code: 'EMAIL_UNAVAILABLE' });
+            expect(mailer.send).not.toHaveBeenCalled();
+        } finally {
+            jest.restoreAllMocks();
+        }
     });
 });

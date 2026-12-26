@@ -7,6 +7,7 @@ import { Flashes } from './flashes';
 import { FlashRequestService } from '../../core/services/flash/flash-request.service';
 import { environment } from '../../../environments/environment';
 import { Flash } from './flashes.model';
+import { I18nService } from '../../core/services/i18n/i18n.service';
 
 const CATALOG: Flash[] = [
   {
@@ -37,6 +38,12 @@ const OCEANO_CATALOG: Flash[] = [
     status: 'available'
   }
 ];
+const SUB_CATEGORIES = ['Botanica', 'Oceano'];
+const LARGE_CATALOG: Flash[] = Array.from({ length: 26 }, (_, index) => ({
+  ...CATALOG[0],
+  id: `flash-${index + 1}`,
+  name: `Flash ${index + 1}`
+}));
 
 const REQUEST_PAYLOAD = {
   name: 'Jane Doe',
@@ -64,6 +71,8 @@ describe('Flashes', () => {
     fixture.detectChanges();
 
     httpMock = TestBed.inject(HttpTestingController);
+    const subCategoriesReq = httpMock.expectOne(`${environment.apiUrl}/flashes/sub-categories`);
+    subCategoriesReq.flush({ success: true, data: SUB_CATEGORIES });
     const req = httpMock.expectOne(`${environment.apiUrl}/flashes`);
     req.flush({ success: true, data: CATALOG });
     await fixture.whenStable();
@@ -73,7 +82,36 @@ describe('Flashes', () => {
 
   afterEach(() => {
     httpMock.verify();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
+
+  function resizeViewport(width: number): void {
+    vi.stubGlobal('innerWidth', width);
+    window.dispatchEvent(new Event('resize'));
+    fixture.detectChanges();
+  }
+
+  async function loadLargeCatalog(): Promise<void> {
+    const allButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.flashes__current-filter'
+    );
+    allButton.click();
+    httpMock.expectOne(`${environment.apiUrl}/flashes`).flush({
+      success: true,
+      data: LARGE_CATALOG
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  function flashCount(): number {
+    return fixture.nativeElement.querySelectorAll('app-flash-card').length;
+  }
+
+  function paginationButton(): HTMLButtonElement {
+    return fixture.nativeElement.querySelector('.flashes__load-more');
+  }
 
   it('should create and render the catalog', () => {
     expect(component).toBeTruthy();
@@ -81,9 +119,142 @@ describe('Flashes', () => {
     expect(cards).toHaveLength(2);
   });
 
-  it('reloads catalog with selected theme filter and replaces displayed cards', async () => {
-    (component as any).onThemeSelected('Oceano');
-    const req = httpMock.expectOne(`${environment.apiUrl}/flashes?theme=Oceano`);
+  it.each([
+    [375, 4],
+    [768, 4],
+    [769, 4],
+    [820, 4],
+    [821, 6],
+    [992, 6],
+    [993, 8],
+    [1200, 8],
+    [1201, 10]
+  ])('shows the default number of cards for a %ipx viewport', async (width, expected) => {
+    resizeViewport(width);
+    await loadLargeCatalog();
+    expect(flashCount()).toBe(expected);
+    if (width > 768) {
+      const grid: HTMLElement = fixture.nativeElement.querySelector('.flashes__grid');
+      expect(grid.style.getPropertyValue('--flashes-grid-columns')).toBe(String(expected / 2));
+    }
+    expect(paginationButton().textContent?.trim()).toBe(
+      TestBed.inject(I18nService).translate('flashes.loadMore')
+    );
+  });
+
+  it('shows less only after all cards are visible and restores the current default', async () => {
+    resizeViewport(1400);
+    await loadLargeCatalog();
+    const i18n = TestBed.inject(I18nService);
+    expect(flashCount()).toBe(10);
+
+    const button = paginationButton();
+    button.click();
+    fixture.detectChanges();
+    expect(flashCount()).toBe(20);
+    expect(button.textContent?.trim()).toBe(i18n.translate('flashes.loadMore'));
+
+    button.click();
+    fixture.detectChanges();
+    expect(flashCount()).toBe(26);
+    expect(button.textContent?.trim()).toBe(i18n.translate('flashes.loadLess'));
+
+    button.click();
+    fixture.detectChanges();
+    expect(flashCount()).toBe(10);
+    expect(button.textContent?.trim()).toBe(i18n.translate('flashes.loadMore'));
+  });
+
+  it('updates the default on resize and resets the expanded state when the filter changes', async () => {
+    resizeViewport(1400);
+    await loadLargeCatalog();
+    paginationButton().click();
+    paginationButton().click();
+    fixture.detectChanges();
+    expect(flashCount()).toBe(26);
+
+    resizeViewport(375);
+    expect(flashCount()).toBe(12);
+    paginationButton().click();
+    paginationButton().click();
+    paginationButton().click();
+    paginationButton().click();
+    fixture.detectChanges();
+    expect(flashCount()).toBe(26);
+    paginationButton().click();
+    fixture.detectChanges();
+    expect(flashCount()).toBe(4);
+
+    paginationButton().click();
+    fixture.detectChanges();
+    const oceanoButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.design-sub-category-selector__sub-category:has(.design-sub-category-selector__icon--oceano)'
+    );
+    oceanoButton.click();
+    httpMock.expectOne(`${environment.apiUrl}/flashes?subCategory=Oceano`).flush({
+      success: true,
+      data: LARGE_CATALOG
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(flashCount()).toBe(4);
+  });
+
+  it('hides pagination when all products fit in the initial view', () => {
+    expect(fixture.nativeElement.querySelector('.flashes__load-more')).toBeNull();
+  });
+
+  it('shows the mobile back-to-top arrow at the second card and hides it above or on desktop', async () => {
+    const secondCard: HTMLElement = fixture.nativeElement.querySelector(
+      'app-flash-card:nth-child(2)'
+    );
+    vi.spyOn(secondCard, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 300, 100, 100));
+    vi.stubGlobal('scrollY', 0);
+    resizeViewport(375);
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    fixture.detectChanges();
+
+    const arrow: HTMLButtonElement = fixture.nativeElement.querySelector('.flashes__back-to-top');
+    expect(arrow.classList.contains('flashes__back-to-top--visible')).toBe(false);
+
+    vi.stubGlobal('scrollY', 300);
+    window.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(arrow.classList.contains('flashes__back-to-top--visible')).toBe(true);
+
+    vi.stubGlobal('scrollY', 299);
+    window.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(arrow.classList.contains('flashes__back-to-top--visible')).toBe(false);
+
+    vi.stubGlobal('scrollY', 500);
+    resizeViewport(1400);
+    expect(arrow.classList.contains('flashes__back-to-top--visible')).toBe(false);
+  });
+
+  it('keeps the mobile back-to-top arrow hidden when there is no second card', async () => {
+    resizeViewport(375);
+    const oceanoButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.design-sub-category-selector__sub-category:has(.design-sub-category-selector__icon--oceano)'
+    );
+    oceanoButton.click();
+    httpMock.expectOne(`${environment.apiUrl}/flashes?subCategory=Oceano`).flush({
+      success: true,
+      data: OCEANO_CATALOG
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+    vi.stubGlobal('scrollY', 500);
+    window.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.flashes__back-to-top--visible')).toBeNull();
+  });
+
+  it('reloads catalog with selected subCategory filter and replaces displayed cards', async () => {
+    (component as any).onSubCategorySelected('Oceano');
+    const req = httpMock.expectOne(`${environment.apiUrl}/flashes?subCategory=Oceano`);
     req.flush({
       success: true,
       data: OCEANO_CATALOG
@@ -94,12 +265,21 @@ describe('Flashes', () => {
 
     const cards = fixture.nativeElement.querySelectorAll('app-flash-card');
     expect(cards).toHaveLength(1);
-    expect((component as any).selectedTheme()).toBe('Oceano');
+    expect((component as any).selectedSubCategory()).toBe('Oceano');
+  });
+
+  it('loads subCategory options dynamically from backend', () => {
+    expect((component as any).subCategoryOptions()).toEqual([
+      { value: 'Botanica', label: 'Botanica' },
+      { value: 'Criaturas', label: 'Criaturas' },
+      { value: 'borboletas', label: 'borboletas' },
+      { value: 'Oceano', label: 'Oceano' }
+    ]);
   });
 
   it('reloads all flashes when clicking the all title selector', async () => {
-    (component as any).onThemeSelected('Oceano');
-    let request = httpMock.expectOne(`${environment.apiUrl}/flashes?theme=Oceano`);
+    (component as any).onSubCategorySelected('Oceano');
+    let request = httpMock.expectOne(`${environment.apiUrl}/flashes?subCategory=Oceano`);
     request.flush({
       success: true,
       data: OCEANO_CATALOG
@@ -119,7 +299,7 @@ describe('Flashes', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect((component as any).selectedTheme()).toBeNull();
+    expect((component as any).selectedSubCategory()).toBeNull();
     const cards = fixture.nativeElement.querySelectorAll('app-flash-card');
     expect(cards).toHaveLength(2);
   });
@@ -157,14 +337,21 @@ describe('Flashes', () => {
     expect(dialog).toBeNull();
   });
 
-  it('opens the request modal when a CTA is selected', () => {
+  it('opens request modal directly when a CTA is selected', () => {
     (component as any).onRequestSelected(CATALOG[0]);
     fixture.detectChanges();
 
-    const dialog: HTMLDialogElement = fixture.nativeElement.querySelector(
+    const requestDialog: HTMLDialogElement = fixture.nativeElement.querySelector(
       'app-flash-request-modal dialog'
     );
-    expect(dialog.open).toBe(true);
+    expect(requestDialog.open).toBe(true);
+  });
+
+  it('tracks selected flash when opening request modal', () => {
+    (component as any).onRequestSelected(CATALOG[0]);
+    fixture.detectChanges();
+
+    expect((component as any).requestFlashTarget()).toEqual(CATALOG[0]);
   });
 
   it('submits the request and resets modal state', async () => {
@@ -193,7 +380,7 @@ describe('Flashes', () => {
     await (component as any).onRequestSubmitted(REQUEST_PAYLOAD);
     fixture.detectChanges();
 
-    expect((component as any).submitError()).toBe('flashes.requestModal.errors.submitFailed');
+    expect((component as any).submitError()).toBe('apiErrors.generic');
     expect((component as any).requestFlashTarget()).toEqual(CATALOG[0]);
   });
 

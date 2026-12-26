@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import { AvailabilitySelection } from './availability-selector.model';
 import { AvailabilitySelector } from './availability-selector';
@@ -8,12 +9,17 @@ import { AvailabilitySelector } from './availability-selector';
   standalone: true,
   imports: [AvailabilitySelector],
   template: `
-    <app-availability-selector [value]="value()" (valueChange)="onValueChange($event)" />
+    <app-availability-selector
+      [value]="value()"
+      [today]="today()"
+      (valueChange)="onValueChange($event)"
+    />
   `
 })
 class HostComponent {
+  readonly today = signal<Date | null>(new Date('2026-01-01T12:00:00Z'));
   readonly value = signal<AvailabilitySelection>({
-    availabilityYear: 2027,
+    availabilityYear: 2026,
     availabilityMonths: [],
     availabilityWeekdays: [],
     availabilityDayPeriods: []
@@ -65,7 +71,7 @@ describe('AvailabilitySelector', () => {
 
   it('clears selected months from clear icon action', () => {
     host.value.set({
-      availabilityYear: 2027,
+      availabilityYear: 2026,
       availabilityMonths: [1, 2, 3],
       availabilityWeekdays: [],
       availabilityDayPeriods: []
@@ -89,6 +95,63 @@ describe('AvailabilitySelector', () => {
     expect(placeholders.length).toBe(3);
     for (const placeholder of placeholders) {
       expect(placeholder.textContent?.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('only offers future dates and disables incompatible weekdays', () => {
+    host.today.set(new Date('2026-12-29T12:00:00Z'));
+    host.value.set({
+      availabilityYear: 2026,
+      availabilityMonths: [12],
+      availabilityWeekdays: [],
+      availabilityDayPeriods: []
+    });
+    fixture.detectChanges();
+    const controls = fixture.nativeElement.querySelectorAll(
+      '.availability-selector__control--multiselect'
+    ) as NodeListOf<HTMLButtonElement>;
+    controls[0].click();
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelectorAll('.availability-selector__multi-option')
+    ).toHaveLength(1);
+    controls[1].click();
+    fixture.detectChanges();
+    const weekdays = fixture.nativeElement.querySelectorAll(
+      '.availability-selector__multi-option input'
+    ) as NodeListOf<HTMLInputElement>;
+    expect(
+      Array.from(weekdays)
+        .filter((input) => !input.disabled)
+        .map((input) => input.value)
+    ).toEqual(['3']);
+  });
+
+  it('shows the no-dates error on the last day of the year', () => {
+    host.today.set(new Date('2026-12-31T12:00:00Z'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.availability-selector__error')).toBeTruthy();
+  });
+
+  it('revalidates selections when a suspended page regains focus on a new UTC day', () => {
+    try {
+      host.today.set(null);
+      host.value.set({
+        availabilityYear: 2026,
+        availabilityMonths: [2],
+        availabilityWeekdays: [6],
+        availabilityDayPeriods: ['morning']
+      });
+      vi.setSystemTime(new Date('2026-02-27T12:00:00Z'));
+      window.dispatchEvent(new Event('focus'));
+      fixture.detectChanges();
+      expect(host.value().availabilityMonths).toEqual([2]);
+      vi.setSystemTime(new Date('2026-02-28T12:00:00Z'));
+      window.dispatchEvent(new Event('focus'));
+      fixture.detectChanges();
+      expect(host.value().availabilityMonths).toEqual([]);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

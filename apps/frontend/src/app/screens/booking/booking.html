@@ -188,11 +188,11 @@
           </button>
         } @else {
           <button type="submit" class="booking__action-button" [disabled]="submitting()">
-            {{
-              submitting()
-                ? ('booking.form.actions.submitting' | translate)
-                : ('booking.form.actions.submit' | translate)
-            }}
+            @if (submitting()) {
+              <app-loading-spinner labelKey="booking.form.actions.submitting" />
+            } @else {
+              {{ 'booking.form.actions.submit' | translate }}
+            }
           </button>
         }
       </footer>
@@ -207,6 +207,7 @@
           : 'booking.form.successTitle'
       "
       [messageKey]="submissionStatusMessageKey()"
+      [errorDetails]="submitErrorDetails()"
       (dismissed)="onSubmissionStatusDismissed()"
     />
   </div>

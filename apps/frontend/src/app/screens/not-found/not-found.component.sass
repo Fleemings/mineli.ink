@@ -1,0 +1,75 @@
+.not-found-page
+  position: relative
+  min-height: calc(100vh - var(--layout-footer-height))
+  width: 100%
+  display: grid
+  place-items: center
+  overflow: hidden
+  isolation: isolate
+  background: var(--color-page-background)
+
+.not-found-page__background
+  z-index: -2
+
+.not-found-page__overlay
+  position: absolute
+  inset: 0
+  background: color-mix(in srgb, var(--color-page-background) 35%, var(--color-transparent))
+  z-index: -1
+
+.not-found-page__content
+  text-align: center
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: 1.2rem
+  padding: 1rem
+
+.not-found-page__title
+  margin: 0
+  color: var(--color-text-primary)
+  font-size: clamp(1.7rem, 3.8vw, 3rem)
+  letter-spacing: 0.02em
+  text-shadow: 0 0.18rem 1rem var(--color-shadow-35)
+
+.not-found-page__back-button
+  border: 0
+  background: var(--color-transparent)
+  padding: 0
+  margin: 0
+  color: var(--color-text-primary)
+  cursor: pointer
+  text-decoration: none
+  -webkit-tap-highlight-color: var(--color-transparent)
+  touch-action: manipulation
+
+  &:focus-visible
+    outline: 0.125rem solid var(--color-accent)
+    outline-offset: 0.2rem
+    border-radius: 0.2rem
+
+.not-found-page__back-row
+  display: inline-flex
+  align-items: center
+  gap: 0.6rem
+  animation: not-found-slide-horizontal 1.8s ease-in-out infinite
+
+.not-found-page__arrow
+  font-size: 1.7rem
+  line-height: 1
+
+.not-found-page__back-label
+  font-size: 1.1rem
+  font-weight: 600
+
+@keyframes not-found-slide-horizontal
+  0%
+    transform: translateX(-0.45rem)
+  50%
+    transform: translateX(0.45rem)
+  100%
+    transform: translateX(-0.45rem)
+
+@media (prefers-reduced-motion: reduce)
+  .not-found-page__back-row
+    animation: none

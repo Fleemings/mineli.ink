@@ -2,7 +2,7 @@ jest.mock('../../config', () => ({
     config: {
         resend: {
             apiKey: 'resend-key',
-            fromEmail: 'onboarding@resend.dev',
+            fromEmail: 'studio@example.com',
             bookingRecipient: 'artist@example.com',
         },
     },
@@ -10,6 +10,15 @@ jest.mock('../../config', () => ({
 
 import { BookingService } from './booking.service';
 import { EmailService } from '../email/email.service';
+import { AuditedEmailService } from '../email/audited-email.service';
+import { config } from '../../config';
+
+const auditRepository = {
+    create: jest.fn().mockResolvedValue('audit-1'),
+    update: jest.fn().mockResolvedValue(undefined),
+    deleteBefore: jest.fn().mockResolvedValue(0),
+};
+const audit = new AuditedEmailService(auditRepository);
 
 function fakeFile(overrides: Partial<Express.Multer.File> = {}): Express.Multer.File {
     return {
@@ -30,7 +39,7 @@ function fakeFile(overrides: Partial<Express.Multer.File> = {}): Express.Multer.
 describe('BookingService', () => {
     it('forwards submission via the injected mailer, attaching the uploaded files', async () => {
         const mailer: EmailService = { send: jest.fn().mockResolvedValue(undefined) };
-        const service = new BookingService(mailer);
+        const service = new BookingService(mailer, audit);
 
         await service.forwardSubmission(
             {
@@ -42,6 +51,7 @@ describe('BookingService', () => {
                 availabilityYear: 2026,
                 availabilityMonths: [1],
                 availabilityWeekdays: [2, 5],
+                availabilityDayPeriods: ['morning'],
                 createdAt: new Date().toISOString(),
             },
             {
@@ -52,9 +62,18 @@ describe('BookingService', () => {
 
         expect(mailer.send).toHaveBeenCalledTimes(1);
         const [message] = (mailer.send as jest.Mock).mock.calls[0];
-        expect(message.to).toBe('onboarding@resend.dev');
+        expect(message.to).toBe('studio@example.com');
         expect(message.subject).toContain('Jane Doe');
         expect(message.html).toContain('Jane Doe');
+        expect(message.html).toContain('Períodos: manhã');
+        const [type, snapshot] = auditRepository.create.mock.calls.at(-1)!;
+        expect(type).toBe('booking');
+        expect(snapshot.attachments).toEqual([
+            { name: 'ref-1.jpg', type: 'image/jpeg', size: 16, role: 'reference' },
+            { name: 'ref-2.jpg', type: 'image/jpeg', size: 16, role: 'reference' },
+            { name: 'placement.jpg', type: 'image/jpeg', size: 16, role: 'placement' },
+        ]);
+        expect(JSON.stringify(snapshot)).not.toContain(Buffer.from('fake-image-bytes').toString('base64'));
 
         expect(message.attachments).toHaveLength(3);
         expect(message.attachments[0]).toEqual({
@@ -67,7 +86,7 @@ describe('BookingService', () => {
 
     it('forwards a submission without a placement photo', async () => {
         const mailer: EmailService = { send: jest.fn().mockResolvedValue(undefined) };
-        const service = new BookingService(mailer);
+        const service = new BookingService(mailer, audit);
 
         await service.forwardSubmission(
             {
@@ -79,6 +98,7 @@ describe('BookingService', () => {
                 availabilityYear: 2026,
                 availabilityMonths: [1],
                 availabilityWeekdays: [2, 5],
+                availabilityDayPeriods: ['morning'],
                 createdAt: new Date().toISOString(),
             },
             {
@@ -90,14 +110,14 @@ describe('BookingService', () => {
         expect(message.attachments).toHaveLength(1);
     });
 
-    it('throws when resend sender is not configured', async () => {
-        jest.resetModules();
-        jest.doMock('../../config', () => ({
-            config: { resend: { apiKey: 'resend-key', fromEmail: '' } },
-        }));
-        const { BookingService: IsolatedBookingService } = require('./booking.service');
+    it('does not send if the initial audit cannot be saved', async () => {
         const mailer: EmailService = { send: jest.fn() };
-        const service = new IsolatedBookingService(mailer);
+        const failedAudit = new AuditedEmailService({
+            create: jest.fn().mockRejectedValue(new Error('database unavailable')),
+            update: jest.fn(),
+            deleteBefore: jest.fn(),
+        });
+        const service = new BookingService(mailer, failedAudit);
 
         await expect(
             service.forwardSubmission(
@@ -110,12 +130,30 @@ describe('BookingService', () => {
                     availabilityYear: 2026,
                     availabilityMonths: [1],
                     availabilityWeekdays: [2, 5],
+                    availabilityDayPeriods: ['morning'],
                     createdAt: new Date().toISOString(),
                 },
                 { referenceImages: [fakeFile()] },
             ),
-        ).rejects.toThrow('Resend is not configured. Set RESEND_FROM_EMAIL.');
+        ).rejects.toThrow('Email service is unavailable.');
         expect(mailer.send).not.toHaveBeenCalled();
-        jest.dontMock('../../config');
+    });
+
+    it('records a failed audit and returns 503 when the sender is not configured', async () => {
+        jest.replaceProperty(config.resend, 'fromEmail', undefined);
+        const mailer: EmailService = { send: jest.fn() };
+        try {
+            await expect(new BookingService(mailer, audit).forwardSubmission({
+                name: 'Jane Doe', email: 'jane@example.com', placement: 'arm', approximateSize: 'small',
+                likedWorkReason: '', availabilityYear: 2026, availabilityMonths: [2],
+                availabilityWeekdays: [2], availabilityDayPeriods: ['morning'], createdAt: new Date().toISOString(),
+            }, { referenceImages: [fakeFile()] })).rejects.toMatchObject({ statusCode: 503, code: 'EMAIL_UNAVAILABLE' });
+            expect(mailer.send).not.toHaveBeenCalled();
+            expect(auditRepository.update).toHaveBeenLastCalledWith('audit-1', 'failed', expect.objectContaining({
+                providerError: expect.objectContaining({ code: 'not_configured' }),
+            }));
+        } finally {
+            jest.restoreAllMocks();
+        }
     });
 });

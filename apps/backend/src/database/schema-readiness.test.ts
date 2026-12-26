@@ -30,13 +30,13 @@ describe('assertSchemaReady', () => {
     }
 
     it('reports missing tables in an empty database', async () => {
-        await expect(assertSchemaReady(client)).rejects.toThrow('table Product');
+        await expect(assertSchemaReady(client)).rejects.toThrow('table product');
         await expect(assertSchemaReady(client)).rejects.toThrow('prisma:migrate:deploy');
     });
 
     it('reports a missing column even when the table exists', async () => {
         await createTables(true);
-        await expect(assertSchemaReady(client)).rejects.toThrow('column Product.imageUrls');
+        await expect(assertSchemaReady(client)).rejects.toThrow('column product.image_urls');
     });
 
     it('accepts a database with all mapped tables and columns', async () => {

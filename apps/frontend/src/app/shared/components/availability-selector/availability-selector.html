@@ -51,15 +51,22 @@
               (keydown.space)="toggleAllMonths($event)"
               tabindex="0"
             >
-              <input type="checkbox" [checked]="isAllMonthsSelected()" />
-              <span>{{ selectAllLabelKey() | translate: { count: monthOptions.length } }}</span>
+              <input
+                type="checkbox"
+                [checked]="isAllMonthsSelected()"
+                [disabled]="getSelectableMonths().length === 0"
+              />
+              <span>{{
+                selectAllLabelKey() | translate: { count: getSelectableMonths().length }
+              }}</span>
             </label>
-            @for (month of monthOptions; track month.value) {
+            @for (month of selectableMonths(); track month.value) {
               <label class="availability-selector__multi-option">
                 <input
                   type="checkbox"
                   [value]="month.value"
                   [checked]="isMonthSelected(month.value)"
+                  [disabled]="isMonthDisabled(month.value)"
                   (change)="onMonthChanged($event)"
                 />
                 <span>{{ month.labelKey | translate }}</span>
@@ -121,8 +128,14 @@
               (keydown.space)="toggleAllWeekdays($event)"
               tabindex="0"
             >
-              <input type="checkbox" [checked]="isAllWeekdaysSelected()" />
-              <span>{{ selectAllLabelKey() | translate: { count: weekdayOptions.length } }}</span>
+              <input
+                type="checkbox"
+                [checked]="isAllWeekdaysSelected()"
+                [disabled]="getSelectableWeekdays().length === 0"
+              />
+              <span>{{
+                selectAllLabelKey() | translate: { count: getSelectableWeekdays().length }
+              }}</span>
             </label>
             @for (weekday of weekdayOptions; track weekday.value) {
               <label class="availability-selector__multi-option">

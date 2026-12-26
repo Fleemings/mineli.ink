@@ -8,7 +8,7 @@ import angularTemplateParser from "@angular-eslint/template-parser";
 
 export default [
   {
-    ignores: ["node_modules", "dist", "build", ".angular"],
+    ignores: ['node_modules', 'dist', 'build', '.angular']
   },
   // ESLint JS recommended
   js.configs.recommended,
@@ -16,48 +16,55 @@ export default [
   ...tseslint.configs.recommended,
   // TypeScript files
   {
-    files: ["**/*.ts", "**/*.tsx"],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js'],
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
-        sourceType: "module",
-      },
-      globals: globals.browser,
+        sourceType: 'module'
+      }
     },
     plugins: {
-      "@typescript-eslint": tseslint.plugin,
-      "unused-imports": unusedImportsPlugin,
-      "@angular-eslint": angularPlugin,
+      '@typescript-eslint': tseslint.plugin,
+      'unused-imports': unusedImportsPlugin,
+      '@angular-eslint': angularPlugin
     },
     rules: {
-      "@typescript-eslint/no-explicit-any": "error",
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
       ],
-      "@typescript-eslint/ban-ts-comment": "warn",
-      "@typescript-eslint/no-non-null-assertion": "off",
-      "no-duplicate-imports": ["error"],
-      "unused-imports/no-unused-imports": "error",
-      "@angular-eslint/prefer-on-push-component-change-detection": "error",
-    },
+      '@typescript-eslint/ban-ts-comment': 'warn',
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      'no-duplicate-imports': ['error'],
+      'unused-imports/no-unused-imports': 'error',
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error'
+    }
   },
   {
-    files: ["**/*.spec.ts", "**/*.test.ts", "src/app/core/api/openapi.types.ts"],
+    files: ['**/*.ts', '**/*.tsx'],
+    languageOptions: { globals: globals.browser }
+  },
+  {
+    files: ['**/*.js'],
+    languageOptions: { globals: globals.nodeBuiltin }
+  },
+  {
+    files: ['**/*.spec.ts', '**/*.test.ts', 'src/app/core/api/openapi.types.ts'],
     rules: {
-      "@typescript-eslint/no-explicit-any": "off",
-    },
+      '@typescript-eslint/no-explicit-any': 'off'
+    }
   },
   // Angular template files (component templates only)
   {
-    files: ["**/*.html"],
-    ignores: ["src/index.html"],
+    files: ['**/*.html'],
+    ignores: ['src/index.html'],
     languageOptions: {
-      parser: angularTemplateParser,
+      parser: angularTemplateParser
     },
     plugins: {
-      "@angular-eslint/template": angularTemplatePlugin,
+      '@angular-eslint/template': angularTemplatePlugin
     },
-    rules: {},
-  },
+    rules: {}
+  }
 ];

@@ -1,0 +1,145 @@
+name: i18n Automation
+
+on:
+  repository_dispatch:
+    types:
+      - i18n_term_created
+  workflow_dispatch:
+    inputs:
+      entityType:
+        description: Term type to translate
+        required: true
+        type: choice
+        options:
+          - sub-category
+          - category
+      value:
+        description: Source text for the term
+        required: true
+        type: string
+      key:
+        description: Optional fixed i18n key slug
+        required: false
+        type: string
+      sourceLocale:
+        description: Locale of the source value
+        required: false
+        type: choice
+        options:
+          - pt-BR
+          - en-GB
+          - es-MX
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-i18n-prs:
+    runs-on: ubuntu-latest
+    env:
+      I18N_ENTITY_TYPE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.entityType || inputs.entityType }}
+      I18N_VALUE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.value || inputs.value }}
+      I18N_KEY: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.key || inputs.key }}
+      I18N_SOURCE_LOCALE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.sourceLocale || inputs.sourceLocale || 'pt-BR' }}
+      GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
+
+    steps:
+      - name: Validate input payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${I18N_ENTITY_TYPE:-}" ] || [ -z "${I18N_VALUE:-}" ]; then
+            echo "Missing required term payload (entityType/value)." >&2
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Generate translated i18n entry
+        id: generate
+        run: npm run i18n:auto-entry --workspace @mineli-ink/frontend
+
+      - name: Format translated entries
+        if: steps.generate.outputs.changed == 'true'
+        run: npm run i18n:format --workspace @mineli-ink/frontend
+
+      - name: Validate i18n shape
+        if: steps.generate.outputs.changed == 'true'
+        run: npm run i18n:check --workspace @mineli-ink/frontend
+
+      - name: Create branch and push commit
+        if: steps.generate.outputs.changed == 'true'
+        id: commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEY_SLUG="${{ steps.generate.outputs.key }}"
+          KEY_SLUG="${KEY_SLUG//[^a-zA-Z0-9_-]/-}"
+          BRANCH="automation/i18n-${KEY_SLUG}-${GITHUB_RUN_ID}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$BRANCH"
+          git add apps/frontend/src/app/assets/i18n/*.json
+          git commit -m "chore(i18n): add ${I18N_ENTITY_TYPE} translation for ${I18N_VALUE}"
+          git push origin "$BRANCH"
+
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Open PRs to dev and main
+        if: steps.generate.outputs.changed == 'true'
+        uses: actions/github-script@v7
+        env:
+          BRANCH_NAME: ${{ steps.commit.outputs.branch }}
+          I18N_PATH: ${{ steps.generate.outputs.path }}
+        with:
+          script: |
+            const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
+            const branch = process.env.BRANCH_NAME;
+            const bases = ['dev', 'main'];
+
+            for (const base of bases) {
+              const { data: existing } = await github.rest.pulls.list({
+                owner,
+                repo,
+                state: 'open',
+                head: `${owner}:${branch}`,
+                base
+              });
+
+              if (existing.length > 0) {
+                core.info(`PR already exists for ${branch} -> ${base}: #${existing[0].number}`);
+                continue;
+              }
+
+              const response = await github.rest.pulls.create({
+                owner,
+                repo,
+                head: branch,
+                base,
+                title: `chore(i18n): add ${process.env.I18N_ENTITY_TYPE} translation for ${process.env.I18N_VALUE}`,
+                body: [
+                  'Automated i18n translation update.',
+                  '',
+                  `- Entity type: \`${process.env.I18N_ENTITY_TYPE}\``,
+                  `- Source locale: \`${process.env.I18N_SOURCE_LOCALE}\``,
+                  `- Source value: \`${process.env.I18N_VALUE}\``,
+                  `- Key path: \`${process.env.I18N_PATH}\``,
+                  `- Triggered by: \`${context.eventName}\``,
+                ].join('\n'),
+              });
+
+              core.info(`Created PR #${response.data.number} for base ${base}`);
+            }

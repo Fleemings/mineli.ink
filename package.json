@@ -7,6 +7,7 @@
     "node": ">=22.22.3"
   },
   "workspaces": [
+    "libs/*",
     "apps/*"
   ],
   "scripts": {
@@ -15,11 +16,7 @@
     "start": "npm start --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "docker:up": "docker compose up",
-    "docker:down": "docker compose down",
-    "docker:build": "docker compose build",
-    "docker:logs": "docker compose logs -f",
-    "setup": "npm ci && docker compose build"
+    "setup": "npm ci"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.0.2"

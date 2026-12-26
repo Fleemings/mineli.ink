@@ -5,13 +5,14 @@ describe('withSecurityHeaders', () => {
         const response = withSecurityHeaders(
             new Response('body', {
                 status: 201,
-                headers: { 'content-type': 'text/plain' },
+                headers: { 'content-type': 'text/plain', 'set-cookie': 'mineli_session=test; HttpOnly; Secure' },
             }),
             true,
         );
 
         expect(response.status).toBe(201);
         expect(response.headers.get('content-type')).toBe('text/plain');
+        expect(response.headers.get('set-cookie')).toBe('mineli_session=test; HttpOnly; Secure');
         expect(response.headers.get('x-content-type-options')).toBe('nosniff');
         expect(response.headers.get('x-frame-options')).toBe('DENY');
         expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');

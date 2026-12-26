@@ -1,7 +1,7 @@
 import { config } from '../../config';
+import { API_ERROR_CODES } from '@mineli-ink/shared';
 import {
     AppError,
-    ERROR_MESSAGES,
     GooglePlaceReview,
     GooglePlaceReviewsPayload,
     HTTP_STATUS,
@@ -50,7 +50,7 @@ export class GooglePlaceReviewsService {
 
         const apiKey = config.googlePlaces.apiKey;
         if (!apiKey) {
-            throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, ERROR_MESSAGES.GOOGLE_PLACES_NOT_CONFIGURED);
+            throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, 'Google Places is unavailable.', API_ERROR_CODES.GOOGLE_PLACES_NOT_CONFIGURED);
         }
 
         const placeId = await this.resolvePlaceId(apiKey);
@@ -103,7 +103,8 @@ export class GooglePlaceReviewsService {
         if (!placeId) {
             throw new AppError(
                 HTTP_STATUS.NOT_FOUND,
-                'Google Places could not find this place. Set GOOGLE_PLACES_PLACE_ID to avoid search ambiguity.',
+                'Google Places could not find this place.',
+                API_ERROR_CODES.GOOGLE_PLACE_NOT_FOUND,
             );
         }
 
@@ -206,7 +207,7 @@ export class GooglePlaceReviewsService {
         const month = this.currentMonthKey();
         const used = await this.usageStore.consume(month, units, limit);
         if (used === null) {
-            throw new AppError(HTTP_STATUS.TOO_MANY_REQUESTS, ERROR_MESSAGES.GOOGLE_PLACES_QUOTA_EXCEEDED);
+            throw new AppError(HTTP_STATUS.TOO_MANY_REQUESTS, 'Google Places request limit reached.', API_ERROR_CODES.GOOGLE_PLACES_QUOTA_EXCEEDED);
         }
 
         return {
@@ -298,7 +299,7 @@ export class GooglePlaceReviewsService {
                 endpoint: params.endpoint,
                 error,
             });
-            throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, `${params.operationName} is unavailable.`);
+            throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, 'Google Places is unavailable.', API_ERROR_CODES.GOOGLE_PLACES_UNAVAILABLE);
         }
 
         if (!response.ok) {
@@ -310,7 +311,8 @@ export class GooglePlaceReviewsService {
             });
             throw new AppError(
                 HTTP_STATUS.SERVICE_UNAVAILABLE,
-                `${params.operationName} is unavailable.`,
+                'Google Places is unavailable.',
+                API_ERROR_CODES.GOOGLE_PLACES_UNAVAILABLE,
             );
         }
 

@@ -9,23 +9,17 @@ import {
   output
 } from '@angular/core';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
+import type { ApiErrorDetailView } from '../../../core/api/api-error.utils';
+import { ApiErrorDetails } from '../api-error-details/api-error-details';
 
 export type SubmissionStatusVariant = 'success' | 'error';
 
 const DEFAULT_AUTO_DISMISS_MS = 8000;
 
-/**
- * Non-blocking "submission result" toast: unlike `ConfirmationModal` it never traps
- * focus or blocks the rest of the page — it just floats on top, auto-dismisses after
- * `autoDismissMs`, and also dismisses as soon as the user clicks *anywhere* on the
- * page (including on the toast itself). There's no confirm/close button; dismissal is
- * always driven by the timeout or the global click, and reported via `(dismissed)` so
- * the consumer can clear whichever state (`submitted`/`submitError`) is driving it.
- */
 @Component({
   selector: 'app-submission-status',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ApiErrorDetails],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './submission-status.html',
   styleUrl: './submission-status.sass'
@@ -39,6 +33,7 @@ export class SubmissionStatus {
   readonly variant = input.required<SubmissionStatusVariant>();
   readonly titleKey = input.required<string>();
   readonly messageKey = input.required<string>();
+  readonly errorDetails = input<readonly ApiErrorDetailView[]>([]);
   readonly autoDismissMs = input<number>(DEFAULT_AUTO_DISMISS_MS);
 
   readonly dismissed = output<void>();

@@ -27,10 +27,9 @@ import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.d
 import { LoggerService } from '../../core/services/logger/logger.service';
 import { AvailabilitySelection } from '../../shared/components/availability-selector/availability-selector.model';
 import { AvailabilitySelector } from '../../shared/components/availability-selector/availability-selector';
-import {
-  getAvailabilityValidationErrorCode,
-  inferAvailabilityYear
-} from '../../shared/components/availability-selector/availability-selector.utils';
+import { LoadingSpinner } from '../../shared/components/loading-spinner/loading-spinner';
+import { readApiError, type ApiErrorDetailView } from '../../core/api/api-error.utils';
+import { getAvailabilityValidationErrorCode } from '../../shared/components/availability-selector/availability-selector.utils';
 
 type BookingStep = 1 | 2 | 3;
 
@@ -42,7 +41,7 @@ function createInitialBookingModel(): BookingFormModel {
     placement: '',
     approximateSize: '',
     likedWorkReason: '',
-    availabilityYear: today.getFullYear(),
+    availabilityYear: today.getUTCFullYear(),
     availabilityMonths: [],
     availabilityWeekdays: [],
     availabilityDayPeriods: []
@@ -54,6 +53,7 @@ function createInitialBookingModel(): BookingFormModel {
   standalone: true,
   imports: [
     TranslatePipe,
+    LoadingSpinner,
     FormField,
     FileUpload,
     AvailabilitySelector,
@@ -79,6 +79,7 @@ export class Booking {
   protected readonly submitted = signal(false);
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
+  protected readonly submitErrorDetails = signal<ApiErrorDetailView[]>([]);
 
   /**
    * Drives the `SubmissionStatus` toast: `null` while neither `submitted` nor
@@ -105,7 +106,6 @@ export class Booking {
     };
 
   private readonly bookingModel = signal<BookingFormModel>(createInitialBookingModel());
-  private readonly today = new Date();
   protected readonly availabilitySelection = computed<AvailabilitySelection>(() => ({
     availabilityYear: this.bookingModel().availabilityYear,
     availabilityMonths: this.bookingModel().availabilityMonths,
@@ -198,14 +198,10 @@ export class Booking {
 
     this.submitting.set(true);
     this.submitError.set(null);
+    this.submitErrorDetails.set([]);
     try {
       await this.bookingService.submit({
         ...this.bookingModel(),
-        availabilityYear: inferAvailabilityYear(
-          this.bookingModel().availabilityMonths,
-          this.bookingModel().availabilityWeekdays,
-          this.today
-        ),
         approximateSize: this.bookingModel().approximateSize as ApproximateSizeValue,
         referenceImages: this.referenceImageFiles(),
         placementPhoto: this.placementPhotoFiles()
@@ -213,7 +209,9 @@ export class Booking {
       this.submitted.set(true);
       this.resetForm();
     } catch (error) {
-      this.submitError.set('booking.form.errors.submit.failed');
+      const apiError = readApiError(error);
+      this.submitError.set(apiError.messageKey);
+      this.submitErrorDetails.set(apiError.details);
       this.logger.error('Failed to submit booking form.', error);
     } finally {
       this.submitting.set(false);
@@ -276,7 +274,7 @@ export class Booking {
             availabilityWeekdays: this.bookingModel().availabilityWeekdays,
             availabilityDayPeriods: this.bookingModel().availabilityDayPeriods
           },
-          this.today
+          new Date()
         ) !== null
       );
     }

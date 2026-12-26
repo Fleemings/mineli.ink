@@ -12,6 +12,7 @@ import { InstagramGalleryPost } from '../../core/api/openapi.types';
 import { ScrambleTitleDirective } from '../../shared/directives/scramble-title.directive';
 import { clampSlideIndex } from '../../shared/utils/carousel.utils';
 import { SwipeNavigationDirective } from '../../shared/directives/swipe-navigation.directive';
+import { LoadingSpinner } from '../../shared/components/loading-spinner/loading-spinner';
 
 const INSTAGRAM_DISPLAY_LIMIT = 30;
 const POSTS_PER_SLIDE = 17;
@@ -93,7 +94,7 @@ function ensureThirtyPosts(posts: readonly InstagramGalleryPost[]): InstagramGal
 @Component({
   selector: 'app-landing-art-gallery',
   standalone: true,
-  imports: [TranslatePipe, ScrambleTitleDirective, SwipeNavigationDirective],
+  imports: [TranslatePipe, ScrambleTitleDirective, SwipeNavigationDirective, LoadingSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landing-art-gallery.html',
   styleUrl: './landing-art-gallery.sass'

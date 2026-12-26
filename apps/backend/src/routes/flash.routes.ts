@@ -1,5 +1,14 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { apiSuccessResponseSchema, flashListQuerySchema, flashListSchema, flashRequestSchema, HTTP_STATUS } from '../contracts';
+import {
+    apiSuccessResponseSchema,
+    flashListQuerySchema,
+    flashListSchema,
+    flashRequestSchema,
+    flashSubCategoryListSchema,
+    HTTP_STATUS,
+    ValidationFailedError,
+    validationIssues,
+} from '../contracts';
 import { z } from 'zod';
 import { validate } from '../middleware';
 import { FlashService } from '../services/flash/flash.service';
@@ -7,10 +16,27 @@ import { FlashService } from '../services/flash/flash.service';
 const router = Router();
 const flashService = new FlashService();
 
+router.get('/sub-categories', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+        const subCategories = await flashService.listSubCategories();
+        const response = apiSuccessResponseSchema(flashSubCategoryListSchema).parse({
+            success: true,
+            data: subCategories,
+        });
+        res.status(HTTP_STATUS.OK).json(response);
+    } catch (err) {
+        next(err);
+    }
+});
+
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const query = flashListQuerySchema.parse(req.query);
-        const flashes = await flashService.list(query.theme);
+        const parsed = flashListQuerySchema.safeParse(req.query);
+        if (!parsed.success) {
+            throw new ValidationFailedError(validationIssues(parsed.error));
+        }
+        const query = parsed.data;
+        const flashes = await flashService.list(query.subCategory);
         const response = apiSuccessResponseSchema(flashListSchema).parse({
             success: true,
             data: flashes,

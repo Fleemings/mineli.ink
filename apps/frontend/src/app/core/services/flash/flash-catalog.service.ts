@@ -5,32 +5,31 @@ import { environment } from '../../../../environments/environment';
 import { ApiSuccessResponse, Flash } from '../../api/openapi.types';
 import { MOCK_FLASHES } from './flash-catalog.mocks';
 import { LoggerService } from '../logger/logger.service';
+import { mediaImageUrl } from './media-image-url';
 
-type FlashTheme = 'Botanica' | 'Criaturas' | 'borboletas' | 'Oceano';
 @Injectable({
   providedIn: 'root'
 })
 export class FlashCatalogService {
   private readonly http = inject(HttpClient);
   private readonly logger = inject(LoggerService);
-  private readonly mediaBaseUrl = this.resolveMediaBaseUrl(environment.apiUrl);
 
-  async list(theme?: FlashTheme): Promise<Flash[]> {
+  async list(subCategory?: string): Promise<Flash[]> {
     if (environment.enableMockData) {
-      if (!theme) {
+      if (!subCategory) {
         return [...MOCK_FLASHES];
       }
 
-      const lowerTheme = theme.toLowerCase();
+      const lowerSubCategory = subCategory.toLowerCase();
       return MOCK_FLASHES.filter(
         (item) =>
-          item.name.toLowerCase().includes(lowerTheme) ||
-          item.description?.toLowerCase().includes(lowerTheme)
+          item.name.toLowerCase().includes(lowerSubCategory) ||
+          item.description?.toLowerCase().includes(lowerSubCategory)
       );
     }
 
     try {
-      const query = theme ? `?theme=${encodeURIComponent(theme)}` : '';
+      const query = subCategory ? `?subCategory=${encodeURIComponent(subCategory)}` : '';
       const response = await firstValueFrom(
         this.http.get<ApiSuccessResponse<Flash[]>>(`${environment.apiUrl}/flashes${query}`)
       );
@@ -47,7 +46,7 @@ export class FlashCatalogService {
           id: flash.id,
           name: flash.name,
           description: flash.description,
-          imageUrls: imageUrls.map((image) => this.toBrowserSafeImageUrl(image)),
+          imageUrls: imageUrls.map((image) => mediaImageUrl(image, environment.apiUrl)),
           size: flash.size,
           price: flash.price,
           status: flash.status
@@ -59,37 +58,21 @@ export class FlashCatalogService {
     }
   }
 
-  private toBrowserSafeImageUrl(image: string): string {
-    const key = this.normalizeImageKey(image);
-    return `${this.mediaBaseUrl}/${key
-      .split('/')
-      .map((segment) => encodeURIComponent(segment))
-      .join('/')}`;
-  }
-
-  private normalizeImageKey(image: string): string {
-    const value = image.trim();
-    if (!value) {
-      throw new Error('Empty image key.');
+  async listSubCategories(): Promise<string[]> {
+    if (environment.enableMockData) {
+      return ['Botanica', 'Criaturas', 'borboletas', 'Oceano'];
     }
 
-    if (value.startsWith('flashes/')) {
-      return value;
-    }
-
-    if (value.startsWith('/api/media/')) {
-      return value.slice('/api/media/'.length);
-    }
-
-    throw new Error(`Invalid image key "${value}". Expected flashes/<filename>.`);
-  }
-
-  private resolveMediaBaseUrl(apiUrl: string): string {
     try {
-      const parsed = new URL(apiUrl);
-      return `${parsed.origin}/api/media`;
-    } catch {
-      return '/api/media';
+      const response = await firstValueFrom(
+        this.http.get<ApiSuccessResponse<string[]>>(`${environment.apiUrl}/flashes/sub-categories`)
+      );
+      return (response?.data ?? [])
+        .map((subCategory) => subCategory.trim())
+        .filter((subCategory) => subCategory.length > 0);
+    } catch (error) {
+      this.logger.error('Failed to load flash subcategories from backend.', error);
+      return [];
     }
   }
 }

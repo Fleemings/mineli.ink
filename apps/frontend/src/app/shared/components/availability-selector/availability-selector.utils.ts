@@ -4,6 +4,7 @@ import {
   AvailabilityValidationErrorCode,
   AvailabilityWeekdayValue
 } from './availability-selector.model';
+import { hasFutureAvailabilityDate, hasValidAvailability } from '@mineli-ink/shared';
 
 export type AvailabilityMonthOption = { value: number; labelKey: string };
 export type AvailabilityWeekdayOption = { value: AvailabilityWeekdayValue; labelKey: string };
@@ -39,12 +40,9 @@ export const AVAILABILITY_DAY_PERIOD_OPTIONS: readonly AvailabilityDayPeriodOpti
 ];
 
 export function isMonthSelectableForYear(year: number, month: number, today: Date): boolean {
-  const currentYear = today.getFullYear();
-  if (year !== currentYear) {
-    return true;
-  }
-
-  return month >= today.getMonth() + 1;
+  return ALLOWED_AVAILABILITY_WEEKDAYS.some((weekday) =>
+    hasFutureAvailabilityDate(year, month, weekday, today)
+  );
 }
 
 export function hasRemainingDateForMonthWeekday(
@@ -53,19 +51,7 @@ export function hasRemainingDateForMonthWeekday(
   weekday: AvailabilityWeekdayValue,
   today: Date
 ): boolean {
-  const daysInMonth = new Date(year, month, 0).getDate();
-  for (let day = 1; day <= daysInMonth; day++) {
-    const candidate = new Date(year, month - 1, day);
-    if (
-      candidate.getFullYear() === year &&
-      candidate.getMonth() + 1 === month &&
-      candidate.getDay() === weekday &&
-      isFutureOrToday(candidate, today)
-    ) {
-      return true;
-    }
-  }
-  return false;
+  return hasFutureAvailabilityDate(year, month, weekday, today);
 }
 
 export function hasRemainingDateForAvailability(
@@ -89,36 +75,6 @@ export function hasRemainingDateForAvailability(
   return false;
 }
 
-function isFutureOrToday(candidate: Date, today: Date): boolean {
-  const candidateDate = new Date(
-    candidate.getFullYear(),
-    candidate.getMonth(),
-    candidate.getDate()
-  );
-  const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  return candidateDate.getTime() >= todayDate.getTime();
-}
-
-export function inferAvailabilityYear(
-  months: readonly number[],
-  weekdays: readonly AvailabilityWeekdayValue[],
-  today: Date,
-  yearsAhead = 2
-): number {
-  const yearCandidates = Array.from(
-    { length: yearsAhead + 1 },
-    (_, index) => today.getFullYear() + index
-  );
-
-  for (const year of yearCandidates) {
-    if (hasRemainingDateForAvailability(year, months, weekdays, today)) {
-      return year;
-    }
-  }
-
-  return today.getFullYear();
-}
-
 export function getAvailabilityValidationErrorCode(
   selection: AvailabilitySelection,
   today: Date
@@ -133,15 +89,12 @@ export function getAvailabilityValidationErrorCode(
     return 'dayPeriodsRequired';
   }
 
-  const inferredYear = inferAvailabilityYear(
+  return hasValidAvailability(
+    selection.availabilityYear,
     selection.availabilityMonths,
     selection.availabilityWeekdays,
     today
-  );
-  const hasAnyValidDate = selection.availabilityMonths.some((month) =>
-    selection.availabilityWeekdays.some((weekday) =>
-      hasRemainingDateForMonthWeekday(inferredYear, month, weekday, today)
-    )
-  );
-  return hasAnyValidDate ? null : 'noFutureDates';
+  )
+    ? null
+    : 'noFutureDates';
 }

@@ -10,31 +10,37 @@ datasource db {
 // Registered customers/admins. Supports both local (email+password) and
 // Google OAuth sign-up/login — see AuthService for the exact flows.
 model User {
-  id          String   @id @default(uuid())
-  name        String
-  email       String   @unique
+  id                  String               @id @default(uuid())
+  name                String
+  email               String               @unique
   // Nullable because accounts created via Google sign-in never set a password.
-  password    String?
+  password            String?
+  role                UserRole             @default(client)
   // Nullable + unique because local accounts don't have one until they link Google.
-  googleId    String?  @unique
-  phoneNumber String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  googleId            String?              @unique @map("google_id")
+  phoneNumber         String?              @map("phone_number")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  orders              ProductOrder[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("user")
 }
 
 // Configurable option lists surfaced on the public booking form
 // (e.g. approximate tattoo size choices). Not a record of actual
-// booking submissions — those are forwarded by email only, never persisted.
+// booking submissions — those are recorded separately in RequestAudit.
 model Booking {
   id        String   @id @default(uuid())
   type      String
   value     String
-  isActive  Boolean  @default(true)
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([type, isActive, sortOrder])
+  @@map("booking")
 }
 
 enum ProductStatus {
@@ -43,55 +49,117 @@ enum ProductStatus {
   sold
 }
 
-enum ProductCategory {
-  FLASH
-  PRINT
-  BANDEIRA
-  MADEIRA
+enum UserRole {
+  client
+  admin
+}
+
+enum ProductOrderIntent {
+  requested
+  purchased
 }
 
 model Product {
-  id          String          @id @default(uuid())
-  name        String
-  description String?
-  imageUrls   Json
-  size        String
-  price       Float
-  status      ProductStatus   @default(available)
-  category    ProductCategory @default(FLASH)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  productTags ProductTag[]
+  id                   String               @id @default(uuid())
+  name                 String
+  description          String?
+  imageUrls            Json                 @map("image_urls")
+  size                 String
+  price                Float
+  status               ProductStatus        @default(available)
+  categoryId           String               @map("category_id")
+  category             Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+  productSubCategories ProductSubCategory[]
+  orders               ProductOrder[]
+
+  @@index([categoryId])
+  @@map("product")
 }
 
-model Tag {
-  id         String       @id @default(uuid())
-  tagName    String       @map("tag_name")
-  createdAt  DateTime     @default(now()) @map("created_at")
-  updatedAt  DateTime     @updatedAt @map("updated_at")
-  productTags ProductTag[]
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  products  Product[]
 
-  @@unique([tagName])
-  @@map("tag")
+  @@map("category")
 }
 
-model ProductTag {
-  productId String  @map("product_id")
-  tagId     String  @map("tag_id")
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+model SubCategory {
+  id                   String               @id @default(uuid())
+  name                 String               @unique
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+  productSubCategories ProductSubCategory[]
 
-  @@id([productId, tagId])
-  @@index([tagId])
-  @@map("product_tag")
+  @@map("sub_category")
+}
+
+model ProductSubCategory {
+  productId     String      @map("product_id")
+  subCategoryId String      @map("sub_category_id")
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  subCategory   SubCategory @relation(fields: [subCategoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, subCategoryId])
+  @@index([subCategoryId])
+  @@map("product_sub_category")
+}
+
+model ProductOrder {
+  id        String             @id @default(uuid())
+  userId    String             @map("user_id")
+  productId String             @map("product_id")
+  intent    ProductOrderIntent @default(requested)
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("product_order")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_token")
 }
 
 model GooglePlacesUsage {
   month String @id
   count Int
+
+  @@map("google_places_usage")
 }
 
 model InstagramGalleryCache {
   id      String @id
   payload String
+
+  @@map("instagram_gallery_cache")
+}
+
+model RequestAudit {
+  id        String   @id @default(uuid())
+  type      String
+  status    String
+  message   Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("request_audit")
 }

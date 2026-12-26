@@ -10,12 +10,18 @@ import { httpErrorMiddleware } from './middleware';
 import { openApiSpec } from './openapi/spec';
 import { logger } from './utils/logger';
 import { instagramGalleryService } from './services/instagram-gallery/instagram-gallery.service';
+import { AppError, HTTP_STATUS } from './contracts';
+import { API_ERROR_CODES } from '@mineli-ink/shared';
+import { startRequestAuditCleanup } from './services/email/request-audit-retention';
+import { authOriginMiddleware } from './middleware/auth-origin.middleware';
 
 const app = express();
 const prisma = getPrismaClient();
+let stopAuditCleanup = () => {};
 
 app.use(helmet());
-app.use(cors({ origin: config.cors.origin }));
+app.use(cors({ origin: config.cors.origin, credentials: true }));
+app.use('/api', authOriginMiddleware);
 app.use(express.json());
 
 app.get('/health', (_req, res) => {
@@ -27,6 +33,9 @@ app.get('/api/openapi.json', (_req, res) => {
 });
 
 app.use('/api', routes);
+app.use('/api', (_req, _res, next) => {
+    next(new AppError(HTTP_STATUS.NOT_FOUND, 'Not found', API_ERROR_CODES.ROUTE_NOT_FOUND));
+});
 app.use(httpErrorMiddleware);
 
 async function bootstrap() {
@@ -45,6 +54,7 @@ async function bootstrap() {
         logger.info('Backend started', { port: config.port });
     });
 
+    stopAuditCleanup = startRequestAuditCleanup();
     await instagramGalleryService.ensureInitialized();
     instagramGalleryService.startWeeklySyncJob();
 }
@@ -52,12 +62,14 @@ async function bootstrap() {
 void bootstrap();
 
 process.on('SIGTERM', async () => {
+    stopAuditCleanup();
     instagramGalleryService.stopWeeklySyncJob();
     await prisma.$disconnect();
     process.exit(0);
 });
 
 process.on('SIGINT', async () => {
+    stopAuditCleanup();
     instagramGalleryService.stopWeeklySyncJob();
     await prisma.$disconnect();
     process.exit(0);

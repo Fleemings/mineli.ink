@@ -10,7 +10,9 @@
   </div>
 
   @if (galleryIsLoading()) {
-    <p class="landing-area__gallery-status">{{ 'landingArea.gallery.loading' | translate }}</p>
+    <p class="landing-area__gallery-status">
+      <app-loading-spinner labelKey="landingArea.gallery.loading" />
+    </p>
   } @else if (totalSlides() === 0) {
     <p class="landing-area__gallery-status">{{ 'landingArea.gallery.empty' | translate }}</p>
   } @else {

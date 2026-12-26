@@ -8,14 +8,16 @@ mineli-ink/
 │   ├── backend/       # Express + Prisma API
 │   │   ├── src/server.ts  # Entry point
 │   │   ├── package.json
-│   │   ├── Dockerfile    # Used by DigitalOcean App Platform
 │   │   └── src/openapi/spec.ts
-│   └── frontend/      # Angular 22 (deploys to Cloudflare Pages, no Dockerfile)
+│   └── frontend/      # Angular 22 + Cloudflare Worker deployment
 │       ├── src/
 │       ├── package.json
-│       └── angular.json
+│       ├── angular.json
+│       ├── worker.ts
+│       └── wrangler.jsonc
+├── libs/
+│   └── shared/        # Shared contracts and helpers
 ├── package.json       # Workspace root
-├── docker-compose.yml # Local-only: backend + SQLite (file-based)
 └── Makefile
 ```
 
@@ -23,7 +25,7 @@ mineli-ink/
 
 O root `package.json` define workspaces:
 ```json
-{ "workspaces": ["apps/*"] }
+{ "workspaces": ["libs/*", "apps/*"] }
 ```
 
 Comandos:
@@ -42,11 +44,13 @@ O contrato entre frontend e backend fica no endpoint `GET /api/openapi.json`, ge
 
 1. Criar pasta em `apps/nova-app/`
 2. Criar `package.json` com nome `@mineli-ink/nova-app`
-3. Adicionar service no `docker-compose.yml` (se necessário)
-4. Rodar `npm install` na raiz
+3. Rodar `npm install` na raiz
 
 ## Comunicação
 
 ```
-Frontend (4200) → Backend API (3000) → SQLite (local file / D1 in Cloudflare)
+Local: Frontend (4200) → Node Backend API (3000) → SQLite file
+Remote: Cloudflare Worker (frontend + API) → D1
 ```
+
+O desenvolvimento local usa apenas Node + SQLite, sem Docker ou emulação D1.

@@ -51,6 +51,10 @@ describe('Reviews', () => {
 
     expect(fixture.componentInstance).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.reviews__status')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[role="status"] .spinner-border')).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector('[role="status"] .visually-hidden').textContent.trim()
+    ).toBeTruthy();
   });
 
   it('renders empty state when there are no reviews', () => {

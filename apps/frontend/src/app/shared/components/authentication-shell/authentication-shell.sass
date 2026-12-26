@@ -1,0 +1,147 @@
+.auth-shell
+  position: relative
+  min-height: 100vh
+  display: grid
+  place-items: center
+  padding: 7rem 1rem 2rem
+  overflow: hidden
+  background: var(--color-page-background)
+
+.auth-shell__card
+  position: relative
+  z-index: 2
+  width: min(40rem, 100%)
+  border: 1px solid color-mix(in srgb, var(--color-border-muted) 50%, var(--color-transparent))
+  border-radius: 1.25rem
+  padding: 1.75rem
+  display: flex
+  flex-direction: column
+  gap: 1.1rem
+  box-shadow: 0 1.5rem 3rem var(--color-shadow-35)
+  backdrop-filter: blur(3rem)
+  color: var(--color-text-primary)
+
+.auth-shell__unicorn
+  z-index: 0
+
+.auth-shell__overlay
+  position: absolute
+  inset: 0
+  z-index: 1
+  background: radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--color-page-background) 5%, var(--color-transparent)) 0%, color-mix(in srgb, var(--color-page-background) 85%, var(--color-black)) 75%)
+  pointer-events: none
+
+.auth-shell__brand-mark
+  margin: 0 auto 0.25rem
+  padding: 0.55rem 0.95rem
+  font-weight: 700
+  letter-spacing: 0.04em
+  text-transform: uppercase
+  color: var(--color-white-ice)
+  font-size: clamp(1.9rem, 4vw, 2.4rem)
+
+.auth-shell__card h1
+  margin: 0
+  text-align: center
+  font-size: clamp(1.9rem, 4vw, 2.4rem)
+
+.auth-shell__subtitle
+  margin: 0
+  text-align: center
+  color: var(--color-text-primary)
+
+  a
+    color: var(--color-text-primary)
+    font-weight: 600
+    text-decoration: none
+
+    &:hover,
+    &:focus-visible
+      text-decoration: underline
+
+.auth-shell__form
+  display: flex
+  flex-direction: column
+  gap: 0.75rem
+
+.auth-shell__form input
+  border: 1px solid color-mix(in srgb, var(--color-border-muted) 48%, var(--color-transparent))
+  border-radius: 1rem
+  background: color-mix(in srgb, var(--color-control-background) 86%, var(--color-black))
+  color: var(--color-text-primary)
+  padding: 0.88rem 1rem
+  min-height: 3.2rem
+
+  &:focus-visible
+    outline: none
+    border-color: color-mix(in srgb, var(--color-accent) 70%, var(--color-white))
+    box-shadow: 0 0 0 0.14rem color-mix(in srgb, var(--color-accent) 28%, var(--color-transparent))
+
+.auth-shell__label
+  color: var(--color-text-secondary)
+  font-size: 0.95rem
+
+.auth-shell__label-row
+  display: flex
+  justify-content: space-between
+  align-items: center
+  gap: 0.5rem
+
+.auth-shell__form button
+  border: 0
+  border-radius: 1rem
+  background: var(--color-accent)
+  color: var(--color-text-on-accent)
+  padding: 0.95rem 0.8rem
+  font-weight: 600
+  margin-top: 0.35rem
+
+  &:disabled
+    opacity: 0.62
+
+.auth-shell__divider
+  display: flex
+  align-items: center
+  gap: 0.75rem
+  color: var(--color-text-secondary)
+
+.auth-shell__divider::before,
+.auth-shell__divider::after
+  content: ''
+  height: 1px
+  flex: 1
+  background: color-mix(in srgb, var(--color-border-muted) 45%, var(--color-transparent))
+
+.auth-shell__error
+  margin: 0
+  color: var(--color-feedback-danger)
+  text-align: center
+  font-weight: 500
+
+.auth-shell__success
+  margin: 0
+  color: var(--color-text-secondary)
+  text-align: center
+
+.auth-shell__inline-link
+  color: var(--color-text-primary)
+  text-decoration: none
+  font-size: 0.95rem
+  font-weight: 600
+
+  &:hover,
+  &:focus-visible
+    text-decoration: underline
+
+.auth-shell__terms
+  margin: 0.25rem 0 0
+  color: var(--color-text-secondary)
+  text-align: center
+  font-size: 0.95rem
+
+@media (max-width: 40rem)
+  .auth-shell
+    padding-top: 6rem
+
+  .auth-shell__card
+    padding: 1.4rem

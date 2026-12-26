@@ -14,7 +14,7 @@ describe('GooglePlacesUsageStore', () => {
         directory = mkdtempSync(join(tmpdir(), 'google-usage-test-'));
         client = new PrismaClient({ datasourceUrl: `file:${join(directory, 'test.db')}` });
         setPrismaClient(client);
-        await client.$executeRaw`CREATE TABLE "GooglePlacesUsage" ("month" TEXT PRIMARY KEY, "count" INTEGER NOT NULL)`;
+        await client.$executeRaw`CREATE TABLE "google_places_usage" ("month" TEXT PRIMARY KEY, "count" INTEGER NOT NULL)`;
     });
 
     afterEach(async () => {
@@ -31,7 +31,7 @@ describe('GooglePlacesUsageStore', () => {
     });
 
     it('surfaces database errors instead of allowing an uncounted request', async () => {
-        await client.$executeRaw`DROP TABLE "GooglePlacesUsage"`;
+        await client.$executeRaw`DROP TABLE "google_places_usage"`;
         await expect(store.consume('2026-12', 1, 3)).rejects.toThrow();
     });
 });

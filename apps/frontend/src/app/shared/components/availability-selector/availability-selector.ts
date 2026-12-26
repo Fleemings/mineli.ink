@@ -1,12 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   HostListener,
+  PLATFORM_ID,
   computed,
+  inject,
   input,
   output,
   signal
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import {
   AvailabilityDayPeriodValue,
@@ -22,7 +27,7 @@ import {
   AVAILABILITY_WEEKDAY_OPTIONS,
   getAvailabilityValidationErrorCode,
   hasRemainingDateForMonthWeekday,
-  inferAvailabilityYear
+  isMonthSelectableForYear
 } from './availability-selector.utils';
 
 const DEFAULT_LABEL_KEYS: AvailabilityFieldLabelKeys = {
@@ -40,21 +45,54 @@ const DEFAULT_LABEL_KEYS: AvailabilityFieldLabelKeys = {
   styleUrl: './availability-selector.sass'
 })
 export class AvailabilitySelector {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+
   readonly value = input.required<AvailabilitySelection>();
   readonly labels = input<AvailabilityFieldLabelKeys>(DEFAULT_LABEL_KEYS);
   readonly hintKey = input('booking.form.hints.availabilityMultiSelect');
   readonly placeholderKey = input('shared.availabilitySelector.placeholder');
   readonly selectAllLabelKey = input('booking.form.options.selectAll');
   readonly errorsPrefix = input('booking.form.errors.availability');
-  readonly today = input(new Date());
+  private readonly clock = signal(new Date());
+  readonly today = input<Date | null>(null);
 
   readonly valueChange = output<AvailabilitySelection>();
 
   protected readonly monthOptions = AVAILABILITY_MONTH_OPTIONS;
+  protected readonly selectableMonths = computed(() =>
+    this.monthOptions.filter((month) =>
+      isMonthSelectableForYear(this.currentDate().getUTCFullYear(), month.value, this.currentDate())
+    )
+  );
   protected readonly weekdayOptions = AVAILABILITY_WEEKDAY_OPTIONS;
   protected readonly dayPeriodOptions = AVAILABILITY_DAY_PERIOD_OPTIONS;
   protected readonly openDropdown = signal<AvailabilityDropdown | null>(null);
   protected readonly touched = signal(false);
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      let timer: ReturnType<typeof setTimeout>;
+      const schedule = () => {
+        const now = new Date();
+        const nextDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+        timer = setTimeout(
+          () => {
+            this.clock.set(new Date());
+            this.emitValue({});
+            schedule();
+          },
+          nextDay - now.getTime() + 50
+        );
+      };
+      schedule();
+      this.destroyRef.onDestroy(() => clearTimeout(timer));
+    }
+  }
+
+  private currentDate(): Date {
+    return this.today() ?? this.clock();
+  }
   protected readonly selectedMonthLabelKeys = computed(() =>
     this.monthOptions
       .filter((option) => this.value().availabilityMonths.includes(option.value))
@@ -71,11 +109,14 @@ export class AvailabilitySelector {
       .map((option) => option.labelKey)
   );
   protected readonly errorMessageKey = computed(() => {
+    if (this.selectableMonths().length === 0) {
+      return `${this.errorsPrefix()}.noFutureDates`;
+    }
     if (!this.touched()) {
       return null;
     }
 
-    const errorCode = getAvailabilityValidationErrorCode(this.value(), this.today());
+    const errorCode = getAvailabilityValidationErrorCode(this.value(), this.currentDate());
     return errorCode ? `${this.errorsPrefix()}.${errorCode}` : null;
   });
 
@@ -89,7 +130,7 @@ export class AvailabilitySelector {
   }
 
   hasError(): boolean {
-    return getAvailabilityValidationErrorCode(this.value(), this.today()) !== null;
+    return getAvailabilityValidationErrorCode(this.value(), this.today() ?? new Date()) !== null;
   }
 
   protected toggleDropdown(dropdown: AvailabilityDropdown): void {
@@ -113,24 +154,35 @@ export class AvailabilitySelector {
   }
 
   protected isWeekdayDisabled(weekday: AvailabilityWeekdayValue): boolean {
-    const months = this.value().availabilityMonths;
-    if (months.length === 0) {
-      return false;
-    }
-
-    const year = inferAvailabilityYear(
-      months,
-      this.value().availabilityWeekdays.length > 0 ? this.value().availabilityWeekdays : [weekday],
-      this.today()
-    );
-
+    const months = this.value().availabilityMonths.length
+      ? this.value().availabilityMonths
+      : this.selectableMonths().map((option) => option.value);
+    const year = this.currentDate().getUTCFullYear();
     return !months.some((month) =>
-      hasRemainingDateForMonthWeekday(year, month, weekday, this.today())
+      hasRemainingDateForMonthWeekday(year, month, weekday, this.currentDate())
+    );
+  }
+
+  protected isMonthDisabled(month: number): boolean {
+    const weekdays = this.value().availabilityWeekdays;
+    return (
+      weekdays.length > 0 &&
+      !weekdays.some((weekday) =>
+        hasRemainingDateForMonthWeekday(
+          this.currentDate().getUTCFullYear(),
+          month,
+          weekday,
+          this.currentDate()
+        )
+      )
     );
   }
 
   protected isAllMonthsSelected(): boolean {
-    return this.value().availabilityMonths.length === this.monthOptions.length;
+    const months = this.getSelectableMonths();
+    return (
+      months.length > 0 && months.every((month) => this.value().availabilityMonths.includes(month))
+    );
   }
 
   protected isAllWeekdaysSelected(): boolean {
@@ -203,7 +255,7 @@ export class AvailabilitySelector {
     this.toggleAllSelection(
       'months',
       this.isAllMonthsSelected(),
-      this.monthOptions.map((option) => option.value),
+      this.getSelectableMonths(),
       event
     );
   }
@@ -235,6 +287,27 @@ export class AvailabilitySelector {
     this.openDropdown.set(null);
   }
 
+  @HostListener('window:focus')
+  protected onWindowFocus(): void {
+    if (this.today()) return;
+    const now = new Date();
+    const previous = this.clock();
+    this.clock.set(now);
+    if (now.toISOString().slice(0, 10) !== previous.toISOString().slice(0, 10)) {
+      this.emitValue({});
+    }
+  }
+
+  @HostListener('focusout', ['$event'])
+  protected onFocusOut(event: FocusEvent): void {
+    const nextTarget = event.relatedTarget;
+    if (nextTarget instanceof Node && this.elementRef.nativeElement.contains(nextTarget)) {
+      return;
+    }
+
+    this.openDropdown.set(null);
+  }
+
   private emitValue(
     partial: Partial<
       Pick<
@@ -243,10 +316,28 @@ export class AvailabilitySelector {
       >
     >
   ): void {
-    this.valueChange.emit({
+    const today = this.today() ?? new Date();
+    const next = {
       ...this.value(),
-      ...partial
-    });
+      ...partial,
+      availabilityYear: today.getUTCFullYear()
+    };
+    const months = next.availabilityMonths.filter(
+      (month) =>
+        isMonthSelectableForYear(next.availabilityYear, month, today) &&
+        (next.availabilityWeekdays.length === 0 ||
+          next.availabilityWeekdays.some((weekday) =>
+            hasRemainingDateForMonthWeekday(next.availabilityYear, month, weekday, today)
+          ))
+    );
+    const weekdays = next.availabilityWeekdays.filter(
+      (weekday) =>
+        months.length === 0 ||
+        months.some((month) =>
+          hasRemainingDateForMonthWeekday(next.availabilityYear, month, weekday, today)
+        )
+    );
+    this.valueChange.emit({ ...next, availabilityMonths: months, availabilityWeekdays: weekdays });
   }
 
   private consumePointerEvent(event: Event): void {
@@ -254,10 +345,16 @@ export class AvailabilitySelector {
     event.stopPropagation();
   }
 
-  private getSelectableWeekdays(): AvailabilityWeekdayValue[] {
+  protected getSelectableWeekdays(): AvailabilityWeekdayValue[] {
     return this.weekdayOptions
       .filter((weekday) => !this.isWeekdayDisabled(weekday.value))
       .map((weekday) => weekday.value);
+  }
+
+  protected getSelectableMonths(): number[] {
+    return this.selectableMonths()
+      .filter((month) => !this.isMonthDisabled(month.value))
+      .map((month) => month.value);
   }
 
   private emitSelection(
