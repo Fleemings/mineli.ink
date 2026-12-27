@@ -19,7 +19,7 @@ const app = express();
 const prisma = getPrismaClient();
 let stopAuditCleanup = () => {};
 
-app.use(helmet());
+app.use(helmet({ crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' } }));
 app.use(cors({ origin: config.cors.origin, credentials: true }));
 app.use('/api', authOriginMiddleware);
 app.use(express.json());

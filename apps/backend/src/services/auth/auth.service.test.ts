@@ -3,6 +3,8 @@ import crypto from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { AuthService } from './auth.service';
 import { setRuntimeEnv } from '../../config';
+import { LoginTicket } from 'google-auth-library';
+import type { IUserRepository } from '../../repositories/user.repository';
 import { ConflictError, ERROR_MESSAGES, HTTP_STATUS, UnauthorizedError } from '../../contracts';
 
 describe('AuthService', () => {
@@ -88,7 +90,9 @@ describe('AuthService', () => {
             updatePassword: jest.fn(),
         } as any;
 
-        const service = new AuthService(repo, makeDb(), { send: jest.fn() } as any);
+        const db = makeDb();
+        db.$transaction = jest.fn().mockRejectedValue(new Error('D1 does not support interactive transactions'));
+        const service = new AuthService(repo, db, { send: jest.fn() } as any);
         const result = await service.register({
             name: 'Jane Doe',
             email: 'JANE@EXAMPLE.COM',
@@ -100,8 +104,32 @@ describe('AuthService', () => {
         expect(result.user.email).toBe('jane@example.com');
         expect(result.user.role).toBe('client');
         expect(result.token).toBeTruthy();
+        expect(db.$transaction).not.toHaveBeenCalled();
     });
 
+    it.each(['create', 'link', 'existing'] as const)('supports Google %s without an interactive transaction', async (flow) => {
+        jest.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockResolvedValue(new LoginTicket('', {
+            iss: 'https://accounts.google.com', aud: 'test-google-client-id', sub: 'google-1',
+            iat: 1, exp: 2, email: 'jane@example.com', name: 'Jane',
+        }));
+        const user = makeUser({ googleId: 'google-1' });
+        const repo: IUserRepository = {
+            findByEmail: jest.fn().mockResolvedValue(flow === 'create' ? null : { ...user, googleId: flow === 'link' ? null : 'google-1' }),
+            findById: jest.fn(),
+            createLocal: jest.fn(),
+            createGoogle: jest.fn().mockResolvedValue(user),
+            updateGoogleId: jest.fn().mockResolvedValue(user),
+            updatePassword: jest.fn(),
+        };
+        const db = makeDb();
+        db.$transaction = jest.fn().mockRejectedValue(new Error('D1 does not support interactive transactions'));
+        const result = await new AuthService(repo, db).googleLogin({ idToken: 'google-token' });
+        expect(result.user.email).toBe('jane@example.com');
+        expect(result.token).toBeTruthy();
+        expect(db.$transaction).not.toHaveBeenCalled();
+        expect(repo.createGoogle).toHaveBeenCalledTimes(flow === 'create' ? 1 : 0);
+        expect(repo.updateGoogleId).toHaveBeenCalledTimes(flow === 'link' ? 1 : 0);
+    });
     it('throws conflict when registering an existing email', async () => {
         const repo = {
             findByEmail: jest.fn().mockResolvedValue(makeUser()),

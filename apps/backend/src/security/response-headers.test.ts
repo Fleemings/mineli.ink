@@ -15,6 +15,7 @@ describe('withSecurityHeaders', () => {
         expect(response.headers.get('set-cookie')).toBe('mineli_session=test; HttpOnly; Secure');
         expect(response.headers.get('x-content-type-options')).toBe('nosniff');
         expect(response.headers.get('x-frame-options')).toBe('DENY');
+        expect(response.headers.get('cross-origin-opener-policy')).toBe('same-origin-allow-popups');
         expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
         expect(response.headers.get('permissions-policy')).toBe('camera=(), geolocation=(), microphone=()');
         expect(response.headers.get('strict-transport-security')).toBe('max-age=31536000');

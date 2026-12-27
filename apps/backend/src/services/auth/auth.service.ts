@@ -54,22 +54,20 @@ export class AuthService {
         const normalizedEmail = input.email.toLowerCase();
 
         try {
-            return await this.db.$transaction(async (tx) => {
-                const existing = await this.userRepository.findByEmail(tx, normalizedEmail);
-                if (existing) {
-                    throw new ConflictError(ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED, API_ERROR_CODES.EMAIL_ALREADY_REGISTERED);
-                }
+            const existing = await this.userRepository.findByEmail(this.db, normalizedEmail);
+            if (existing) {
+                throw new ConflictError(ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED, API_ERROR_CODES.EMAIL_ALREADY_REGISTERED);
+            }
 
-                const hashedPassword = await bcrypt.hash(input.password, config.bcrypt.rounds);
-                const user = await this.userRepository.createLocal(tx, {
-                    name: input.name,
-                    email: normalizedEmail,
-                    password: hashedPassword,
-                    phoneNumber: input.phoneNumber,
-                });
-
-                return this.buildAuthResponse(user);
+            const hashedPassword = await bcrypt.hash(input.password, config.bcrypt.rounds);
+            const user = await this.userRepository.createLocal(this.db, {
+                name: input.name,
+                email: normalizedEmail,
+                password: hashedPassword,
+                phoneNumber: input.phoneNumber,
             });
+
+            return this.buildAuthResponse(user);
         } catch (err) {
             this.rethrowKnownConflict(err);
         }
@@ -104,25 +102,23 @@ export class AuthService {
         const normalizedEmail = payload.email.toLowerCase();
 
         try {
-            return await this.db.$transaction(async (tx) => {
-                const existing = await this.userRepository.findByEmail(tx, normalizedEmail);
+            const existing = await this.userRepository.findByEmail(this.db, normalizedEmail);
 
-                if (!existing) {
-                    const createdUser = await this.userRepository.createGoogle(tx, {
-                        name: payload.name || normalizedEmail.split('@')[0],
-                        email: normalizedEmail,
-                        googleId: payload.sub,
-                    });
-                    return this.buildAuthResponse(createdUser);
-                }
+            if (!existing) {
+                const createdUser = await this.userRepository.createGoogle(this.db, {
+                    name: payload.name || normalizedEmail.split('@')[0],
+                    email: normalizedEmail,
+                    googleId: payload.sub,
+                });
+                return this.buildAuthResponse(createdUser);
+            }
 
-                if (!existing.googleId) {
-                    const updatedUser = await this.userRepository.updateGoogleId(tx, existing.id, payload.sub);
-                    return this.buildAuthResponse(updatedUser);
-                }
+            if (!existing.googleId) {
+                const updatedUser = await this.userRepository.updateGoogleId(this.db, existing.id, payload.sub);
+                return this.buildAuthResponse(updatedUser);
+            }
 
-                return this.buildAuthResponse(existing);
-            });
+            return this.buildAuthResponse(existing);
         } catch (err) {
             this.rethrowKnownConflict(err);
         }
