@@ -26,11 +26,22 @@ for the empty-database requirement and rollback instructions.
 - `GOOGLE_CLIENT_ID`
 - `RESEND_API_KEY`
 - `RESEND_FROM_EMAIL`
+- `BOOKING_RECIPIENT_EMAIL`
 - `R2_BASE_URL`
 - `PHOTO_GALLERY_API_KEY` (optional, only if Instagram sync is enabled)
 
-`RESEND_FROM_EMAIL` must be a sender from a verified Resend domain. There is no
-default sender.
+`RESEND_FROM_EMAIL` must be a sender from a verified Resend domain.
+Set `BOOKING_RECIPIENT_EMAIL` to the mailbox receiving booking requests, separately
+for each environment, before deploying. It has no default: without it, bookings
+return `503 EMAIL_UNAVAILABLE`. Replies go to the customer's email. Flash requests
+continue to be sent to `RESEND_FROM_EMAIL`.
+
+For example, configure the dev recipient without putting it in the repository:
+
+```bash
+cd apps/frontend
+npx wrangler secret put BOOKING_RECIPIENT_EMAIL --env dev
+```
 
 Configure the Google OAuth Client ID as a Worker secret separately for each
 environment (run from `apps/frontend`):

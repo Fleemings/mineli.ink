@@ -22,6 +22,7 @@ export class AuditedEmailService {
             const providerError = error instanceof EmailProviderError
                 ? { status: error.status, code: error.code, message: error.message }
                 : { status: null, code: 'transport_error', message: 'Email transport failed or timed out.' };
+            logger.error('Failed to send request email', { type, auditId: id, code: providerError.code, status: providerError.status });
             try {
                 await this.repository.update(id, 'failed', { ...message, providerError });
             } catch {

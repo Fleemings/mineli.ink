@@ -131,11 +131,23 @@ transação: um envio concluído é reutilizado ao tentar salvar novamente na me
 sessão, mas abandonar uma tentativa ou alterar ficheiros/categoria pode deixar
 objetos órfãos que exigem revisão operacional.
 
+No Worker, o upload usa diretamente o binding `MINELI_MEDIA`, sem precisar de
+`R2_ORIGIN_URL`. O backend Node mantém o envio HTTP configurado por essa URL.
+Falhas de armazenamento são registradas com a chave do objeto e a causa, sem
+incluir cookies, tokens ou o conteúdo do ficheiro. No D1, criação e edição de
+produtos e suas subcategorias são persistidas atomicamente com `D1Database.batch`,
+sem transações interativas do Prisma.
+
 O registro e o login Google usam consultas e uma única escrita atômica, sem
 transações interativas, que não são suportadas pelo D1. A restrição de email
 único continua protegendo criações concorrentes. O header
 `Cross-Origin-Opener-Policy: same-origin-allow-popups` permite a comunicação com
 o popup do Google Identity Services.
+
+As rotas com restrição de perfil consultam o perfil atual no banco depois de
+validar a sessão. Alterações de `client` para `admin` (ou o inverso) passam a valer
+nas próximas requisições, sem depender do perfil gravado anteriormente no JWT.
+Uma sessão de um usuário removido não pode acessar essas rotas.
 
 Novas categorias e subcategorias são informadas no formulário e processadas
 somente ao salvar um produto válido. A subcategoria é criada na transação do
@@ -144,6 +156,11 @@ salvamento posterior falhar. Na mesma sessão, uma nova tentativa reutiliza a
 categoria já criada.
 
 ### Disponibilidade e auditoria de pedidos
+
+No seletor de disponibilidade, clicar no nome ou em qualquer ponto da linha da
+opção alterna o checkbox. Opções desabilitadas continuam sem aceitar seleção.
+O modal de pedido de flash usa largura máxima de 60rem no desktop para acomodar
+os três seletores lado a lado; o layout mobile permanece inalterado.
 
 Os pedidos de orçamento (`POST /api/booking/submit`, multipart) e de flash
 (`POST /api/flashes/{id}/request`, JSON) exigem `availabilityYear`,
@@ -179,6 +196,25 @@ e não podem ser recuperados da auditoria. O banco e os backups podem conter
 dados sensíveis, pelo que devem seguir a política de privacidade aplicável.
 Por segurança, erros do Resend preservam o status e códigos reconhecidos com
 uma descrição segura; o texto livre retornado pelo provedor não é armazenado.
+Falhas de envio também geram o log `Failed to send request email`, com o id da
+auditoria, o código e o status do provedor, sem dados do cliente ou credenciais.
+Para investigar um `503 EMAIL_UNAVAILABLE`, consulte apenas o diagnóstico:
+
+```sql
+SELECT id, json_extract(message, '$.providerError') AS provider_error
+FROM request_audit
+WHERE type = 'booking' AND status = 'failed'
+ORDER BY created_at DESC LIMIT 1;
+```
+
+`not_configured` indica ausência de `BOOKING_RECIPIENT_EMAIL`, `RESEND_API_KEY`
+ou `RESEND_FROM_EMAIL` no ambiente do Worker; `invalid_recipient` indica um
+destinatário de orçamento inválido. Para rejeições do Resend, verifique o código/status retornado,
+as permissões da chave e se o domínio do remetente está verificado no provedor.
+`transport_error` indica falha de transporte ou uma exceção inesperada durante
+a preparação/envio do email. Se a auditoria inicial falhar, o envio não ocorre;
+nesse caso, procure o log `Failed to create request audit` e verifique o D1.
+
 Os registos são apagados após 90 dias: no Node, no arranque e diariamente; no
 Worker, no cron diário. A limpeza depende da disponibilidade do serviço e do
 banco. Monitore os logs de falha de limpeza e de atualização da auditoria.
@@ -310,6 +346,7 @@ Configure `apps/backend/.env` a partir de `apps/backend/.env.example`.
 | `JWT_EXPIRATION` | Expiração do token JWT | obrigatório |
 | `RESEND_API_KEY` | Chave da API Resend | obrigatório para envio de email |
 | `RESEND_FROM_EMAIL` | Remetente de um domínio verificado no Resend | obrigatório para envio de email |
+| `BOOKING_RECIPIENT_EMAIL` | Caixa que recebe os pedidos de orçamento | obrigatório para orçamento |
 | `GOOGLE_CLIENT_ID` | Client ID OAuth Google | obrigatório para login Google |
 | `BCRYPT_ROUNDS` | Custo do hash da senha | 10 |
 | `R2_BASE_URL` | Path público de mídia retornado pelas APIs (recomendado: `/api/media`) | `/api/media` |
@@ -322,6 +359,13 @@ Não há remetente padrão: configure um endereço de domínio verificado antes 
 enviar emails. Sem chave ou remetente configurado, os pedidos
 de orçamento e flash retornam `503 EMAIL_UNAVAILABLE`; a recuperação de senha
 retorna o erro próprio de indisponibilidade.
+
+Configure `BOOKING_RECIPIENT_EMAIL` separadamente em cada ambiente antes do
+deploy, ou os novos pedidos de orçamento retornarão `503 EMAIL_UNAVAILABLE`.
+O destinatário pode ser Gmail e não precisa ser o remetente verificado; as
+respostas seguem para o email do cliente. Pedidos de flash continuam sendo
+enviados para `RESEND_FROM_EMAIL`. Consulte o README para configurar o secret
+do Worker de desenvolvimento.
 
 Configure `GOOGLE_CLIENT_ID` como secret no Worker de produção e no Worker de
 dev separadamente, conforme os comandos do README. Em desenvolvimento Node,
@@ -395,6 +439,15 @@ npm run format      # Apenas formatar
 
 **Ver logs do backend local:**
 Os logs aparecem no terminal em que `npm run dev` está sendo executado.
+
+**Ver logs do Worker no Cloudflare:**
+Após o deploy, acesse **Workers & Pages → Worker → Observability** e selecione
+`minelisilva-dev` ou `minelisilva`. O Wrangler habilita Workers Logs nos dois
+ambientes, com amostragem de 100% e remoção das query strings das URLs. Logs
+personalizados ainda devem evitar dados sensíveis. A retenção e os custos
+dependem do plano e do volume; ajuste a amostragem se necessário. Traces não
+estão habilitados no dev; em produção, os traces estão habilitados com amostragem
+de 100%.
 
 **Rebuild do backend sem remover dados:**
 ```bash

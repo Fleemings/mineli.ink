@@ -139,6 +139,10 @@
   padding: 0.48rem 0.6rem
   font-size: 0.8rem
   color: var(--color-text-primary)
+  cursor: pointer
+
+  &:has(input:disabled)
+    cursor: not-allowed
 
 .availability-selector__multi-select-all
   font-weight: 600

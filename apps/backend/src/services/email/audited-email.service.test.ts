@@ -1,6 +1,7 @@
 import { AuditedEmailService } from './audited-email.service';
 import { EmailProviderError, EmailService } from './email.service';
 import { RequestAuditRepository } from '../../repositories/request-audit.repository';
+import { logger } from '../../utils/logger';
 
 describe('AuditedEmailService', () => {
     let repository: jest.Mocked<RequestAuditRepository>;
@@ -9,6 +10,7 @@ describe('AuditedEmailService', () => {
     const email = { to: 'studio@example.com', subject: 'Request', html: 'Hello' };
 
     beforeEach(() => {
+        jest.spyOn(logger, 'error').mockImplementation(() => undefined);
         repository = {
             create: jest.fn().mockResolvedValue('audit-1'),
             update: jest.fn().mockResolvedValue(undefined),
@@ -16,6 +18,8 @@ describe('AuditedEmailService', () => {
         };
         mailer = { send: jest.fn().mockResolvedValue(undefined) };
     });
+
+    afterEach(() => jest.restoreAllMocks());
 
     it('saves pending before sending and marks acceptance as sent', async () => {
         await new AuditedEmailService(repository).send('booking', snapshot, () => email, mailer);
@@ -39,12 +43,16 @@ describe('AuditedEmailService', () => {
             ...snapshot,
             providerError: { status: 429, code: 'rate_limit_exceeded', message: 'Email provider rejected the request.' },
         });
+        expect(logger.error).toHaveBeenCalledWith('Failed to send request email', {
+            type: 'booking', auditId: 'audit-1', code: 'rate_limit_exceeded', status: 429,
+        });
     });
 
     it('does not expose unexpected transport errors', async () => {
         mailer.send.mockRejectedValue(new Error('secret customer@example.com'));
         await expect(new AuditedEmailService(repository).send('booking', snapshot, () => email, mailer)).rejects.toThrow();
         expect(JSON.stringify(repository.update.mock.calls)).not.toContain('secret');
+        expect(JSON.stringify(jest.mocked(logger.error).mock.calls)).not.toContain('secret');
     });
 
     it('returns success if storage fails after provider acceptance', async () => {

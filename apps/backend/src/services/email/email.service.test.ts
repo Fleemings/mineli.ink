@@ -12,7 +12,7 @@ describe('ResendEmailService', () => {
     afterEach(() => setRuntimeEnv(null));
 
     it('throws when API key is missing', async () => {
-        const service = new ResendEmailService(undefined, 'sender@example.com');
+        const service = new ResendEmailService(undefined, 'hello@dev.minelisilva.com');
 
         await expect(
             service.send({
@@ -28,7 +28,7 @@ describe('ResendEmailService', () => {
             ok: true,
         });
 
-        const service = new ResendEmailService('api-key', 'sender@example.com');
+        const service = new ResendEmailService('api-key', 'hello@dev.minelisilva.com');
         await service.send({
             to: 'artist@example.com',
             subject: 'Novo pedido',
@@ -50,7 +50,7 @@ describe('ResendEmailService', () => {
         expect(options.headers.Authorization).toBe('Bearer api-key');
 
         const parsed = JSON.parse(options.body);
-        expect(parsed.from).toBe('sender@example.com');
+        expect(parsed.from).toBe('hello@dev.minelisilva.com');
         expect(parsed.to).toBe('artist@example.com');
         expect(parsed.reply_to).toBe('client@example.com');
         expect(parsed.attachments).toEqual([
@@ -78,7 +78,7 @@ describe('ResendEmailService', () => {
             json: async () => ({ name: 'invalid_api_key', message: 'secret from provider' }),
         });
 
-        const service = new ResendEmailService('api-key', 'sender@example.com');
+        const service = new ResendEmailService('api-key', 'hello@dev.minelisilva.com');
 
         await expect(
             service.send({
@@ -91,16 +91,16 @@ describe('ResendEmailService', () => {
 
     it('reads runtime credentials at send time', async () => {
         const service = new ResendEmailService();
-        setRuntimeEnv({ RESEND_API_KEY: 'runtime-key', RESEND_FROM_EMAIL: 'runtime@example.com' });
+        setRuntimeEnv({ RESEND_API_KEY: 'runtime-key', RESEND_FROM_EMAIL: 'hello@minelisilva.com' });
         fetchMock.mockResolvedValue({ ok: true });
         await service.send({ to: 'artist@example.com', subject: 'Test', html: 'Hello' });
         expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer runtime-key');
-        expect(JSON.parse(fetchMock.mock.calls[0][1].body).from).toBe('runtime@example.com');
+        expect(JSON.parse(fetchMock.mock.calls[0][1].body).from).toBe('hello@minelisilva.com');
     });
 
     it('retains the HTTP status when the provider error body cannot be read', async () => {
         fetchMock.mockResolvedValue({ ok: false, status: 503, json: async () => { throw new Error('unreadable'); } });
-        const service = new ResendEmailService('api-key', 'sender@example.com');
+        const service = new ResendEmailService('api-key', 'hello@dev.minelisilva.com');
         await expect(service.send({ to: 'artist@example.com', subject: 'Test', html: 'Hello' }))
             .rejects.toMatchObject({ status: 503, code: 'provider_rejected' });
     });

@@ -141,6 +141,12 @@ export class AvailabilitySelector {
     return this.openDropdown() === dropdown;
   }
 
+  protected onOptionsPointerDown(event: PointerEvent): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      event.preventDefault();
+    }
+  }
+
   protected isMonthSelected(month: number): boolean {
     return this.value().availabilityMonths.includes(month);
   }
@@ -301,7 +307,11 @@ export class AvailabilitySelector {
   @HostListener('focusout', ['$event'])
   protected onFocusOut(event: FocusEvent): void {
     const nextTarget = event.relatedTarget;
-    if (nextTarget instanceof Node && this.elementRef.nativeElement.contains(nextTarget)) {
+    // A label click can blur the trigger before activating its checkbox.
+    if (
+      nextTarget === null ||
+      (nextTarget instanceof Node && this.elementRef.nativeElement.contains(nextTarget))
+    ) {
       return;
     }
 

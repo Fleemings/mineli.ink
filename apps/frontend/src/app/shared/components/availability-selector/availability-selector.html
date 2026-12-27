@@ -43,7 +43,10 @@
           </span>
         </div>
         @if (isDropdownOpen('months')) {
-          <div class="availability-selector__multi-options">
+          <div
+            class="availability-selector__multi-options"
+            (pointerdown)="onOptionsPointerDown($event)"
+          >
             <label
               class="availability-selector__multi-select-all"
               (click)="toggleAllMonths($event)"
@@ -120,7 +123,10 @@
           </span>
         </div>
         @if (isDropdownOpen('weekdays')) {
-          <div class="availability-selector__multi-options">
+          <div
+            class="availability-selector__multi-options"
+            (pointerdown)="onOptionsPointerDown($event)"
+          >
             <label
               class="availability-selector__multi-select-all"
               (click)="toggleAllWeekdays($event)"
@@ -197,7 +203,10 @@
           </span>
         </div>
         @if (isDropdownOpen('dayPeriods')) {
-          <div class="availability-selector__multi-options">
+          <div
+            class="availability-selector__multi-options"
+            (pointerdown)="onOptionsPointerDown($event)"
+          >
             <label
               class="availability-selector__multi-select-all"
               (click)="toggleAllDayPeriods($event)"
