@@ -131,6 +131,12 @@ transação: um envio concluído é reutilizado ao tentar salvar novamente na me
 sessão, mas abandonar uma tentativa ou alterar ficheiros/categoria pode deixar
 objetos órfãos que exigem revisão operacional.
 
+O registro e o login Google usam consultas e uma única escrita atômica, sem
+transações interativas, que não são suportadas pelo D1. A restrição de email
+único continua protegendo criações concorrentes. O header
+`Cross-Origin-Opener-Policy: same-origin-allow-popups` permite a comunicação com
+o popup do Google Identity Services.
+
 Novas categorias e subcategorias são informadas no formulário e processadas
 somente ao salvar um produto válido. A subcategoria é criada na transação do
 produto; a categoria usa uma operação separada e pode permanecer criada se o

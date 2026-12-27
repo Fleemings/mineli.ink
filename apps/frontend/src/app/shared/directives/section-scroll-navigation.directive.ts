@@ -179,21 +179,18 @@ export class SectionScrollNavigationDirective {
   }
 
   private scrollToSection(section: HTMLElement, immediate: boolean): void {
-    const headerOffset = this.getHeaderOffset();
     const anchorElement = this.getSectionAnchorElement(section);
     const startTop =
       globalThis.scrollY ?? globalThis.pageYOffset ?? document.documentElement.scrollTop ?? 0;
-    const targetTop = Math.max(
-      0,
-      this.getAnchorTop(section, anchorElement, startTop) - headerOffset
-    );
+    const targetTop = this.getScrollTarget(section, anchorElement, startTop);
+
+    this.cancelActiveScrollAnimation();
 
     if (immediate || this.shouldReduceMotion()) {
-      globalThis.scrollTo(0, targetTop);
+      globalThis.scrollTo({ left: 0, top: targetTop, behavior: 'instant' });
       return;
     }
 
-    this.cancelActiveScrollAnimation();
     const distance = targetTop - startTop;
     if (Math.abs(distance) < 1) {
       return;
@@ -206,7 +203,14 @@ export class SectionScrollNavigationDirective {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / duration);
       const easedProgress = this.easeInOutCubic(progress);
-      globalThis.scrollTo(0, startTop + distance * easedProgress);
+      const pageTop =
+        globalThis.scrollY ?? globalThis.pageYOffset ?? document.documentElement.scrollTop ?? 0;
+      const currentTarget = this.getScrollTarget(section, anchorElement, pageTop);
+      globalThis.scrollTo({
+        left: 0,
+        top: startTop + (currentTarget - startTop) * easedProgress,
+        behavior: 'instant'
+      });
 
       if (progress < 1) {
         this.activeScrollAnimationFrameId = globalThis.requestAnimationFrame(step);
@@ -235,17 +239,21 @@ export class SectionScrollNavigationDirective {
       return sectionTop;
     }
 
-    return sectionTop + this.getOffsetWithinAncestor(anchor, section);
+    return sectionTop + this.getLayoutTop(anchor) - this.getLayoutTop(section);
   }
 
-  private getOffsetWithinAncestor(element: HTMLElement, ancestor: HTMLElement): number {
+  private getScrollTarget(section: HTMLElement, anchor: HTMLElement, pageTop: number): number {
+    return Math.max(0, this.getAnchorTop(section, anchor, pageTop) - this.getHeaderOffset());
+  }
+
+  private getLayoutTop(element: HTMLElement): number {
     let offset = 0;
     let current: HTMLElement | null = element;
 
-    while (current && current !== ancestor) {
+    while (current) {
       offset += current.offsetTop;
       const offsetParent: Element | null = current.offsetParent;
-      current = offsetParent instanceof HTMLElement ? offsetParent : current.parentElement;
+      current = offsetParent instanceof HTMLElement ? offsetParent : null;
     }
 
     return offset;

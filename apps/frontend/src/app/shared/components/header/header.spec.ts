@@ -272,6 +272,73 @@ describe('Header', () => {
     expect(component.isUserMenuOpen()).toBe(false);
   });
 
+  it('moves focus out of the user menu before hiding it after selection', async () => {
+    fixture.detectChanges();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const toggle: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.app-header__user-toggle'
+    );
+    toggle.click();
+    fixture.detectChanges();
+    const menu: HTMLElement = fixture.nativeElement.querySelector('#app-header-user-menu nav');
+    const action: HTMLButtonElement = menu.querySelector('button')!;
+    action.focus();
+    expect(document.activeElement).toBe(action);
+    const focus = vi.spyOn(toggle, 'focus').mockImplementation(() => {
+      expect(menu.hasAttribute('aria-hidden')).toBe(false);
+      HTMLButtonElement.prototype.focus.call(toggle);
+    });
+
+    action.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(focus).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(toggle);
+    expect(menu.hasAttribute('inert')).toBe(true);
+    focus.mockRestore();
+  });
+
+  it('moves focus out of the mobile menu before hiding it after navigation', async () => {
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture.detectChanges();
+    const toggle: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.app-header__menu-toggle'
+    );
+    toggle.style.display = 'flex';
+    toggle.click();
+    fixture.detectChanges();
+    const menu: HTMLElement = fixture.nativeElement.querySelector('#app-header-nav nav');
+    expect(component.isMobileMenuOpen()).toBe(true);
+    const link: HTMLAnchorElement = menu.querySelector('a')!;
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    link.click();
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(component.isMobileMenuOpen()).toBe(false));
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(toggle);
+    expect(menu.hasAttribute('inert')).toBe(true);
+  });
+
+  it('does not steal focus from an outside control when closing the user menu', () => {
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.app-header__user-toggle').click();
+    fixture.detectChanges();
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    try {
+      outside.focus();
+      outside.click();
+      fixture.detectChanges();
+      expect(component.isUserMenuOpen()).toBe(false);
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      outside.remove();
+    }
+  });
+
   it('logs out and closes the user menu', async () => {
     userSignal.set({ id: 'u1', name: 'Jane Doe', email: 'jane@example.com', role: 'client' });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

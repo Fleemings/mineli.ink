@@ -63,13 +63,14 @@ describe('LandingArea', () => {
     expect(fixture.debugElement.query(By.css('.landing-area__cta-button'))).toBeTruthy();
   });
 
-  it('requests booking section and prevents default when CTA scroll action is triggered', () => {
+  it('requests the booking section when the CTA is clicked', () => {
     fixture.detectChanges();
 
-    const preventDefault = vi.fn();
-    (component as any).scrollToSection({ preventDefault } as unknown as Event, 'booking');
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.landing-area__cta-button'
+    );
+    button.click();
 
-    expect(preventDefault).toHaveBeenCalledTimes(1);
     expect(requestSection).toHaveBeenCalledWith('booking');
   });
 
