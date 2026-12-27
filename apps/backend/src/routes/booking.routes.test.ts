@@ -25,8 +25,9 @@ describe('booking upload validation', () => {
     app.use(httpErrorMiddleware);
     const env: WorkerEnv = {
         ASSETS: { fetch: async () => new Response() },
-        RESEND_FROM_EMAIL: 'studio@example.com',
+        RESEND_FROM_EMAIL: 'hello@dev.minelisilva.com',
         RESEND_API_KEY: 'test-key',
+        BOOKING_RECIPIENT_EMAIL: 'recipient@example.com',
     };
 
     afterEach(() => {
@@ -60,9 +61,9 @@ describe('booking upload validation', () => {
         jest.useFakeTimers({ doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'performance'] })
             .setSystemTime(new Date('2026-01-01T00:00:00Z'));
         setRuntimeEnv(env);
-        const messages: string[] = [];
+        const messages: { html: string; to: string; replyTo?: string }[] = [];
         const send = jest.spyOn(AuditedEmailService.prototype, 'send').mockImplementation(async (_type, _snapshot, createEmail) => {
-            messages.push(createEmail().html);
+            messages.push(createEmail());
         });
         const fields = {
             name: 'Jane Doe', email: 'jane@example.com', placement: 'arm', approximateSize: 'small',
@@ -83,9 +84,11 @@ describe('booking upload validation', () => {
         expect(expressResponse.status).toBe(200);
         expect(workerResponse.status).toBe(200);
         expect(send).toHaveBeenCalledTimes(2);
-        for (const html of messages) {
-            expect(html).toContain('Períodos: manhã');
-            expect(html).toContain('fevereiro');
+        for (const message of messages) {
+            expect(message.html).toContain('Períodos: manhã');
+            expect(message.html).toContain('fevereiro');
+            expect(message.to).toBe('recipient@example.com');
+            expect(message.replyTo).toBe('jane@example.com');
         }
     });
 
@@ -120,10 +123,10 @@ describe('booking upload validation', () => {
         for (const [email] of send.mock.calls) expect(email.html).toContain('Períodos: tarde');
     });
 
-    it('returns 503 in both runtimes for missing sender and audits only the booking', async () => {
+    it('returns 503 in both runtimes for missing email configuration and audits only the booking', async () => {
         jest.useFakeTimers({ doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'performance'] })
             .setSystemTime(new Date('2026-01-01T00:00:00Z'));
-        const missingSenderEnv = { ...env, RESEND_FROM_EMAIL: '' };
+        const missingSenderEnv = { ...env, RESEND_FROM_EMAIL: '', BOOKING_RECIPIENT_EMAIL: '' };
         setRuntimeEnv(missingSenderEnv);
         const create = jest.spyOn(PrismaRequestAuditRepository.prototype, 'create').mockResolvedValue('audit-1');
         const update = jest.spyOn(PrismaRequestAuditRepository.prototype, 'update').mockResolvedValue();

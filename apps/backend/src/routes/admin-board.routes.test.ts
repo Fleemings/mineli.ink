@@ -15,6 +15,13 @@ const createCategoryMock = jest.fn();
 const listSubCategoriesMock = jest.fn();
 const createSubCategoryMock = jest.fn();
 const uploadProductImageMock = jest.fn();
+const findCurrentUserMock = jest.fn();
+
+jest.mock('../database/prisma', () => ({
+    getPrismaClient: () => ({ user: { findUnique: findCurrentUserMock } }),
+    setPrismaClient: jest.fn(),
+    createPrismaClientForD1: jest.fn(),
+}));
 
 jest.mock('../middleware', () => {
     const actual = jest.requireActual('../middleware');
@@ -48,6 +55,7 @@ describe('admin-board routes', () => {
     app.use(httpErrorMiddleware);
 
     beforeEach(() => {
+        findCurrentUserMock.mockReset().mockResolvedValue({ role: 'admin' });
         listProductsMock.mockReset();
         createProductMock.mockReset();
         updateProductMock.mockReset();
@@ -60,6 +68,27 @@ describe('admin-board routes', () => {
     });
 
     afterEach(() => setRuntimeEnv(null));
+
+    it.each(['products', 'categories', 'sub-categories'])('uses the current role for Worker %s access', async (endpoint) => {
+        const { handleApiRequest } = require('../worker-app') as typeof import('../worker-app');
+        listProductsMock.mockResolvedValue([]);
+        listCategoriesMock.mockResolvedValue([]);
+        listSubCategoriesMock.mockResolvedValue([]);
+        const secret = 'admin-board-role-test-secret';
+        const env: WorkerEnv = { JWT_SECRET: secret, ASSETS: { fetch: async () => new Response() } };
+        const requestFor = (role: 'admin' | 'client') => new Request(`https://example.test/api/admin/board/${endpoint}`, {
+            headers: { cookie: `mineli_session=${jwt.sign({ userId: 'u1', email: 'admin@example.com', role }, secret)}` },
+        });
+
+        const promoted = await handleApiRequest(requestFor('client'), env);
+        expect(promoted.status).toBe(HTTP_STATUS.OK);
+        findCurrentUserMock.mockResolvedValue({ role: 'client' });
+        const demoted = await handleApiRequest(requestFor('admin'), env);
+        expect(demoted.status).toBe(HTTP_STATUS.FORBIDDEN);
+        findCurrentUserMock.mockResolvedValue(null);
+        const deleted = await handleApiRequest(requestFor('admin'), env);
+        expect(deleted.status).toBe(HTTP_STATUS.UNAUTHORIZED);
+    });
 
     it('lists products for admin', async () => {
         listProductsMock.mockResolvedValue([

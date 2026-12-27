@@ -42,7 +42,6 @@ import {
     PRODUCT_IMAGE_MAX_SIZE_BYTES,
     upsertProductAdminSchema,
     uploadedProductImageSchema,
-    ForbiddenError,
     type AuthResponse,
 } from './contracts';
 import { openApiSpec } from './openapi/spec';
@@ -70,10 +69,10 @@ import { AdminBoardService } from './services/admin-board/admin-board.service';
 import { API_ERROR_CODES, VALIDATION_ERROR_CODES } from '@mineli-ink/shared';
 import { runRequestAuditCleanup } from './services/email/request-audit-retention';
 import { assertTrustedOrigin, expiredSessionCookie, readAuthCookie, requiresOriginCheck, sessionCookie } from './utils/auth-cookie.util';
+import { assertUserRole } from './utils/authorization.util';
+import type { D1ProductDatabase } from './repositories/d1-product.repository';
 
-type D1LikeDatabase = {
-    prepare: (query: string) => unknown;
-};
+type D1LikeDatabase = D1ProductDatabase;
 
 export type WorkerEnv = AppRuntimeEnv & {
     MINELI_DB?: D1LikeDatabase;
@@ -311,11 +310,9 @@ function getAuthenticatedClaims(request: Request) {
     return parsed.data;
 }
 
-function assertAdminAuthenticated(request: Request): void {
+async function assertAdminAuthenticated(request: Request): Promise<void> {
     const claims = getAuthenticatedClaims(request);
-    if (claims.role !== 'admin') {
-        throw new ForbiddenError(ERROR_MESSAGES.FORBIDDEN);
-    }
+    await assertUserRole(claims.userId, ['admin']);
 }
 
 function parseWithSchema<TSchema extends z.ZodType>(schema: TSchema, value: unknown): z.infer<TSchema> {
@@ -513,7 +510,7 @@ const exactRoutes: ExactRoute[] = [
         method: 'GET',
         path: '/api/admin/board/products',
         handler: async ({ request }) => {
-            assertAdminAuthenticated(request);
+            await assertAdminAuthenticated(request);
             const products = await adminBoardService.listProducts();
             return success(productAdminListSchema, products);
         },
@@ -521,10 +518,10 @@ const exactRoutes: ExactRoute[] = [
     {
         method: 'POST',
         path: '/api/admin/board/products',
-        handler: async ({ request }) => {
-            assertAdminAuthenticated(request);
+        handler: async ({ request, env }) => {
+            await assertAdminAuthenticated(request);
             const payload = await parseBodyWithSchema(request, upsertProductAdminSchema);
-            await adminBoardService.createProduct(payload);
+            await adminBoardService.createProduct(payload, env.MINELI_DB);
             return success(savedResponseSchema, { saved: true });
         },
     },
@@ -532,7 +529,7 @@ const exactRoutes: ExactRoute[] = [
         method: 'GET',
         path: '/api/admin/board/categories',
         handler: async ({ request }) => {
-            assertAdminAuthenticated(request);
+            await assertAdminAuthenticated(request);
             const categories = await adminBoardService.listCategories();
             return success(categoryListSchema, categories);
         },
@@ -541,7 +538,7 @@ const exactRoutes: ExactRoute[] = [
         method: 'POST',
         path: '/api/admin/board/categories',
         handler: async ({ request }) => {
-            assertAdminAuthenticated(request);
+            await assertAdminAuthenticated(request);
             const payload = await parseBodyWithSchema(request, createCategorySchema);
             const created = await adminBoardService.createCategory(payload);
             return success(categorySchema, created);
@@ -551,7 +548,7 @@ const exactRoutes: ExactRoute[] = [
         method: 'GET',
         path: '/api/admin/board/sub-categories',
         handler: async ({ request }) => {
-            assertAdminAuthenticated(request);
+            await assertAdminAuthenticated(request);
             const subCategories = await adminBoardService.listSubCategories();
             return success(z.array(z.string().min(1)), subCategories);
         },
@@ -560,7 +557,7 @@ const exactRoutes: ExactRoute[] = [
         method: 'POST',
         path: '/api/admin/board/sub-categories',
         handler: async ({ request }) => {
-            assertAdminAuthenticated(request);
+            await assertAdminAuthenticated(request);
             const payload = await parseBodyWithSchema(request, createSubCategorySchema);
             const created = await adminBoardService.createSubCategory(payload);
             return success(z.object({ id: z.string().min(1), name: z.string().min(1) }), created);
@@ -639,10 +636,10 @@ const patternRoutes: PatternRoute[] = [
     {
         method: 'PATCH',
         pattern: /^\/api\/admin\/board\/products\/([^/]+)$/,
-        handler: async ({ request }, match) => {
-            assertAdminAuthenticated(request);
+        handler: async ({ request, env }, match) => {
+            await assertAdminAuthenticated(request);
             const payload = await parseBodyWithSchema(request, upsertProductAdminSchema);
-            await adminBoardService.updateProduct(decodeRequestPathSegment(match[1]), payload);
+            await adminBoardService.updateProduct(decodeRequestPathSegment(match[1]), payload, env.MINELI_DB);
             return success(savedResponseSchema, { saved: true });
         },
     },
@@ -650,7 +647,7 @@ const patternRoutes: PatternRoute[] = [
         method: 'DELETE',
         pattern: /^\/api\/admin\/board\/products\/([^/]+)$/,
         handler: async ({ request }, match) => {
-            assertAdminAuthenticated(request);
+            await assertAdminAuthenticated(request);
             await adminBoardService.deleteProduct(decodeRequestPathSegment(match[1]));
             return success(z.object({ deleted: z.literal(true) }), { deleted: true });
         },
@@ -658,8 +655,8 @@ const patternRoutes: PatternRoute[] = [
     {
         method: 'POST',
         pattern: /^\/api\/admin\/board\/upload-image$/,
-        handler: async ({ request }) => {
-            assertAdminAuthenticated(request);
+        handler: async ({ request, env }) => {
+            await assertAdminAuthenticated(request);
             const formData = await parseFormData(request);
             const file = formData.get('file');
             const category = formData.get('category');
@@ -678,7 +675,7 @@ const patternRoutes: PatternRoute[] = [
                 fileName: file.name,
                 contentType: file.type || 'application/octet-stream',
                 bytes: new Uint8Array(await file.arrayBuffer()),
-            });
+            }, env.MINELI_MEDIA);
             return success(uploadedProductImageSchema, uploaded);
         },
     },

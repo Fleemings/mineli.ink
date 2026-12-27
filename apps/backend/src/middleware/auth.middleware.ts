@@ -2,9 +2,10 @@ import { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { API_ERROR_CODES } from '@mineli-ink/shared';
 import { config } from '../config';
-import { ForbiddenError, JwtClaims, UnauthorizedError, jwtPayloadSchema, ERROR_MESSAGES } from '../contracts';
+import { JwtClaims, UnauthorizedError, jwtPayloadSchema, ERROR_MESSAGES } from '../contracts';
 import { extractBearerToken } from '../utils/auth-header.util';
 import { readAuthCookie } from '../utils/auth-cookie.util';
+import { assertUserRole } from '../utils/authorization.util';
 
 export interface AuthenticatedRequest extends Request {
     user?: JwtClaims;
@@ -33,15 +34,12 @@ export function authMiddleware(req: AuthenticatedRequest, _res: Response, next: 
 }
 
 export function authorizeRoles(...allowedRoles: JwtClaims['role'][]) {
-    return (req: AuthenticatedRequest, _res: Response, next: NextFunction): void => {
-        const role = req.user?.role;
-        if (!role) {
+    return async (req: AuthenticatedRequest, _res: Response, next: NextFunction): Promise<void> => {
+        if (!req.user) {
             throw new UnauthorizedError(ERROR_MESSAGES.TOKEN_INVALID_PAYLOAD, API_ERROR_CODES.TOKEN_INVALID_PAYLOAD);
         }
 
-        if (!allowedRoles.includes(role)) {
-            throw new ForbiddenError(ERROR_MESSAGES.FORBIDDEN);
-        }
+        await assertUserRole(req.user.userId, allowedRoles);
 
         next();
     };

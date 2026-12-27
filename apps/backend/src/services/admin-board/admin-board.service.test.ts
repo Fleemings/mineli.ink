@@ -37,6 +37,8 @@ jest.mock('../../config', () => ({
 }));
 
 import { AdminBoardService } from './admin-board.service';
+import type { R2BucketLike } from '../../runtime/instagram-gallery-media.binding';
+import { logger } from '../../utils/logger';
 
 describe('AdminBoardService', () => {
     beforeEach(() => {
@@ -149,5 +151,29 @@ describe('AdminBoardService', () => {
 
         expect(result.key).toMatch(/^flash-fine\/[a-f0-9-]{36}-minha-imagem\.jpg$/);
         fetchMock.mockRestore();
+    });
+
+    it('uploads through the R2 binding without an HTTP origin', async () => {
+        const bucket: R2BucketLike = { head: jest.fn(), get: jest.fn(), put: jest.fn().mockResolvedValue({}) };
+        const result = await new AdminBoardService().uploadProductImage({
+            category: 'FLASH', fileName: 'image.jpg', contentType: 'image/jpeg', bytes: new Uint8Array([1, 2]),
+        }, bucket);
+        expect(bucket.put).toHaveBeenCalledWith(result.key, new Uint8Array([1, 2]), {
+            httpMetadata: { contentType: 'image/jpeg' },
+        });
+        expect(result.key).toMatch(/^flash\/[a-f0-9-]{36}-image\.jpg$/);
+    });
+
+    it('logs R2 binding failures and returns the upload error code', async () => {
+        const log = jest.spyOn(logger, 'error').mockImplementation(() => undefined);
+        const bucket: R2BucketLike = { head: jest.fn(), get: jest.fn(), put: jest.fn().mockRejectedValue(new Error('Storage failure')) };
+        try {
+            await expect(new AdminBoardService().uploadProductImage({
+                category: 'FLASH', fileName: 'image.jpg', contentType: 'image/jpeg', bytes: new Uint8Array([1]),
+            }, bucket)).rejects.toMatchObject({ statusCode: 503, code: 'UPLOAD_UNAVAILABLE' });
+            expect(log).toHaveBeenCalledWith('Product image upload failed', expect.objectContaining({ message: 'Storage failure' }));
+        } finally {
+            log.mockRestore();
+        }
     });
 });

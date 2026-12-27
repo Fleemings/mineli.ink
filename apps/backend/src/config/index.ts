@@ -12,6 +12,7 @@ export type AppRuntimeEnv = Partial<{
     BCRYPT_ROUNDS: string;
     RESEND_API_KEY: string;
     RESEND_FROM_EMAIL: string;
+    BOOKING_RECIPIENT_EMAIL: string;
     R2_BASE_URL: string;
     R2_ORIGIN_URL: string;
     PHOTO_GALLERY_API_KEY: string;
@@ -135,6 +136,11 @@ export const config = {
         },
         get fromEmail() {
             return readEnv('RESEND_FROM_EMAIL');
+        },
+    },
+    booking: {
+        get recipientEmail() {
+            return readEnv('BOOKING_RECIPIENT_EMAIL');
         },
     },
     r2: {

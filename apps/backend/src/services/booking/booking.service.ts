@@ -4,6 +4,7 @@ import { EmailAttachment, EmailProviderError, EmailService, emailService } from 
 import { buildEmailBody, buildEmailFieldGroup, buildEmailNote, buildEmailSection } from '../../utils/email-template.util';
 import { AuditedEmailService } from '../email/audited-email.service';
 import { formatAvailability } from '../email/availability-email.util';
+import { z } from 'zod';
 
 export interface UploadedFile {
     originalname: string;
@@ -28,7 +29,7 @@ export class BookingService {
      * ever receives/forwards the raw bytes, it never persists them.
      */
     async forwardSubmission(payload: BookingSubmitRequest, files: BookingSubmissionFiles): Promise<void> {
-        const recipient = config.resend.fromEmail?.trim();
+        const recipient = config.booking.recipientEmail;
         const email = {
             subject: `Novo pedido de orçamento: ${payload.name}`,
             html: this.buildEmailHtml(payload, files),
@@ -46,7 +47,10 @@ export class BookingService {
             ],
         }, () => {
             if (!recipient) {
-                throw new EmailProviderError(null, 'not_configured', 'Email provider is not configured.');
+                throw new EmailProviderError(null, 'not_configured', 'Booking recipient is not configured.');
+            }
+            if (!z.email().safeParse(recipient).success) {
+                throw new EmailProviderError(null, 'invalid_recipient', 'Booking recipient is invalid.');
             }
             return { ...email, to: recipient, attachments: this.buildAttachments(files) };
         }, this.mailer);

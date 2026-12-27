@@ -2,9 +2,9 @@ jest.mock('../../config', () => ({
     config: {
         resend: {
             apiKey: 'resend-key',
-            fromEmail: 'studio@example.com',
-            bookingRecipient: 'artist@example.com',
+            fromEmail: 'hello@dev.minelisilva.com',
         },
+        booking: { recipientEmail: 'artist@example.com' },
     },
 }));
 
@@ -62,7 +62,8 @@ describe('BookingService', () => {
 
         expect(mailer.send).toHaveBeenCalledTimes(1);
         const [message] = (mailer.send as jest.Mock).mock.calls[0];
-        expect(message.to).toBe('studio@example.com');
+        expect(message.to).toBe('artist@example.com');
+        expect(message.replyTo).toBe('jane@example.com');
         expect(message.subject).toContain('Jane Doe');
         expect(message.html).toContain('Jane Doe');
         expect(message.html).toContain('Períodos: manhã');
@@ -139,8 +140,11 @@ describe('BookingService', () => {
         expect(mailer.send).not.toHaveBeenCalled();
     });
 
-    it('records a failed audit and returns 503 when the sender is not configured', async () => {
-        jest.replaceProperty(config.resend, 'fromEmail', undefined);
+    it.each([
+        { recipient: undefined, code: 'not_configured' },
+        { recipient: 'invalid address', code: 'invalid_recipient' },
+    ])('records a failed audit and refuses an invalid recipient: $code', async ({ recipient, code }) => {
+        jest.replaceProperty(config.booking, 'recipientEmail', recipient);
         const mailer: EmailService = { send: jest.fn() };
         try {
             await expect(new BookingService(mailer, audit).forwardSubmission({
@@ -150,7 +154,7 @@ describe('BookingService', () => {
             }, { referenceImages: [fakeFile()] })).rejects.toMatchObject({ statusCode: 503, code: 'EMAIL_UNAVAILABLE' });
             expect(mailer.send).not.toHaveBeenCalled();
             expect(auditRepository.update).toHaveBeenLastCalledWith('audit-1', 'failed', expect.objectContaining({
-                providerError: expect.objectContaining({ code: 'not_configured' }),
+                providerError: expect.objectContaining({ code }),
             }));
         } finally {
             jest.restoreAllMocks();

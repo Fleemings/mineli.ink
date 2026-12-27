@@ -2,7 +2,7 @@ jest.mock('../../config', () => ({
     config: {
         resend: {
             apiKey: 'resend-key',
-            fromEmail: 'studio@example.com',
+            fromEmail: 'hello@dev.minelisilva.com',
         },
     },
 }));
@@ -161,7 +161,7 @@ describe('FlashService', () => {
 
         expect(mailer.send).toHaveBeenCalledTimes(1);
         const [message] = (mailer.send as jest.Mock).mock.calls[0];
-        expect(message.to).toBe('studio@example.com');
+        expect(message.to).toBe('hello@dev.minelisilva.com');
         expect(message.subject).toContain('Borboleta');
         expect(message.html).toContain('Jane Doe');
         expect(message.html).toContain('Períodos: manhã');

@@ -6,6 +6,20 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": true
+	},
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"persist": true
+		}
+    },
 	"workers_dev": false,
 	"assets": {
 		"directory": "./dist/mineli-ink/browser",
@@ -48,6 +62,15 @@
 		"dev": {
 			"name": "minelisilva-dev",
 			"workers_dev": true,
+			"observability": {
+				"enabled": true,
+				"head_sampling_rate": 1,
+				"redact_query_string": true,
+				"logs": {
+					"enabled": true,
+					"invocation_logs": true
+				}
+			},
 			"triggers": {
 				"crons": ["0 6 * * *"]
 			},

@@ -11,6 +11,9 @@ import {
 import { config } from '../../config';
 import { API_ERROR_CODES } from '@mineli-ink/shared';
 import { randomUUID } from 'node:crypto';
+import type { R2BucketLike } from '../../runtime/instagram-gallery-media.binding';
+import { logger } from '../../utils/logger';
+import { saveD1Product, type D1ProductDatabase } from '../../repositories/d1-product.repository';
 
 type UploadedProductImageInput = {
     category: string;
@@ -100,7 +103,11 @@ export class AdminBoardService {
         return { id: created.id, name: created.name };
     }
 
-    async createProduct(payload: UpsertProductAdminPayload): Promise<void> {
+    async createProduct(payload: UpsertProductAdminPayload, database?: D1ProductDatabase): Promise<void> {
+        if (database) {
+            await saveD1Product(database, randomUUID(), payload, false);
+            return;
+        }
         const prisma = getPrismaClient();
         await prisma.$transaction(async (tx) => {
             const product = await tx.product.create({
@@ -120,7 +127,11 @@ export class AdminBoardService {
         });
     }
 
-    async updateProduct(productId: string, payload: UpsertProductAdminPayload): Promise<void> {
+    async updateProduct(productId: string, payload: UpsertProductAdminPayload, database?: D1ProductDatabase): Promise<void> {
+        if (database) {
+            await saveD1Product(database, productId, payload, true);
+            return;
+        }
         const prisma = getPrismaClient();
         await prisma.$transaction(async (tx) => {
             await tx.product.update({
@@ -146,13 +157,28 @@ export class AdminBoardService {
         });
     }
 
-    async uploadProductImage(input: UploadedProductImageInput): Promise<{ key: string }> {
+    async uploadProductImage(input: UploadedProductImageInput, bucket?: R2BucketLike): Promise<{ key: string }> {
+        const key = `${normalizeFolderSegment(input.category)}/${randomUUID()}-${sanitizeFileName(input.fileName)}`;
+        if (bucket) {
+            try {
+                const object = await bucket.put(key, input.bytes, {
+                    httpMetadata: { contentType: input.contentType || 'application/octet-stream' },
+                });
+                if (object === null) {
+                    throw new Error('R2 did not persist the image');
+                }
+                return { key };
+            } catch (error) {
+                logger.error('Product image upload failed', { storage: 'R2 binding', key, message: error instanceof Error ? error.message : 'Unknown error' });
+                throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, 'Upload service is unavailable.', API_ERROR_CODES.UPLOAD_UNAVAILABLE);
+            }
+        }
         const originUrl = config.r2.r2OriginUrl;
         if (!originUrl) {
+            logger.error('Product image upload is not configured', { reason: 'Missing R2 binding and R2_ORIGIN_URL' });
             throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, 'Upload service is unavailable.', API_ERROR_CODES.UPLOAD_UNAVAILABLE);
         }
 
-        const key = `${normalizeFolderSegment(input.category)}/${randomUUID()}-${sanitizeFileName(input.fileName)}`;
         const destination = `${originUrl}/${key.split('/').map((segment) => encodeURIComponent(segment)).join('/')}`;
         const response = await fetch(destination, {
             method: 'PUT',
@@ -163,6 +189,7 @@ export class AdminBoardService {
         });
 
         if (!response.ok) {
+            logger.error('Product image upload failed', { storage: 'HTTP origin', key, status: response.status });
             throw new AppError(HTTP_STATUS.SERVICE_UNAVAILABLE, 'Upload service is unavailable.', API_ERROR_CODES.UPLOAD_UNAVAILABLE);
         }
 

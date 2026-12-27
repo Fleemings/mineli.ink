@@ -87,6 +87,106 @@ describe('AvailabilitySelector', () => {
     expect(host.value().availabilityMonths).toEqual([]);
   });
 
+  it.each([
+    { controlIndex: 0, field: 'availabilityMonths', selected: [1] },
+    { controlIndex: 1, field: 'availabilityWeekdays', selected: [2] },
+    { controlIndex: 2, field: 'availabilityDayPeriods', selected: ['morning'] }
+  ] as const)(
+    'toggles $field once from the option name, row or checkbox',
+    ({ controlIndex, field, selected }) => {
+      const controls = fixture.nativeElement.querySelectorAll(
+        '.availability-selector__control--multiselect'
+      ) as NodeListOf<HTMLButtonElement>;
+      const control = controls[controlIndex];
+      control.focus();
+      control.click();
+      fixture.detectChanges();
+
+      const row = fixture.nativeElement.querySelector(
+        '.availability-selector__multi-option'
+      ) as HTMLLabelElement;
+      const name = row.querySelector('span') as HTMLSpanElement;
+      const checkbox = row.querySelector('input') as HTMLInputElement;
+
+      const pointerDown = new PointerEvent('pointerdown', { bubbles: true, cancelable: true });
+      name.dispatchEvent(pointerDown);
+      if (!pointerDown.defaultPrevented) {
+        control.dispatchEvent(
+          new FocusEvent('focusout', { bubbles: true, relatedTarget: fixture.nativeElement })
+        );
+        fixture.detectChanges();
+      }
+      expect(fixture.nativeElement.querySelector('.availability-selector__multi-option')).toBe(row);
+      name.click();
+      fixture.detectChanges();
+      expect(host.value()[field]).toEqual(selected);
+      expect(checkbox.checked).toBe(true);
+
+      row.click();
+      fixture.detectChanges();
+      expect(host.value()[field]).toEqual([]);
+      expect(checkbox.checked).toBe(false);
+
+      const checkboxPointerDown = new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true
+      });
+      checkbox.dispatchEvent(checkboxPointerDown);
+      expect(checkboxPointerDown.defaultPrevented).toBe(false);
+      checkbox.click();
+      fixture.detectChanges();
+      expect(host.value()[field]).toEqual(selected);
+      expect(checkbox.checked).toBe(true);
+    }
+  );
+
+  it('does not select a disabled weekday from its name or row', () => {
+    host.today.set(new Date('2026-12-29T12:00:00Z'));
+    host.value.set({
+      availabilityYear: 2026,
+      availabilityMonths: [12],
+      availabilityWeekdays: [],
+      availabilityDayPeriods: []
+    });
+    fixture.detectChanges();
+    const controls = fixture.nativeElement.querySelectorAll(
+      '.availability-selector__control--multiselect'
+    ) as NodeListOf<HTMLButtonElement>;
+    controls[1].click();
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector(
+      '.availability-selector__multi-option'
+    ) as HTMLLabelElement;
+    const checkbox = row.querySelector('input') as HTMLInputElement;
+    expect(checkbox.disabled).toBe(true);
+    const onValueChange = vi.spyOn(host, 'onValueChange');
+
+    (row.querySelector('span') as HTMLSpanElement).click();
+    row.click();
+    checkbox.click();
+    fixture.detectChanges();
+
+    expect(host.value().availabilityWeekdays).toEqual([]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('closes the dropdown when focus moves outside the selector', () => {
+    const controls = fixture.nativeElement.querySelectorAll(
+      '.availability-selector__control--multiselect'
+    ) as NodeListOf<HTMLButtonElement>;
+    controls[0].click();
+    fixture.detectChanges();
+    const checkbox = fixture.nativeElement.querySelector(
+      '.availability-selector__multi-option input'
+    ) as HTMLInputElement;
+    checkbox.dispatchEvent(
+      new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body })
+    );
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.availability-selector__multi-options')).toBeNull();
+  });
+
   it('shows placeholder in all selectors when there is no selection', () => {
     const placeholders = fixture.nativeElement.querySelectorAll(
       '.availability-selector__placeholder'
