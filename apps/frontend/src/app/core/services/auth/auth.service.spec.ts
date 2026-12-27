@@ -4,6 +4,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { AuthService } from './auth.service';
 import { environment } from '../../../../environments/environment';
 import { authInterceptor } from '../../interceptors/auth.interceptor';
+import { LoggerService } from '../logger/logger.service';
+import { vi } from 'vitest';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -195,5 +197,21 @@ describe('AuthService', () => {
     await expect(promise).resolves.toBeNull();
     expect(service.user()).toBeNull();
     expect(service.isAuthenticated()).toBe(false);
+  });
+
+  it('treats a missing session at startup as a guest without logging an error', async () => {
+    const logger = vi.spyOn(TestBed.inject(LoggerService), 'error');
+    const promise = service.loadCurrentUser();
+    http
+      .expectOne(`${environment.apiUrl}/auth/user`)
+      .flush(
+        { success: false, code: 'TOKEN_NOT_PROVIDED', message: 'Token not provided' },
+        { status: 401, statusText: 'Unauthorized' }
+      );
+
+    await expect(promise).resolves.toBeNull();
+    expect(service.isAuthenticated()).toBe(false);
+    expect(logger).not.toHaveBeenCalled();
+    logger.mockRestore();
   });
 });

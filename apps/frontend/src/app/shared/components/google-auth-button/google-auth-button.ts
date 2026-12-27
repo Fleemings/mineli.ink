@@ -40,6 +40,10 @@ declare global {
 }
 
 let googleScriptPromise: Promise<void> | null = null;
+type GoogleIdentityApi = NonNullable<NonNullable<NonNullable<Window['google']>['accounts']>['id']>;
+type CredentialHandler = (response: { credential?: string }) => void;
+type GoogleSession = { clientId: string; handler?: CredentialHandler };
+const googleSessions = new WeakMap<GoogleIdentityApi, GoogleSession>();
 
 @Component({
   selector: 'app-google-auth-button',
@@ -59,6 +63,12 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   private destroyed = false;
+  private googleSession?: GoogleSession;
+  private readonly handleCredential: CredentialHandler = (response) => {
+    if (response.credential && !this.destroyed) {
+      this.tokenReceived.emit(response.credential);
+    }
+  };
 
   async ngAfterViewInit(): Promise<void> {
     if (typeof document === 'undefined') {
@@ -76,14 +86,7 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
       if (!googleId) {
         throw new Error('Google Identity Services is unavailable');
       }
-      googleId.initialize({
-        client_id: clientId,
-        callback: (response) => {
-          if (response.credential && !this.destroyed) {
-            this.tokenReceived.emit(response.credential);
-          }
-        }
-      });
+      this.connectGoogleSession(googleId, clientId);
       googleId.renderButton(this.host.nativeElement, {
         type: 'standard',
         theme: 'outline',
@@ -105,6 +108,27 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    if (this.googleSession?.handler === this.handleCredential) {
+      this.googleSession.handler = undefined;
+    }
+  }
+
+  private connectGoogleSession(googleId: GoogleIdentityApi, clientId: string): void {
+    let session = googleSessions.get(googleId);
+    if (session && session.clientId !== clientId) {
+      throw new Error('Google Identity Services was initialized with a different client ID');
+    }
+    if (!session) {
+      const created: GoogleSession = { clientId };
+      googleId.initialize({
+        client_id: clientId,
+        callback: (response) => created.handler?.(response)
+      });
+      googleSessions.set(googleId, created);
+      session = created;
+    }
+    session.handler = this.handleCredential;
+    this.googleSession = session;
   }
 
   private async ensureGoogleScript(): Promise<void> {

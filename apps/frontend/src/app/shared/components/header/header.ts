@@ -138,11 +138,16 @@ export class Header {
   }
 
   protected toggleMobileMenu(): void {
-    this.isMobileMenuOpenSignal.update((isOpen) => !isOpen);
+    if (this.isMobileMenuOpen()) {
+      this.closeMobileMenu();
+    } else {
+      this.isMobileMenuOpenSignal.set(true);
+    }
     this.closeUserMenu();
   }
 
   protected closeMobileMenu(): void {
+    this.restoreMenuFocus(this.navMenu, this.menuToggle);
     this.isMobileMenuOpenSignal.set(false);
   }
 
@@ -162,6 +167,7 @@ export class Header {
   protected closeUserMenu(): void {
     this.clearUserHoverClose();
     this.userMenuPinned = false;
+    this.restoreMenuFocus(this.userMenu, this.userToggle);
     this.isUserMenuOpenSignal.set(false);
   }
 
@@ -257,6 +263,16 @@ export class Header {
     if (this.userHoverCloseTimeout !== null) {
       clearTimeout(this.userHoverCloseTimeout);
       this.userHoverCloseTimeout = null;
+    }
+  }
+
+  private restoreMenuFocus(
+    menu: ElementRef<HTMLElement> | undefined,
+    toggle: ElementRef<HTMLButtonElement> | undefined
+  ): void {
+    const element = menu?.nativeElement;
+    if (element?.contains(element.ownerDocument.activeElement)) {
+      toggle?.nativeElement.focus();
     }
   }
 }

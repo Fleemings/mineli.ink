@@ -75,6 +75,43 @@ describe('GoogleAuthButton', () => {
     expect(initialize).not.toHaveBeenCalled();
   });
 
+  it('reuses initialization and delivers credentials only to the current button', async () => {
+    getGoogleConfig.mockResolvedValue({ clientId: 'public-client-id' });
+    const first = TestBed.createComponent(GoogleAuthButton);
+    const firstReceived = vi.fn();
+    first.componentInstance.tokenReceived.subscribe(firstReceived);
+    first.detectChanges();
+    await first.whenStable();
+    await vi.waitFor(() => expect(renderButton).toHaveBeenCalledOnce());
+
+    const second = TestBed.createComponent(GoogleAuthButton);
+    const secondReceived = vi.fn();
+    second.componentInstance.tokenReceived.subscribe(secondReceived);
+    second.detectChanges();
+    await second.whenStable();
+    await vi.waitFor(() => expect(renderButton).toHaveBeenCalledTimes(2));
+    first.destroy();
+
+    expect(initialize).toHaveBeenCalledOnce();
+    expect(renderButton).toHaveBeenCalledTimes(2);
+    const options = initialize.mock.calls[0][0] as {
+      callback: (response: { credential: string }) => void;
+    };
+    options.callback({ credential: 'current-credential' });
+    expect(firstReceived).not.toHaveBeenCalled();
+    expect(secondReceived).toHaveBeenCalledWith('current-credential');
+    second.destroy();
+    options.callback({ credential: 'late-credential' });
+    expect(secondReceived).toHaveBeenCalledOnce();
+
+    const third = TestBed.createComponent(GoogleAuthButton);
+    third.detectChanges();
+    await third.whenStable();
+    await vi.waitFor(() => expect(renderButton).toHaveBeenCalledTimes(3));
+    expect(initialize).toHaveBeenCalledOnce();
+    expect(renderButton).toHaveBeenCalledTimes(3);
+  });
+
   it('reports a Google script loading failure', async () => {
     window.google = undefined;
     getGoogleConfig.mockResolvedValue({ clientId: 'public-client-id' });
