@@ -31,12 +31,14 @@ export async function saveD1Product(
     }
     const names = [...new Set(payload.subCategoryNames.map((name) => name.trim()).filter(Boolean))];
     for (const name of names) {
-        statements.push(database.prepare(`INSERT INTO "sub_category" ("id", "name", "created_at", "updated_at")
-            SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM "product" WHERE "id" = ?)
-            ON CONFLICT ("name") DO UPDATE SET "updated_at" = excluded."updated_at"`).bind(randomUUID(), name, now, now, productId));
-        statements.push(database.prepare(`INSERT INTO "product_sub_category" ("product_id", "sub_category_id")
-            SELECT p."id", s."id" FROM "product" p JOIN "sub_category" s ON s."name" = ?
-            WHERE p."id" = ?`).bind(name, productId));
+        statements.push(
+            database.prepare(`INSERT INTO "sub_category" ("id", "name", "created_at", "updated_at")
+                SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM "product" WHERE "id" = ?)
+                ON CONFLICT ("name") DO UPDATE SET "updated_at" = excluded."updated_at"`).bind(randomUUID(), name, now, now, productId),
+            database.prepare(`INSERT INTO "product_sub_category" ("product_id", "sub_category_id")
+                SELECT p."id", s."id" FROM "product" p JOIN "sub_category" s ON s."name" = ?
+                WHERE p."id" = ?`).bind(name, productId),
+        );
     }
     const results = await database.batch(statements);
     if (results.length !== statements.length || results.some((result) => !result.success)) {
